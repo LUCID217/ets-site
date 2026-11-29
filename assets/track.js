@@ -25,12 +25,21 @@
   }
   function save(r) { try { localStorage.setItem(KEY, JSON.stringify({ r: r, t: Date.now() })); } catch (e) {} }
 
+  var OFF = false;
+  try {
+    var nt = new URLSearchParams(location.search).get('notrack');
+    if (nt === '1') localStorage.setItem('ets.notrack', '1');
+    if (nt === '0') localStorage.removeItem('ets.notrack');
+    OFF = localStorage.getItem('ets.notrack') === '1';
+  } catch (e) {}
+
   var q = null;
   try { var p = new URLSearchParams(location.search); q = p.get('ref') || p.get('utm_source'); } catch (e) {}
   var ref = clean(q) || fromReferrer();
   if (ref) save(ref); else ref = load() || 'direct';
 
   function send(e, extra) {
+    if (OFF) return;
     var body = { e: e, ref: ref, lang: I.lang || '' };
     for (var k in extra || {}) body[k] = extra[k];
     var data = JSON.stringify(body);
