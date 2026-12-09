@@ -18,7 +18,6 @@ window.ETS_GAMES = [
   {
     id: 'orbit-rush',
     status: 'live',
-    featured: true,
     playUrl: 'https://ets-orbit-rush.netlify.app/',
     theme: { bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Lilita One' },
     cover: '/assets/img/covers/orbit-rush.svg',
@@ -95,6 +94,7 @@ window.ETS_GAMES = [
   {
     id: 'monster-fusion-tycoon',
     status: 'live',
+    featured: true,
     playUrl: 'https://monster-fusion-0125bf.netlify.app/',
     theme: { bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Lilita One' },
     cover: '/assets/img/covers/monster-fusion-tycoon.webp',
