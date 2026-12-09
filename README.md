@@ -26,7 +26,7 @@ The site speaks English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 
 ## Pages
 
-- **Home (`/`):** Orbit Rush first, with one big Play button. Below it the medallion and one line, "A drowned age of sail. Stories on the way.", which links to the World page. Then the games list, a short studio note, and the updates and contact forms. Keep lore off the home page.
+- **Home (`/`):** the featured game first (`featured: true` in `assets/games.js`, currently Monster Fusion Tycoon), with one big Play button. Below it the medallion and one line, "A drowned age of sail. Stories on the way.", which links to the World page. Then the games list, a short studio note, and the updates and contact forms. Keep lore off the home page.
 - **World (`/world/`):** where the Ebon Tide images and lore live. To add a picture, copy a `<figure class="plate">` block in `world/index.html` (add `wide` to make it full width) and add its caption to `assets/i18n.js` as a `cap.*` line.
 
 ## Add a new game
@@ -73,7 +73,7 @@ Last deploy test: 2026-11-22.
 
 ## Social links and traffic counting
 
-- **Link-in-bio page:** `/links/` has Play, Android signup, the studio site and the social accounts. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
+- **Link-in-bio page:** `/links/` is studio-first: a big Play button for the featured game (the game most posts are about that week; move `featured: true` in `assets/games.js` to change it), then a smaller Play button for every other live game, the studio site, the email list and the social accounts. Every Play button counts as a play for its own game. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
 - **Tracked short links:** put these in each platform's bio so the site knows where people came from. They're set in `_redirects`.
 
   | Platform | Bio link |
