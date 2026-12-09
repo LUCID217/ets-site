@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Links · Ebon Tide Studios</title>
-<meta name="description" content="Play Ebon Tide Studios games free, get them on Android first, and follow the studio.">
+<meta name="description" content="Ebon Tide Studios makes small, free games that play instantly in your browser. Play them all and follow the studio.">
 <meta name="theme-color" content="#070809">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="Ebon Tide Studios">
-<meta property="og:description" content="Small games. Deep currents. Play Orbit Rush free in your browser.">
+<meta property="og:description" content="Small games. Deep currents. Free games from Ebon Tide Studios that play instantly in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ets-games.netlify.app/assets/img/og.jpg">
 <style>
@@ -25,6 +25,8 @@
   .lk .tag { font: italic 400 22px/1.3 var(--serif); color: var(--mist); margin: 16px 0 28px; }
   .lk-list { width: 100%; display: grid; gap: 12px; }
   .lk-list .s-btn { width: 100%; min-height: 58px; font-size: 15px; }
+  .lk-more { display: grid; gap: 10px; }
+  .lk-list .lk-more .s-btn { min-height: 46px; font-size: 11px; }
   .lk .meta { font-size: 13px; color: var(--faint); margin: 2px 0 6px; }
   .lk-follow { margin-top: 34px; width: 100%; }
   .lk-follow .eyebrow { justify-content: center; }
@@ -47,9 +49,9 @@
     <div class="st">STUDIOS</div>
     <p class="tag"><span data-i18n="studio.h1a">Small games.</span> <span data-i18n="studio.h1b">Deep currents.</span></p>
     <div class="lk-list">
-      <a class="s-btn" href="https://ets-orbit-rush.netlify.app/" data-featured="play" data-links-play>Play Orbit Rush free</a>
+      <a class="s-btn" href="https://monster-fusion-0125bf.netlify.app/" data-featured="play" data-links-play>Play Monster Fusion Tycoon free</a>
       <p class="meta" data-i18n="hero.meta">Plays instantly in your browser. No download, no sign-up.</p>
-      <a class="s-btn line" href="/#updates" data-i18n="game.notifyTitle">Get it on Android first</a>
+      <div class="lk-more" data-links-more></div>
       <a class="s-btn line" href="/" data-i18n="links.site">Visit the studio</a>
     </div>
     <div class="lk-crew" data-crew="links"></div>
@@ -70,9 +72,19 @@
   var I = window.ETS_I18N, S = (window.ETS_SOCIALS || []).filter(function (s) { return s.on && s.url; });
   var G = window.ETS_GAMES || [];
   var f = G.filter(function (g) { return g.featured; })[0] || G.filter(function (g) { return g.status === 'live'; })[0];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Every other live game gets a smaller Play button, in games.js order, under the featured one.
+  var rest = G.filter(function (g) { return g !== f && g.status === 'live' && g.playUrl; });
   function draw() {
     var b = document.querySelector('[data-links-play]');
-    if (b && f) b.textContent = I.t('links.play', { name: I.pick(f.text, 'name') });
+    if (b && f) { b.textContent = I.t('links.play', { name: I.pick(f.text, 'name') }); b.href = I.withLang(f.playUrl); }
+    var more = document.querySelector('[data-links-more]');
+    if (more) {
+      more.innerHTML = rest.map(function (g) {
+        return '<a class="s-btn line" href="' + esc(I.withLang(g.playUrl)) + '" data-game="' + esc(g.id) + '">' + esc(I.t('links.play', { name: I.pick(g.text, 'name') })) + '</a>';
+      }).join('');
+      more.hidden = !rest.length;
+    }
   }
   var box = document.querySelector('[data-socials]');
   box.innerHTML = S.map(function (s) { return '<a href="' + s.url + '" rel="noopener" target="_blank">' + s.name + '</a>'; }).join('');
