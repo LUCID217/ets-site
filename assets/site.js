@@ -125,7 +125,7 @@
       $('.g-pill', media).textContent = I.t('game.gameplay');
     } else {
       media.className = 'clip wide';
-      media.innerHTML = '<img src="' + esc(g.cover) + '" alt=""><span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';
+      media.innerHTML = (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<span class="noart"><span>' + esc(n) + '</span></span>') + '<span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';
     }
 
     $('[data-g-genre]', root).textContent = I.pick(g.text, 'genre') || I.t(live ? 'pill.free' : 'game.inDev');

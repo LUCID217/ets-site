@@ -117,6 +117,30 @@ window.ETS_GAMES = [
     }
   },
   {
+    id: 'stop-the-spuds',
+    status: 'soon',
+    theme: { bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    text: {
+      en:      { name: 'Stop the Spuds', genre: 'Tower defence · Satire', short: 'Three Aussie blokes defend Straya from an invasion of glue-eating bureaucrat potatoes.' },
+      es:      { genre: 'Defensa de torres · Sátira', short: 'Tres tipos australianos defienden Straya de una invasión de patatas burócratas que comen pegamento.' },
+      'pt-BR': { genre: 'Tower defense · Sátira', short: 'Três caras australianos defendem Straya de uma invasão de batatas burocratas que comem cola.' },
+      id:      { genre: 'Tower defense · Satire', short: 'Tiga pria Aussie mempertahankan Straya dari serbuan kentang birokrat pemakan lem.' },
+      fil:     { genre: 'Tower defense · Satire', short: 'Tatlong Aussie na lalaki ang nagtatanggol sa Straya laban sa pagsalakay ng mga burukratang patatas na kumakain ng glue.' }
+    }
+  },
+  {
+    id: 'cyber-dolls',
+    status: 'soon',
+    theme: { bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    text: {
+      en:      { name: 'Cyber Dolls', genre: 'Top-down shooter · Mature', short: 'A fast, bloody top-down shooter against monsters and aliens. For mature players.' },
+      es:      { genre: 'Shooter cenital · Adultos', short: 'Un shooter cenital rápido y sangriento contra monstruos y alienígenas. Para jugadores adultos.' },
+      'pt-BR': { genre: 'Tiro top-down · Adulto', short: 'Um jogo de tiro top-down rápido e sangrento contra monstros e alienígenas. Para jogadores adultos.' },
+      id:      { genre: 'Shooter top-down · Dewasa', short: 'Shooter top-down yang cepat dan berdarah melawan monster dan alien. Untuk pemain dewasa.' },
+      fil:     { genre: 'Top-down shooter · Mature', short: 'Mabilis at madugong top-down shooter laban sa mga halimaw at alien. Para sa mga mature na manlalaro.' }
+    }
+  },
+  {
     id: 'cinderwrought',
     status: 'future',
     text: {
