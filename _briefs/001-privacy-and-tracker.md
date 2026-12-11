@@ -1,6 +1,6 @@
 # ets-site 001: Monster Fusion Tycoon privacy page, address and tracker bot filter
 
-**Status:** open
+**Status:** done (11 Dec 2026, report `_briefs/001-report.md`; branch pushed, no PR, 0 production deploys)
 **Written:** 2026-12-11 by Claude (chat). Scheduled cloud run.
 **Eugene, 11 Dec:** plan report 100 E10 yes: one ets-site brief for the privacy page and the tracker fix together (one deploy). Accounts (Supabase), payments (Stripe) and the H5 Games Ads application all need the privacy page.
 
