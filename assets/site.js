@@ -53,7 +53,11 @@
       $$('a[data-featured="play"]').forEach(function (el) { el.href = I.withLang(f.playUrl); });
       $$('a[data-featured="page"]').forEach(function (el) { el.href = page(f); });
       $$('[data-featured-theme]').forEach(function (el) { applyTheme(el, f); });
-      $$('img[data-featured="hero"]').forEach(function (el) { if (f.hero) { el.src = f.hero; if (!el.closest('[aria-hidden]')) el.alt = gName(f); } });
+      $$('img[data-featured="hero"]').forEach(function (el) {
+        var src = f.art || f.hero; if (!src) return;
+        el.src = src; var ph = el.closest('.phone'); if (ph) ph.classList.toggle('art', !!f.art);
+        if (!el.closest('[aria-hidden]')) el.alt = gName(f);
+      });
     }
   }
 
@@ -113,16 +117,20 @@
     var meta = $('meta[name="description"]'); if (meta) meta.content = I.pick(g.text, 'short') || '';
 
     var media = $('[data-g-media]', root);
-    $('.game-grid', root).classList.toggle('is-soon', !live);
+    $('.game-grid', root).classList.toggle('is-soon', !live || (!g.clip && !g.hero)); // wide cover layout
     if (live) {
-      if (media.getAttribute('data-for') !== g.id) {
+      if (!g.clip && !g.hero) {
+        media.className = 'clip wide';
+        media.innerHTML = '<img src="' + esc(g.cover) + '" alt="">';
+        media.setAttribute('data-for', g.id);
+      } else if (media.getAttribute('data-for') !== g.id) {
         media.className = 'clip';
         media.innerHTML = (g.clip
           ? '<video autoplay muted loop playsinline preload="metadata" poster="' + esc(g.hero || g.cover) + '"><source src="' + esc(g.clip) + '" type="video/mp4"></video>'
           : '<img src="' + esc(g.hero || g.cover) + '" alt="">') + '<span class="g-pill hot"></span>';
         media.setAttribute('data-for', g.id);
       }
-      $('.g-pill', media).textContent = I.t('game.gameplay');
+      var pill = $('.g-pill', media); if (pill) pill.textContent = I.t('game.gameplay');
     } else {
       media.className = 'clip wide';
       media.innerHTML = (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<span class="noart"><span>' + esc(n) + '</span></span>') + '<span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';

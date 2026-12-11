@@ -358,3 +358,10 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
   .studio .about .s-lede { max-width: 60ch; }
   .studio .values { grid-template-columns: 1fr 1fr; column-gap: 48px; }
 }
+
+/* featured game shown as a cut-out (games.js `art`) instead of a phone screenshot */
+.phone.art { width: min(560px, 92vw); }
+.phone.art::before { width: 105%; } .phone.art::after { width: 80%; }
+.phone.art .screen { aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.phone.art img { height: auto; object-fit: contain; filter: drop-shadow(0 24px 40px rgba(0,0,0,.55)); }
+@media (max-width: 859px) { .phone.art { width: min(420px, 92vw); } }

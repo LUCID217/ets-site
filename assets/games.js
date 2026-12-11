@@ -9,6 +9,8 @@
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.   hero: tall phone screenshot.   clip: optional 9:16 .mp4
+ *   art       optional cut-out (transparent) shown big on the home page instead of the phone when featured.
+ *             A live game with no clip or hero shows its cover on its own page.
  *   shots     tall screenshots for the game page (optional)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
@@ -106,8 +108,7 @@ window.ETS_GAMES = [
     privacy: '/privacy/monster-fusion-tycoon.html',
     theme: { bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Lilita One' },
     cover: '/assets/img/covers/monster-fusion-tycoon.webp',
-    hero: '/assets/img/mft-menagerie.jpg',
-    shots: ['/assets/img/mft-menagerie.jpg', '/assets/img/mft-den.jpg', '/assets/img/mft-shop.jpg', '/assets/img/mft-dex.jpg'],
+    art: '/assets/img/mft-trio.webp',
     text: {
       en:      { name: 'Monster Fusion Tycoon', short: 'Fuse monsters and grow your empire.', hook: 'Fuse monsters, fill your habitats and build a creature empire.' },
       es:      { short: 'Fusiona monstruos y haz crecer tu imperio.', hook: 'Fusiona monstruos, llena tus hábitats y construye un imperio de criaturas.' },

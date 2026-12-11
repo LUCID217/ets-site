@@ -42,6 +42,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
    - `cover`, `hero`, `shots`, `clip`: image and video paths. Leave out any you don't have yet.
+   - `art` (optional): a transparent cut-out shown big on the home page, instead of the phone screenshot, while the game is featured. A live game with no `clip` or `hero` shows its cover on its own page.
    - `text.en`: the English `name`, `genre`, `hook`, `short`, `tagline` and `how`
 3. Fill in `text.es`, `text['pt-BR']`, `text.id` and `text.fil` with the same fields. You only need fields that differ, because the name usually stays the same. Easiest is to ask Claude to "translate the new game entry in games.js".
 4. Push to `main`.
