@@ -133,6 +133,7 @@ window.ETS_GAMES = [
   {
     id: 'cyber-dolls',
     status: 'soon',
+    cover: '/assets/img/covers/cyber-dolls.webp',
     theme: { bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
       en:      { name: 'Cyber Dolls', genre: 'Top-down shooter · Mature', short: 'A fast, bloody top-down shooter against monsters and aliens. For mature players.' },
