@@ -120,6 +120,7 @@ window.ETS_GAMES = [
   {
     id: 'stop-the-spuds',
     status: 'soon',
+    cover: '/assets/img/covers/stop-the-spuds.webp',
     theme: { bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     text: {
       en:      { name: 'Stop the Spuds', genre: 'Tower defence · Satire', short: 'Three Aussie blokes defend Straya from an invasion of glue-eating bureaucrat potatoes.' },
