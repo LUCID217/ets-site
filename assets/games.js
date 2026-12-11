@@ -91,11 +91,11 @@ window.ETS_GAMES = [
     theme: { bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Lilita One' },
     cover: '/assets/img/world/vox-ignis.webp',
     text: {
-      en:      { name: 'Solar Surfer', short: 'Ride the solar winds across the sky.' },
-      es:      { short: 'Surfea los vientos solares por el cielo.' },
-      'pt-BR': { short: 'Surfe os ventos solares pelo céu.' },
-      id:      { short: 'Berselancar di angin matahari melintasi langit.' },
-      fil:     { short: 'Mag-surf sa solar wind sa kalangitan.' }
+      en:      { name: 'Solar Surfer', short: 'Ride the solar winds across the stars.' },
+      es:      { short: 'Surfea los vientos solares entre las estrellas.' },
+      'pt-BR': { short: 'Surfe os ventos solares entre as estrelas.' },
+      id:      { short: 'Berselancar di angin matahari melintasi bintang-bintang.' },
+      fil:     { short: 'Mag-surf sa solar wind sa gitna ng mga bituin.' }
     }
   },
   {
