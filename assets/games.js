@@ -4,7 +4,8 @@
  *
  * Fields:
  *   id        url name, lowercase-with-dashes. The page will be /games/<id>/
- *   status    'live' (has a Play button) or 'soon' (shows "Coming soon" + notify signup)
+ *   status    'live' (has a Play button), 'soon' ("Coming soon" + notify signup) or 'future'
+ *             (listed under Future projects on the home page, no button, no game page link)
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.   hero: tall phone screenshot.   clip: optional 9:16 .mp4
@@ -108,11 +109,22 @@ window.ETS_GAMES = [
     hero: '/assets/img/mft-menagerie.jpg',
     shots: ['/assets/img/mft-menagerie.jpg', '/assets/img/mft-den.jpg', '/assets/img/mft-shop.jpg', '/assets/img/mft-dex.jpg'],
     text: {
-      en:      { name: 'Monster Fusion Tycoon', short: 'Fuse monsters and grow your empire.' },
-      es:      { short: 'Fusiona monstruos y haz crecer tu imperio.' },
-      'pt-BR': { short: 'Funda monstros e faça seu império crescer.' },
-      id:      { short: 'Gabungkan monster dan bangun kerajaanmu.' },
-      fil:     { short: 'Pagsamahin ang mga halimaw at palaguin ang imperyo mo.' }
+      en:      { name: 'Monster Fusion Tycoon', short: 'Fuse monsters and grow your empire.', hook: 'Fuse monsters, fill your habitats and build a creature empire.' },
+      es:      { short: 'Fusiona monstruos y haz crecer tu imperio.', hook: 'Fusiona monstruos, llena tus hábitats y construye un imperio de criaturas.' },
+      'pt-BR': { short: 'Funda monstros e faça seu império crescer.', hook: 'Funda monstros, encha seus habitats e construa um império de criaturas.' },
+      id:      { short: 'Gabungkan monster dan bangun kerajaanmu.', hook: 'Gabungkan monster, isi habitatmu, dan bangun kerajaan makhluk.' },
+      fil:     { short: 'Pagsamahin ang mga halimaw at palaguin ang imperyo mo.', hook: 'Pagsamahin ang mga halimaw, punuin ang mga habitat mo at bumuo ng imperyo ng nilalang.' }
+    }
+  },
+  {
+    id: 'cinderwrought',
+    status: 'future',
+    text: {
+      en:      { name: 'Cinderwrought', genre: 'Action · Dieselpunk', short: 'A dieselpunk action game about two royal siblings and the volatile power that drives their empire.' },
+      es:      { genre: 'Acción · Dieselpunk', short: 'Un juego de acción dieselpunk sobre dos hermanos de la realeza y el poder inestable que mueve su imperio.' },
+      'pt-BR': { genre: 'Ação · Dieselpunk', short: 'Um jogo de ação dieselpunk sobre dois irmãos da realeza e o poder instável que move o império deles.' },
+      id:      { genre: 'Aksi · Dieselpunk', short: 'Game aksi dieselpunk tentang dua saudara bangsawan dan kekuatan tak stabil yang menggerakkan kekaisaran mereka.' },
+      fil:     { genre: 'Aksyon · Dieselpunk', short: 'Isang dieselpunk na action game tungkol sa dalawang magkapatid na maharlika at sa pabagu-bagong kapangyarihang nagpapatakbo sa kanilang imperyo.' }
     }
   }
 ];

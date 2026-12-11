@@ -59,25 +59,37 @@
 
   /* ---------- home page grid ---------- */
   function card(g) {
-    var live = g.status === 'live';
-    return '<article class="gcard">' +
-      '<a class="art" href="' + page(g) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(g.cover) + '" alt="" loading="lazy"></a>' +
-      '<div class="body"><span class="status' + (live ? ' live' : '') + '">' + esc(I.t(live ? 'pill.free' : 'pill.soon')) + '</span>' +
-      '<h3>' + esc(gName(g)) + '</h3><p>' + esc(I.pick(g.text, 'short')) + '</p><div class="row">' +
-      (live
+    var live = g.status === 'live', future = g.status === 'future';
+    var art = g.cover
+      ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy">'
+      : '<span class="noart"><span>' + esc(gName(g)) + '</span></span>';
+    var genre = I.pick(g.text, 'genre');
+    return '<article class="gcard' + (future ? ' future' : '') + '">' +
+      (future ? '<div class="art" aria-hidden="true">' + art + '</div>'
+              : '<a class="art" href="' + page(g) + '" tabindex="-1" aria-hidden="true">' + art + '</a>') +
+      '<div class="body"><span class="status' + (live ? ' live' : '') + '">' +
+        esc(I.t(live ? 'pill.free' : future ? 'pill.future' : 'pill.soon')) + (future && genre ? ' · ' + esc(genre) : '') + '</span>' +
+      '<h3>' + esc(gName(g)) + '</h3><p>' + esc(I.pick(g.text, 'short')) + '</p>' +
+      (future ? '' : '<div class="row">' + (live
         ? '<a class="s-btn" href="' + esc(I.withLang(g.playUrl)) + '">' + esc(I.t('card.play')) + '</a><a class="t-link" href="' + page(g) + '">' + esc(I.t('card.info')) + '</a>'
-        : '<a class="s-btn line" href="' + page(g) + '#notify">' + esc(I.t('card.notify')) + '</a>') +
-      '</div></div></article>';
+        : '<a class="s-btn line" href="' + page(g) + '#notify">' + esc(I.t('card.notify')) + '</a>') + '</div>') +
+      '</div></article>';
   }
+  // Home page: one grid per status (live, soon, future). An empty section hides itself.
   function renderGrid() {
-    var grid = $('#game-grid'); if (grid) grid.innerHTML = G.map(card).join('');
+    $$('[data-grid]').forEach(function (grid) {
+      var want = grid.getAttribute('data-grid');
+      var list = G.filter(function (g) { return (g.status || 'soon') === want; });
+      grid.innerHTML = list.map(card).join('');
+      var sec = grid.closest('section'); if (sec) sec.hidden = !list.length;
+    });
   }
 
   /* ---------- signup checkboxes (one per game) ---------- */
   function renderChecks() {
     $$('[data-notify-games]').forEach(function (box) {
       var picked = $$('input:checked', box).map(function (i) { return i.value; });
-      box.innerHTML = G.map(function (g) {
+      box.innerHTML = G.filter(function (g) { return g.status !== 'future'; }).map(function (g) {
         var v = g.text.en.name; // saved in English so signups are easy to sort
         return '<label><input type="checkbox" name="games" value="' + esc(v) + '"' + (picked.indexOf(v) >= 0 ? ' checked' : '') + '> ' + esc(gName(g)) + '</label>';
       }).join('');

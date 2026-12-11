@@ -23,10 +23,11 @@ The site speaks English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 | `assets/site.css` | Two layers: the studio look (near-black, tarnished gold and aged brass, Cormorant Garamond display type with Manrope, lots of empty space, almost no motion), and each game's own look (`.gtheme`, coloured by the game's `theme`), which only the game pages wear. |
 | `assets/img/tide/` | The Ebon Tide stills (medallion, crest, seal and coin, skull and anchor, sailor's log, sextant, mast, distant ship). Each comes as `<name>-960.webp` and `<name>-lg.webp`. The `assets/img/world/` folder holds the Solar Surfer cover. |
 | `assets/site.js` | Builds the pages from those two files. You shouldn't need to touch it. |
+| `assets/img/logo-*.webp`, `emblem-*.webp` | The studio mark (skull-kraken), cropped from Eugene's artwork. Also `favicon-64.png` and `apple-touch-icon.png`. |
 
 ## Pages
 
-- **Home (`/`):** the featured game first (`featured: true` in `assets/games.js`, currently Monster Fusion Tycoon), with one big Play button. Below it the medallion and one line, "A drowned age of sail. Stories on the way.", which links to the World page. Then the games list, a short studio note, and the updates and contact forms. Keep lore off the home page.
+- **Home (`/`):** in this order: the featured game (`featured: true` in `assets/games.js`, currently Monster Fusion Tycoon) with one big Play button; "Our games" (every `status: 'live'` game); "Coming soon" (`'soon'`); "Future projects" (`'future'`, e.g. Cinderwrought: no button, no game page link); "The studio" (the skull-kraken emblem, who we are, four values); then the Ebon Tide section, which links to the World page; then the updates and contact forms. Each game list builds itself from `assets/games.js`, and a list with no games hides itself. Keep lore off the home page apart from the Ebon Tide section.
 - **World (`/world/`):** where the Ebon Tide images and lore live. To add a picture, copy a `<figure class="plate">` block in `world/index.html` (add `wide` to make it full width) and add its caption to `assets/i18n.js` as a `cap.*` line.
 
 ## Add a new game
@@ -36,7 +37,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
 1. Put a 16:10 cover image in `assets/img/covers/<id>.svg` (or `.jpg` / `.png`). If the game is live, also add a tall phone screenshot or two in `assets/img/`.
 2. Copy an existing entry in `assets/games.js` and change it:
    - `id`: the address, lowercase with dashes, e.g. `solar-surfer`
-   - `status`: `'soon'` while in development, `'live'` once people can play it. Live games get a Play button.
+   - `status`: `'future'` for a planned project, `'soon'` while in development, `'live'` once people can play it. Live games get a Play button. A game with no `cover` gets a plain dark card with its name.
    - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.

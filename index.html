@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ebon Tide Studios</title>
-<meta name="description" content="Play Orbit Rush free in your browser. Made by Ebon Tide Studios, an independent studio making games and stories.">
+<meta name="description" content="Ebon Tide Studios is an independent games studio from Melbourne, Australia. Play our games free in your browser.">
 <meta name="theme-color" content="#070809">
-<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <meta property="og:title" content="Ebon Tide Studios">
-<meta property="og:description" content="Play Orbit Rush free in your browser. Made by Ebon Tide Studios.">
+<meta property="og:description" content="An independent games studio from Melbourne, Australia. Play our games free in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ebontidestudios.com/assets/img/og.jpg">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Ebon Tide Studios"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#c49a45" stroke-width="1.5"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="#7d5f27" stroke-width=".8"/><path d="M20 11 L21 19 L29 20 L21 21 L20 29 L19 21 L11 20 L19 19Z" transform="rotate(45 20 20)" fill="#7d5f27"/><path d="M20 5.5 L22.3 17.7 L34.5 20 L22.3 22.3 L20 34.5 L17.7 22.3 L5.5 20 L17.7 17.7Z" fill="#e8c97c"/><circle cx="20" cy="20" r="2.2" fill="#070809"/><path d="M8.6 28.6c2.6-1.8 5.1-1.8 7.6 0s5.1 1.8 7.6 0 5.1-1.8 7.6 0" stroke="#5ff2b8" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/></svg><span class="wm"><b>EBON TIDE</b><small>STUDIOS</small></span></a>
+    <a class="logo" href="/" aria-label="Ebon Tide Studios"><img class="mark" src="/assets/img/logo-96.webp" srcset="/assets/img/logo-96.webp 1x, /assets/img/logo-192.webp 2x" width="44" height="44" alt=""><span class="wm"><b>EBON TIDE</b><small>STUDIOS</small></span></a>
     <nav class="nav">
       <a href="/#games" class="hide-sm" data-i18n="nav.games">Games</a>
       <a href="/world/" data-i18n="nav.world">World</a>
@@ -30,54 +31,83 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1 data-featured="name">Orbit Rush</h1>
+        <span class="eyebrow kicker" data-i18n="feat.eyebrow">Featured game</span>
+        <h1 data-featured="name">Monster Fusion Tycoon</h1>
+        <p class="hook" data-featured="hook"></p>
         <p class="sub" data-i18n="home.free">Free in your browser. No download.</p>
         <div class="ctas">
-          <a class="s-btn big" href="https://ets-orbit-rush.netlify.app/" data-featured="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg><span data-i18n="thanks.cta">Play Orbit Rush</span></a>
-          <a class="t-link" href="/games/orbit-rush/" data-featured="page" data-i18n="hero.about">About the game</a>
+          <a class="s-btn big" href="https://monster-fusion-0125bf.netlify.app/" data-featured="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg><span data-i18n="hero.play">Play now</span></a>
+          <a class="t-link" href="/games/monster-fusion-tycoon/" data-featured="page" data-i18n="hero.about">About the game</a>
         </div>
-        <p class="credit" data-i18n-html="home.by">Made by <b>Ebon Tide Studios</b></p>
       </div>
-      <a class="phone" href="https://ets-orbit-rush.netlify.app/" data-featured="play" tabindex="-1" aria-hidden="true">
-        <span class="screen"><img src="/assets/img/or-play.jpg" data-featured="hero" alt="" fetchpriority="high"></span>
+      <a class="phone" href="https://monster-fusion-0125bf.netlify.app/" data-featured="play" tabindex="-1" aria-hidden="true">
+        <span class="screen"><img src="/assets/img/mft-menagerie.jpg" data-featured="hero" alt="" fetchpriority="high"></span>
       </a>
     </div>
   </section>
 
-  <section class="tease" id="world">
+  <section class="s-sec" id="games">
+    <div class="wrap">
+      <div class="s-head">
+        <div><span class="eyebrow" data-i18n="cat.eyebrow">Play now · Free</span><h2 class="s-h" data-i18n="games.title">Our games</h2></div>
+        <span class="note" data-i18n="cat.note">Free in your browser</span>
+      </div>
+      <div class="grid" data-grid="live"></div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="soon">
+    <div class="wrap">
+      <div class="s-head">
+        <div><span class="eyebrow" data-i18n="soon.eyebrow">In development</span><h2 class="s-h" data-i18n="soon.title">Coming soon</h2></div>
+      </div>
+      <div class="grid" data-grid="soon"></div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="future">
+    <div class="wrap">
+      <div class="s-head">
+        <div><span class="eyebrow" data-i18n="future.eyebrow">On the horizon</span><h2 class="s-h" data-i18n="future.title">Future projects</h2></div>
+        <span class="note" data-i18n="future.note">Early days. Plans may change.</span>
+      </div>
+      <div class="grid" data-grid="future"></div>
+    </div>
+  </section>
+
+  <section class="s-sec studio" id="studio">
+    <div class="wrap">
+      <div class="about">
+        <img class="emblem" src="/assets/img/emblem-800.webp" srcset="/assets/img/emblem-800.webp 800w, /assets/img/emblem-1240.webp 1240w" sizes="(min-width: 900px) 260px, 200px" width="800" height="800" alt="Ebon Tide Studios emblem" loading="lazy">
+        <div>
+          <span class="eyebrow" data-i18n="about.eyebrow">The studio</span>
+          <h2 class="s-h" data-i18n="about.title">An independent games studio from Australia</h2>
+          <p class="s-lede" data-i18n="about.text"></p>
+        </div>
+      </div>
+      <ul class="values">
+        <li class="value"><b data-i18n="perk1.t">Play instantly</b><span data-i18n="perk1.d"></span></li>
+        <li class="value"><b data-i18n="perk2.t">Fair by design</b><span data-i18n="perk2.d"></span></li>
+        <li class="value"><b data-i18n="perk4.t">Our own worlds</b><span data-i18n="perk4.d"></span></li>
+        <li class="value"><b data-i18n="perk3.t">On Android soon</b><span data-i18n="perk3.d"></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="s-sec tease" id="world">
+    <div class="wrap tease-head">
+      <span class="eyebrow" data-i18n="world.eyebrow">Our original world</span>
+      <h2 class="s-h">Ebon Tide</h2>
+    </div>
     <a href="/world/">
       <div class="art">
         <img src="/assets/img/tide/medallion-lg.webp" srcset="/assets/img/tide/medallion-960.webp 960w, /assets/img/tide/medallion-lg.webp 1600w" sizes="(min-width: 1280px) 1240px, 100vw"
              width="1600" height="900" alt="Dominion officer's medallion" data-i18n-alt="world.medal" loading="lazy">
         <span class="sheen" aria-hidden="true"></span>
       </div>
-      <p class="line"><span data-i18n="home.tease">A drowned age of sail. Stories on the way.</span><span class="go" aria-hidden="true">&rarr;</span></p>
+      <p class="line"><span data-i18n="home.tease">Ebon Tide is our own story universe: a drowned age of sail. Books and games are on the way.</span></p>
+      <p class="go-wrap"><span class="t-link"><span data-i18n="world.go">Explore the world</span> <span class="go" aria-hidden="true">&rarr;</span></span></p>
     </a>
-  </section>
-
-  <section class="s-sec" id="games">
-    <div class="wrap">
-      <div class="s-head">
-        <div><span class="eyebrow" data-i18n="games.eyebrow">The games</span><h2 class="s-h" data-i18n="games.title">Our games</h2></div>
-        <span class="note" data-i18n="games.more">More on the way</span>
-      </div>
-      <div class="grid" id="game-grid"></div>
-    </div>
-  </section>
-
-  <section class="s-sec studio" id="studio">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow" data-i18n="about.eyebrow">The studio</span>
-        <h2 class="s-h" data-i18n="about.title">Made to pull you back in</h2>
-        <p class="s-lede" data-i18n="about.text"></p>
-      </div>
-      <ul class="values">
-        <li class="value"><b data-i18n="perk1.t">Play instantly</b><span data-i18n="perk1.d"></span></li>
-        <li class="value"><b data-i18n="perk2.t">Fair by design</b><span data-i18n="perk2.d"></span></li>
-        <li class="value"><b data-i18n="perk3.t">On Android soon</b><span data-i18n="perk3.d"></span></li>
-      </ul>
-    </div>
   </section>
 
   <section class="s-sec" id="contact">
@@ -134,7 +164,7 @@
 </form>
 <footer>
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Ebon Tide Studios"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#c49a45" stroke-width="1.5"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="#7d5f27" stroke-width=".8"/><path d="M20 11 L21 19 L29 20 L21 21 L20 29 L19 21 L11 20 L19 19Z" transform="rotate(45 20 20)" fill="#7d5f27"/><path d="M20 5.5 L22.3 17.7 L34.5 20 L22.3 22.3 L20 34.5 L17.7 22.3 L5.5 20 L17.7 17.7Z" fill="#e8c97c"/><circle cx="20" cy="20" r="2.2" fill="#070809"/><path d="M8.6 28.6c2.6-1.8 5.1-1.8 7.6 0s5.1 1.8 7.6 0 5.1-1.8 7.6 0" stroke="#5ff2b8" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/></svg><span class="wm"><b>EBON TIDE</b><small>STUDIOS</small></span></a>
+    <a class="logo" href="/" aria-label="Ebon Tide Studios"><img class="mark" src="/assets/img/logo-96.webp" srcset="/assets/img/logo-96.webp 1x, /assets/img/logo-192.webp 2x" width="44" height="44" alt=""><span class="wm"><b>EBON TIDE</b><small>STUDIOS</small></span></a>
     <nav>
       <a href="/#games" data-i18n="nav.games">Games</a>
       <a href="/world/" data-i18n="nav.world">World</a>
