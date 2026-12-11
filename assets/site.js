@@ -53,31 +53,47 @@
       $$('a[data-featured="play"]').forEach(function (el) { el.href = I.withLang(f.playUrl); });
       $$('a[data-featured="page"]').forEach(function (el) { el.href = page(f); });
       $$('[data-featured-theme]').forEach(function (el) { applyTheme(el, f); });
-      $$('img[data-featured="hero"]').forEach(function (el) { if (f.hero) { el.src = f.hero; if (!el.closest('[aria-hidden]')) el.alt = gName(f); } });
+      $$('img[data-featured="hero"]').forEach(function (el) {
+        var src = f.art || f.hero; if (!src) return;
+        el.src = src; var ph = el.closest('.phone'); if (ph) ph.classList.toggle('art', !!f.art);
+        if (!el.closest('[aria-hidden]')) el.alt = gName(f);
+      });
     }
   }
 
   /* ---------- home page grid ---------- */
   function card(g) {
-    var live = g.status === 'live';
-    return '<article class="gcard">' +
-      '<a class="art" href="' + page(g) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(g.cover) + '" alt="" loading="lazy"></a>' +
-      '<div class="body"><span class="status' + (live ? ' live' : '') + '">' + esc(I.t(live ? 'pill.free' : 'pill.soon')) + '</span>' +
-      '<h3>' + esc(gName(g)) + '</h3><p>' + esc(I.pick(g.text, 'short')) + '</p><div class="row">' +
-      (live
+    var live = g.status === 'live', future = g.status === 'future';
+    var art = g.cover
+      ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy">'
+      : '<span class="noart"><span>' + esc(gName(g)) + '</span></span>';
+    var genre = I.pick(g.text, 'genre');
+    return '<article class="gcard' + (future ? ' future' : '') + '">' +
+      (future ? '<div class="art" aria-hidden="true">' + art + '</div>'
+              : '<a class="art" href="' + page(g) + '" tabindex="-1" aria-hidden="true">' + art + '</a>') +
+      '<div class="body"><span class="status' + (live ? ' live' : '') + '">' +
+        esc(I.t(live ? 'pill.free' : future ? 'pill.future' : 'pill.soon')) + (future && genre ? ' · ' + esc(genre) : '') + '</span>' +
+      '<h3>' + esc(gName(g)) + '</h3><p>' + esc(I.pick(g.text, 'short')) + '</p>' +
+      (future ? '' : '<div class="row">' + (live
         ? '<a class="s-btn" href="' + esc(I.withLang(g.playUrl)) + '">' + esc(I.t('card.play')) + '</a><a class="t-link" href="' + page(g) + '">' + esc(I.t('card.info')) + '</a>'
-        : '<a class="s-btn line" href="' + page(g) + '#notify">' + esc(I.t('card.notify')) + '</a>') +
-      '</div></div></article>';
+        : '<a class="s-btn line" href="' + page(g) + '#notify">' + esc(I.t('card.notify')) + '</a>') + '</div>') +
+      '</div></article>';
   }
+  // Home page: one grid per status (live, soon, future). An empty section hides itself.
   function renderGrid() {
-    var grid = $('#game-grid'); if (grid) grid.innerHTML = G.map(card).join('');
+    $$('[data-grid]').forEach(function (grid) {
+      var want = grid.getAttribute('data-grid');
+      var list = G.filter(function (g) { return (g.status || 'soon') === want; });
+      grid.innerHTML = list.map(card).join('');
+      var sec = grid.closest('section'); if (sec) sec.hidden = !list.length;
+    });
   }
 
   /* ---------- signup checkboxes (one per game) ---------- */
   function renderChecks() {
     $$('[data-notify-games]').forEach(function (box) {
       var picked = $$('input:checked', box).map(function (i) { return i.value; });
-      box.innerHTML = G.map(function (g) {
+      box.innerHTML = G.filter(function (g) { return g.status !== 'future'; }).map(function (g) {
         var v = g.text.en.name; // saved in English so signups are easy to sort
         return '<label><input type="checkbox" name="games" value="' + esc(v) + '"' + (picked.indexOf(v) >= 0 ? ' checked' : '') + '> ' + esc(gName(g)) + '</label>';
       }).join('');
@@ -101,19 +117,23 @@
     var meta = $('meta[name="description"]'); if (meta) meta.content = I.pick(g.text, 'short') || '';
 
     var media = $('[data-g-media]', root);
-    $('.game-grid', root).classList.toggle('is-soon', !live);
+    $('.game-grid', root).classList.toggle('is-soon', !live || (!g.clip && !g.hero)); // wide cover layout
     if (live) {
-      if (media.getAttribute('data-for') !== g.id) {
+      if (!g.clip && !g.hero) {
+        media.className = 'clip wide';
+        media.innerHTML = '<img src="' + esc(g.cover) + '" alt="">';
+        media.setAttribute('data-for', g.id);
+      } else if (media.getAttribute('data-for') !== g.id) {
         media.className = 'clip';
         media.innerHTML = (g.clip
           ? '<video autoplay muted loop playsinline preload="metadata" poster="' + esc(g.hero || g.cover) + '"><source src="' + esc(g.clip) + '" type="video/mp4"></video>'
           : '<img src="' + esc(g.hero || g.cover) + '" alt="">') + '<span class="g-pill hot"></span>';
         media.setAttribute('data-for', g.id);
       }
-      $('.g-pill', media).textContent = I.t('game.gameplay');
+      var pill = $('.g-pill', media); if (pill) pill.textContent = I.t('game.gameplay');
     } else {
       media.className = 'clip wide';
-      media.innerHTML = '<img src="' + esc(g.cover) + '" alt=""><span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';
+      media.innerHTML = (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<span class="noart"><span>' + esc(n) + '</span></span>') + '<span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';
     }
 
     $('[data-g-genre]', root).textContent = I.pick(g.text, 'genre') || I.t(live ? 'pill.free' : 'game.inDev');

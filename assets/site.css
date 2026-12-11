@@ -52,7 +52,8 @@ img { max-width: 100%; display: block; }
   border-bottom: 1px solid var(--line-soft); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--parch); }
-.logo svg { width: 30px; height: 30px; flex: none; }
+.logo svg, .logo .mark { width: 44px; height: 44px; flex: none; }
+.logo .mark { border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 72%); mask-image: radial-gradient(circle, #000 62%, transparent 72%); transform: scale(1.18); }
 .logo .wm { display: flex; flex-direction: column; line-height: 1; }
 .logo .wm b { font: 600 17px/1 var(--serif); letter-spacing: .24em; white-space: nowrap; }
 .logo .wm small { font: 600 8px/1 var(--sans); letter-spacing: .52em; color: var(--brass); margin-top: 5px; }
@@ -142,9 +143,9 @@ img { max-width: 100%; display: block; }
 .gcard { display: flex; flex-direction: column; background: var(--hull); border: 1px solid var(--line-soft); border-radius: 3px; overflow: hidden; transition: border-color .4s; }
 .gcard:hover { border-color: var(--line); }
 .gcard .art { position: relative; aspect-ratio: 16 / 10; display: block; overflow: hidden; background: #000; }
-.gcard .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.5) brightness(.68) contrast(1.05); transition: filter .8s, transform 1.6s; }
-.gcard .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(12,12,13,.85)); }
-.gcard:hover .art img { filter: saturate(.9) brightness(.9); transform: scale(1.02); }
+.gcard .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9) brightness(.9); transition: filter .8s, transform 1.6s; }
+.gcard .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 72%, rgba(12,12,13,.55)); }
+.gcard:hover .art img { filter: none; transform: scale(1.02); }
 .gcard .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .gcard .status { font: 600 10.5px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--faint); }
 .gcard .status.live { color: var(--brass-hi); }
@@ -327,3 +328,40 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (max-width: 520px) { .by-bar .wrap > span { display: none; } }
+
+/* ---------- home page: featured → games → coming soon → future → studio → world ---------- */
+.hero h1 { font-size: clamp(46px, 7.4vw, 92px); }
+.hero .hook { margin: 0 0 10px; font: italic 500 clamp(20px, 2.4vw, 26px)/1.35 var(--serif); color: var(--parch); max-width: 30ch; }
+.hero .hook:empty { display: none; }
+.gcard .noart, .clip .noart { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #1d1710, #070708 75%); }
+.gcard .noart span, .clip .noart span { font: italic 500 clamp(26px, 3vw, 34px)/1.1 var(--serif); letter-spacing: .06em; color: var(--brass); opacity: .85; }
+.gcard.future { border-style: dashed; }
+.gcard.future .art::after { display: none; }
+#soon, #future { padding-top: 64px; }
+.studio .about { display: grid; gap: 26px; align-items: center; }
+.studio .emblem { width: 200px; height: auto; margin: 0 auto;
+  -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%); }
+@media (min-width: 560px) { .studio .about { grid-template-columns: auto 1fr; } .studio .emblem { width: 200px; } }
+@media (min-width: 900px) { .studio .emblem { width: 240px; } }
+.tease.s-sec { padding: 88px 0 110px; }
+.tease .tease-head { text-align: center; margin-bottom: 34px; }
+.tease .tease-head .eyebrow { justify-content: center; }
+.tease .tease-head .s-h { margin: 14px 0 0; }
+.tease .go-wrap { margin: 14px 0 0; text-align: center; }
+.tease a:hover .go { transform: translateX(4px); }
+.tease .go-wrap .go { display: inline-block; color: var(--brass); transition: transform .4s; }
+/* studio: emblem + story on one row, the four values in a 2×2 grid below */
+@media (min-width: 900px) {
+  .studio .wrap { grid-template-columns: 1fr; gap: 44px; }
+  .studio .about { grid-template-columns: 260px 1fr; gap: 56px; max-width: 980px; }
+  .studio .about .s-lede { max-width: 60ch; }
+  .studio .values { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+}
+
+/* featured game shown as a cut-out (games.js `art`) instead of a phone screenshot */
+.phone.art { width: min(560px, 92vw); }
+.phone.art::before { width: 105%; } .phone.art::after { width: 80%; }
+.phone.art .screen { aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: none; overflow: visible; }
+.phone.art img { height: auto; object-fit: contain; filter: drop-shadow(0 24px 40px rgba(0,0,0,.55)); }
+@media (max-width: 859px) { .phone.art { width: min(420px, 92vw); } }
