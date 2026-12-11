@@ -25,4 +25,33 @@ export function cors(req) {
   const ok = /^https:\/\/([a-z0-9-]+--)?ets-[a-z0-9-]+\.netlify\.app$/.test(o);
   return ok ? { 'access-control-allow-origin': o, 'vary': 'origin' } : {};
 }
-export const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor/i;
+// Robots and link checkers. The Meta ones were most of 9-10 Dec 2026's "visits" (brief 001).
+export const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-externalagent|meta-externalfetcher|headless|lighthouse|pingdom|monitor/i;
+
+// Meta's link checkers also come from its own IPv6 block 2a03:2880::/32, whatever user agent they send.
+// The address is only compared here and never stored.
+const META_V6 = [0x2a03, 0x2880];
+// The first two 16-bit groups of an IPv6 address, or null if it isn't one.
+export function v6Head(ip) {
+  let s = String(ip || '').trim().toLowerCase().replace(/^\[|\](:\d+)?$/g, '').replace(/%.*$/, '');
+  if (s.indexOf(':') < 0 || !/^[0-9a-f:.]+$/.test(s)) return null;
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  // An IPv4 tail (::ffff:1.2.3.4) takes two groups.
+  const groups = left.length + right.length + (/\./.test(s) ? 1 : 0);
+  if (halves.length === 1 && groups !== 8) return null;
+  if (halves.length === 2 && groups > 7) return null;
+  const all = halves.length === 2 ? left.concat(Array(8 - groups).fill('0'), right) : left;
+  const head = all.slice(0, 2).map(function (g) { return /^[0-9a-f]{1,4}$/.test(g) ? parseInt(g, 16) : NaN; });
+  return head.some(isNaN) ? null : head;
+}
+export function isMetaIp(ip) {
+  const h = v6Head(ip);
+  return !!h && h[0] === META_V6[0] && h[1] === META_V6[1];
+}
+// True when a hit should not be counted: a robot's user agent or Meta's address block.
+export function isBotHit(ua, ip) {
+  return BOT.test(String(ua || '')) || isMetaIp(ip);
+}
