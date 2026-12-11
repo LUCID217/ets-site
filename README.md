@@ -1,10 +1,10 @@
 # Ebon Tide Studios website
 
-The studio brand on the page is **Ebon Tide Studios**; the web address stays `ets-games.netlify.app`.
+The studio brand on the page is **Ebon Tide Studios**; the web address is `https://ebontidestudios.com` (the same Netlify site also still answers at `ets-games.netlify.app`). Use the studio address in the site's own links.
 
 A plain static site with no build step. Pushing to `main` publishes it (see Deploys below).
 
-Live: https://ets-games.netlify.app · Orbit Rush itself: https://ets-orbit-rush.netlify.app
+Live: https://ebontidestudios.com · Orbit Rush itself: https://ets-orbit-rush.netlify.app
 
 ## Languages
 
@@ -38,6 +38,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
    - `id`: the address, lowercase with dashes, e.g. `solar-surfer`
    - `status`: `'soon'` while in development, `'live'` once people can play it. Live games get a Play button.
    - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
+   - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
    - `cover`, `hero`, `shots`, `clip`: image and video paths. Leave out any you don't have yet.
    - `text.en`: the English `name`, `genre`, `hook`, `short`, `tagline` and `how`
@@ -63,6 +64,8 @@ In the HTML, mark the element with `data-i18n="some.key"`. Use `data-i18n-ph` fo
 - **Game pages:** all game pages are one file, `games/game.html`. The rule in `_redirects` sends every `/games/<id>/` address to it.
 - **Old links:** old `/play/orbit-rush/` links redirect to the Orbit Rush site.
 - **Gameplay clip:** put the 9:16 clip at `media/orbit-rush.mp4`. Keep it muted, H.264 and under about 4 MB. Until then a screenshot shows.
+- **Monster Fusion Tycoon privacy policy:** `privacy/monster-fusion-tycoon.html`, in all five languages (the `mft.pv.*` lines in `assets/i18n.js`, filled in by `assets/policy.js`). The page also carries its English text in the HTML so it reads without JavaScript: change both together (`tests/privacy-page.test.mjs` checks they match). It describes what the game does today and marks accounts (Supabase), purchases (Stripe) and ads (Google) as not in the game yet. Re-check it against the game's code, and move its date, before any of those is switched on. Linked from every footer, `privacy/index.html` and the game's page.
+- **Monster Fusion Tycoon's Play address:** the `MFT_URL` constant at the top of `assets/games.js`. It stays on `https://monster-fusion-0125bf.netlify.app/` until Eugene says the move to `https://monsterfusion.ebontidestudios.com/` is live; then change that one line.
 - **App privacy policy:** `privacy/orbit-rush.html` is the Orbit Rush app policy for Google Play. It's still English only, and its `[PLACEHOLDERS]` need the company details once ETS Holdings is registered. The website policy is `privacy/index.html`, and it is translated.
 
 ## Deploys
@@ -78,15 +81,17 @@ Last deploy test: 2026-11-22.
 
   | Platform | Bio link |
   |---|---|
-  | TikTok | `ets-games.netlify.app/tt` |
-  | YouTube | `ets-games.netlify.app/yt` |
-  | Instagram | `ets-games.netlify.app/ig` |
-  | Facebook | `ets-games.netlify.app/fb` |
-  | X | `ets-games.netlify.app/x` |
+  | TikTok | `ebontidestudios.com/tt` |
+  | YouTube | `ebontidestudios.com/yt` |
+  | Instagram | `ebontidestudios.com/ig` |
+  | Facebook | `ebontidestudios.com/fb` |
+  | X | `ebontidestudios.com/x` |
   | Threads / Discord / Reddit | `/th`, `/dc`, `/rd` |
 
   Any page also takes `?ref=<name>` (or `utm_source=`) for one-off links and ad campaigns, e.g. `/?ref=tt-ads-br`. No code change is needed for a new name.
 - **The counter:** `assets/track.js` sends one *visit* per browser session, a *play* for each Play click and a *signup* for each "Notify me" form. It also passes `ref` on to the game and into the forms' `ref` field. Links from TikTok, YouTube etc. without a tag are still recognised from the referring site.
 - **Email invite numbers:** `ask` (the game showed the invite), `join` (an email was sent, from anywhere) and `skip` (closed without joining) are counted too, in the "Email list" table on `/stats/`. The game reports from its own domain, so `/api/hit` and `/api/geo` allow `https://ets-*.netlify.app`.
 - **Where the numbers go:** two Netlify Functions in `netlify/functions/` keep daily totals in Netlify Blobs (store `ets-stats`): source, country, language and game. No cookies, IP addresses or IDs. See them at **`/stats/`** (unlisted, not indexed). The privacy page explains this under "Counting visits".
+- **Robots aren't counted:** `/api/hit` drops user agents that look like robots or link checkers (the `BOT` list in `netlify/functions/shared.mjs`, including Meta's `facebookexternalhit`, `facebookcatalog`, `meta-externalagent` and `meta-externalfetcher`) and anything from Meta's IPv6 block `2a03:2880::/32`. The address is only compared, never stored.
+- **Tests:** `node --test tests/*.test.mjs` (Node 20+, no packages needed) checks the robot filter and that the MFT privacy page matches `assets/i18n.js`.
 - `package.json` exists only so Netlify installs `@netlify/blobs` for the functions. There is still no build step.
