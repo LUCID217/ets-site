@@ -2,14 +2,16 @@
 // game is the game id for plays, or where an email signup came from (orbit-rush, site, links).
 // Adds one to today's totals. Stores nothing about the visitor.
 import { getStore } from '@netlify/blobs';
-import { EVENTS, STORE, cleanRef, cleanCountry, cleanGame, today, BOT, cors } from './shared.mjs';
+import { EVENTS, STORE, cleanRef, cleanCountry, cleanGame, today, isBotHit, cors } from './shared.mjs';
 
 const MAX_KEYS_PER_DAY = 3000;
 
 export default async (req, context) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(req), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
   if (req.method !== 'POST') return new Response('POST only', { status: 405 });
-  if (BOT.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
+  // Robots and Meta's link checkers are dropped. The IP is only checked, never stored.
+  const ip = (context && context.ip) || req.headers.get('x-nf-client-connection-ip') || '';
+  if (isBotHit(req.headers.get('user-agent'), ip)) return new Response(null, { status: 204, headers: cors(req) });
   let body = {};
   try { body = JSON.parse(await req.text() || '{}'); } catch (e) { return new Response('bad json', { status: 400 }); }
   const e = EVENTS.includes(body.e) ? body.e : null;

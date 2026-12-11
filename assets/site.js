@@ -126,6 +126,9 @@
       (live ? '<a class="g-btn big block" href="' + esc(I.withLang(g.playUrl)) + '">' + PLAY + esc(I.t('hero.play')) + '</a>' : '') +
       '<a class="gp" href="#notify"><span class="gp-icon">' + GP + '</span><span><small>' + esc(I.t('game.soonTo')) + '</small><strong>Google Play</strong></span><span class="g-pill soon">' + esc(I.t('game.soonBadge')) + '</span></a>';
 
+    var priv = $('[data-g-privacy]', root);
+    if (priv) { priv.hidden = !g.privacy; if (g.privacy) $('a', priv).href = g.privacy; }
+
     var how = I.pick(g.text, 'how') || [];
     $('[data-g-how-wrap]', root).hidden = !how.length;
     $('[data-g-how]', root).innerHTML = how.map(function (h) { return '<div class="g-perk"><b>' + esc(h[0]) + '</b><span>' + esc(h[1]) + '</span></div>'; }).join('');

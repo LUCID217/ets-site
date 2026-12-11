@@ -12,8 +12,14 @@
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
  *             hot (badge colour), font (display font name; must be loaded in site.css)
+ *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
+
+/* Monster Fusion Tycoon's Play address. The game is moving to https://monsterfusion.ebontidestudios.com/
+ * Keep the current address until Eugene says the move is live, then change this one line (brief 001). */
+var MFT_URL = 'https://monster-fusion-0125bf.netlify.app/';
+
 window.ETS_GAMES = [
   {
     id: 'orbit-rush',
@@ -95,7 +101,8 @@ window.ETS_GAMES = [
     id: 'monster-fusion-tycoon',
     status: 'live',
     featured: true,
-    playUrl: 'https://monster-fusion-0125bf.netlify.app/',
+    playUrl: MFT_URL,
+    privacy: '/privacy/monster-fusion-tycoon.html',
     theme: { bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Lilita One' },
     cover: '/assets/img/covers/monster-fusion-tycoon.webp',
     hero: '/assets/img/mft-menagerie.jpg',
