@@ -1,2 +1,10 @@
 [build]
   publish = "."
+
+# Solar Surfer's web build is multi-threaded, which browsers only allow on a
+# cross-origin-isolated page. These headers apply to that folder only.
+[[headers]]
+  for = "/play/solar-surfer/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
