@@ -7,7 +7,10 @@
  *   Android it also locks landscape.
  * - Landscape: on Android, full screen locks landscape.
  *   iPhones can't lock it from a web page, so on any phone held upright a
- *   "turn sideways" screen covers the game and the run pauses. */
+ *   "turn sideways" screen covers the game and the run pauses.
+ * - ?perf=1 in the address (brief 007): a small readout, top left: frame
+ *   time, refresh rate estimate, canvas size, the game's 3D scale and size
+ *   (sent by scripts/web_perf.gd), and the graphics chip the browser uses. */
 (function () {
   var EXIT_TO = '/games/solar-surfer/';
   var isTouch = window.matchMedia('(pointer: coarse)').matches;
@@ -40,7 +43,7 @@
       'border:1px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(10,10,20,.72);color:#fff;' +
       'font:600 15px/44px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;cursor:pointer;' +
       'touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-      '#ss-stage{position:fixed;inset:0;background:#000}' +
+      '#ss-stage{position:fixed;inset:0;background:#0e0e14}' +
       '#ss-full{position:fixed;left:80px;bottom:12px;z-index:1000;min-width:44px;min-height:44px;padding:0 12px;' +
       'border:1px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(10,10,20,.72);color:#fff;' +
       'font:600 15px/44px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;touch-action:manipulation}' +
@@ -115,6 +118,44 @@
     window.addEventListener('click', go, true);
   }
 
-  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); }
+  function gpuName() {
+    try {
+      var c = document.getElementById('canvas');
+      var gl = c && (c.getContext('webgl2') || c.getContext('webgl'));
+      if (!gl) return 'unknown';
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    } catch (e) { return 'unknown'; }
+  }
+
+  function perfReadout() {
+    if (!/[?&]perf=1(&|$)/.test(window.location.search)) return;
+    var d = document.createElement('div');
+    d.id = 'ss-perf';
+    d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:1001;max-width:calc(100vw - 16px);padding:6px 8px;' +
+      'background:rgba(0,0,0,.72);color:#9ff5c8;font:12px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap;pointer-events:none;border-radius:4px';
+    stage.appendChild(d);
+    var times = [], last = performance.now(), gpu = '';
+    function pct(a, q) { var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.min(b.length - 1, Math.floor(b.length * q))] || 0; }
+    function tick(now) {
+      times.push(now - last); last = now;
+      if (times.length > 120) times.shift();
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    setInterval(function () {
+      if (!gpu || gpu === 'unknown') gpu = gpuName();
+      var c = document.getElementById('canvas');
+      var med = pct(times, 0.5), p90 = pct(times, 0.9), fast = pct(times, 0.1);
+      d.textContent =
+        'frame ' + med.toFixed(1) + ' ms (90%: ' + p90.toFixed(1) + ' ms)\n' +
+        'refresh ~' + (fast > 0 ? Math.round(1000 / fast) : 0) + ' Hz\n' +
+        'canvas ' + (c ? c.width + 'x' + c.height : '?') + ' @' + (window.devicePixelRatio || 1).toFixed(2) + 'x\n' +
+        (window.ssPerfGodot || 'game: starting') + '\n' +
+        'gpu ' + gpu;
+    }, 500);
+  }
+
+  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); perfReadout(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
