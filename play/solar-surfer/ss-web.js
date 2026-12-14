@@ -159,3 +159,142 @@
   function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); perfReadout(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* ===== Web ads (brief 009): Google's H5 Games Ads (Ad Placement API), TEST MODE.
+ * Copies Orbit Rush brief 021 (www/index.html, Ads.web*). Setup per
+ * support.google.com/adsense/answer/9955214 and developers.google.com/ad-placement:
+ * adsbygoogle.js?client=... with data-ad-client, crossorigin, data-adbreak-test="on"
+ * and data-ad-frequency-hint; the shim adBreak = adConfig = o => adsbygoogle.push(o).
+ * - SS_ADS_CONFIG below is the one switch. enabled:false = Google's script never
+ *   loads and Recharge always uses the game's 30-second wait.
+ * - Nothing loads during boot or loading: the game calls ssAds.start() when its
+ *   menu first shows (scripts/web_ads.gd).
+ * - Consent: nothing is configured (adConfig) or requested (adBreak) until Google's
+ *   consent message says consent data is ready (googlefc CONSENT_DATA_READY). With
+ *   no consent message after consentWaitS, test mode goes on (Google's mock ads, no
+ *   real ad requests); live mode shows no ads.
+ * - Rewarded (Recharge): the game is told "offer" only when Google calls
+ *   beforeReward; the refill is paid only on adViewed ("viewed").
+ * - Interstitial ("next") at game over only, when the game's rules allow it.
+ * - beforeAd / afterAd are passed to the game, which pauses a live run and turns
+ *   its sound off while the ad shows.
+ * - No fill, an ad blocker or an error: the game is told and uses the wait.
+ * The Android app never loads this file (web export only). */
+(function () {
+  var SS_ADS_CONFIG = {
+    enabled: true,                       // THE switch for web ads (test ads only until the list in NOTES.md is done)
+    client: 'ca-pub-0000000000000000',   // PLACEHOLDER. Eugene enters the real AdSense publisher ID; agents never do
+    test: true,                          // data-adbreak-test="on": Google's test ads. Off only after AdSense + H5 approval
+    scriptUrl: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
+    consentWaitS: 8,
+    frequencyHintS: 60
+  };
+  var st = { started: false, allowed: false, ready: false, blocked: false, cmp: false,
+             wantOffer: false, rewardOpen: false, showAdFn: null, offerId: 0,
+             viewed: false, adOpen: false, ignoredReasks: 0 };
+  function tell(name, detail) {
+    try { if (window.ssAdsEvent) window.ssAdsEvent(name, detail || ''); } catch (e) {}
+  }
+  function log(m) { try { console.log('[ads] ' + m); } catch (e) {} }
+
+  function start() {
+    if (!SS_ADS_CONFIG.enabled || st.started) return false;
+    st.started = true;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    var fc = window.googlefc = window.googlefc || {};
+    fc.callbackQueue = fc.callbackQueue || [];
+    fc.callbackQueue.push({ CONSENT_DATA_READY: function () { st.cmp = true; allow(); } });
+    try {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = SS_ADS_CONFIG.scriptUrl + '?client=' + encodeURIComponent(SS_ADS_CONFIG.client);
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-ad-client', SS_ADS_CONFIG.client);
+      s.setAttribute('data-ad-frequency-hint', SS_ADS_CONFIG.frequencyHintS + 's');
+      if (SS_ADS_CONFIG.test) s.setAttribute('data-adbreak-test', 'on');
+      s.onerror = function () { st.blocked = true; log('ad script blocked or offline: Recharge uses the wait'); tell('no_offer'); };
+      document.head.appendChild(s);
+    } catch (e) { st.blocked = true; tell('no_offer'); }
+    setTimeout(function () {
+      if (st.cmp || st.allowed) return;
+      if (SS_ADS_CONFIG.test) { log('no consent message loaded: test mode (mock ads) goes on'); allow(); }
+      else log('no consent message loaded: no web ads requested');
+    }, SS_ADS_CONFIG.consentWaitS * 1000);
+    return true;
+  }
+
+  // Consent is settled: only from here may anything be configured or requested.
+  function allow() {
+    if (st.allowed || st.blocked) return;
+    st.allowed = true;
+    window.adConfig({
+      preloadAdBreaks: 'on',
+      sound: 'on',
+      onReady: function () { st.ready = true; if (st.wantOffer) offerReward(); }
+    });
+  }
+
+  function beforeAd(kind) { st.adOpen = true; tell('before_ad', kind); }
+  function afterAd() {
+    st.adOpen = false; tell('after_ad');
+    if (st.wantOffer && !st.rewardOpen) setTimeout(offerReward, 0);
+  }
+
+  // Ask Google for a rewarded ad; "offer" goes to the game only if one is there.
+  function offerReward() {
+    st.wantOffer = true;
+    if (!st.allowed || !st.ready || st.blocked) { if (st.blocked) tell('no_offer'); return false; }
+    if (st.rewardOpen || st.adOpen) return true;
+    var id = ++st.offerId;
+    st.rewardOpen = true; st.viewed = false;
+    window.adBreak({
+      type: 'reward', name: 'recharge',
+      beforeAd: function () { beforeAd('reward'); },
+      afterAd: afterAd,
+      beforeReward: function (showAdFn) {
+        if (id !== st.offerId) return;
+        st.showAdFn = showAdFn; tell('offer');
+      },
+      adDismissed: function () { st.viewed = false; },
+      adViewed: function () { st.viewed = true; tell('viewed'); },   // the only place a recharge is paid
+      adBreakDone: function (info) {
+        var status = (info && info.breakStatus) || '';
+        log('reward break: ' + status);
+        if (id !== st.offerId) return;
+        var viewed = st.viewed;
+        st.rewardOpen = false; st.showAdFn = null; st.viewed = false;
+        if (viewed || status === 'dismissed') st.wantOffer = false;
+        tell('reward_done', viewed ? 'viewed' : status);
+        // another break (the interstitial) replaced the offer: ask again, once
+        if (status === 'ignored' && st.ignoredReasks < 1) { st.ignoredReasks++; offerReward(); }
+      }
+    });
+    return true;
+  }
+
+  // The player tapped Recharge with an offer on screen.
+  function showReward() {
+    if (!st.showAdFn) return false;
+    var f = st.showAdFn; st.showAdFn = null; st.wantOffer = false;
+    try { f(); return true; } catch (e) { log('rewarded show failed'); return false; }
+  }
+
+  // Game over, and the game's rules allow an interstitial.
+  function next() {
+    if (!st.allowed || !st.ready || st.blocked) return false;
+    window.adBreak({
+      type: 'next', name: 'game-over',
+      beforeAd: function () { beforeAd('next'); },
+      afterAd: afterAd,
+      adBreakDone: function (info) { log('interstitial break: ' + ((info && info.breakStatus) || '')); }
+    });
+    return true;
+  }
+
+  window.ssAds = {
+    start: start, offerReward: offerReward, showReward: showReward, next: next,
+    testMode: function () { return SS_ADS_CONFIG.test; },
+    state: function () { return JSON.stringify({ started: st.started, allowed: st.allowed, ready: st.ready, blocked: st.blocked, cmp: st.cmp }); }
+  };
+})();
