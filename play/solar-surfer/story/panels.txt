@@ -18,13 +18,16 @@ fade_out_s = 0.8
 #  focus: which part stays on screen when the panel is cropped to fit
 #         (0,0 = top left, 0.5,0.5 = centre, 1,1 = bottom right)
 #  caption: a key in translations/strings.csv, drawn in the box; leave it
-#           out for no words
+#           out for no words. Brief 014: no panel has words now (Eugene:
+#           "they don't suit the art or story at the moment"). The old boxes,
+#           to bring them back: 03 box=92,100,406,410; 07 box=985,628,720,282;
+#           08 box=150,150,440,330
 #  box: the caption's area in the panel's own pixels (left, top, width, height)
 01_shattered_world.webp | focus=0.5,0.5
 02_scrap_city_ship.webp | focus=0.5,0.5
-03_sky_citadel_caption.webp | focus=0,0 | caption=STORY_CAPTION_03 | box=92,100,406,410
+03_sky_citadel_caption.webp | focus=0,0
 04_void_witch.webp | focus=0.5,0.3
 05_masked_empress.webp | focus=0.5,0.15
 06_drowned_crew.webp | focus=0.5,0.2
-07_captain_caption.webp | focus=1,1 | caption=STORY_CAPTION_07 | box=985,628,720,282
-08_burning_cathedral_caption.webp | focus=0,0.1 | caption=STORY_CAPTION_08 | box=150,150,440,330
+07_captain_caption.webp | focus=1,1
+08_burning_cathedral_caption.webp | focus=0,0.1

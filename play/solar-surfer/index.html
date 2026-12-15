@@ -488,12 +488,14 @@ window.ssLoad = (function () {
 		done() { wantDone = true; tryHide(); },
 		// Game: true once the fade-out has started; the run moves from then.
 		leaving() { return hidden; },
+		// Game (?perf=1 hitch log, brief 014): true once the faded cover is hidden
+		gone() { return hidden && root.style.visibility === 'hidden'; },
 		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, skip, shownAt, cfg, pendingShow }); },
 	};
 }());
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6500856,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6504536,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
