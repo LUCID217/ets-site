@@ -160,7 +160,20 @@
     }, 500);
   }
 
-  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); perfReadout(); }
+  // Brief 021 (review 022 F4): closing the tab, going Back or switching away
+  // mid-run banks the run like Exit does (window.ssBeforeExit is idempotent:
+  // a banked run is never banked twice). Coming back to a banked run goes to
+  // the menu, as the app does (window.ssPageBack).
+  function bankOnHide() {
+    function bank() { try { if (window.ssBeforeExit) window.ssBeforeExit(); } catch (e) {} }
+    window.addEventListener('pagehide', bank);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') bank();
+      else { try { if (window.ssPageBack) window.ssPageBack(); } catch (e) {} }
+    });
+  }
+
+  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); perfReadout(); bankOnHide(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
@@ -222,21 +235,24 @@
     } catch (e) { st.blocked = true; tell('no_offer'); }
     setTimeout(function () {
       if (st.cmp || st.allowed) return;
-      if (SS_ADS_CONFIG.test) { log('no consent message loaded: test mode (mock ads) goes on'); allow(); }
+      // brief 021 (review 022 F7): say test ads go on only when allow() really runs
+      if (SS_ADS_CONFIG.test) { if (allow()) log('no consent message loaded: test mode (mock ads) goes on'); else log('no consent message loaded: ad script blocked, no ads'); }
       else log('no consent message loaded: no web ads requested');
     }, SS_ADS_CONFIG.consentWaitS * 1000);
     return true;
   }
 
   // Consent is settled: only from here may anything be configured or requested.
+  // Returns true when it configured ads now
   function allow() {
-    if (st.allowed || st.blocked) return;
+    if (st.allowed || st.blocked) return false;
     st.allowed = true;
     window.adConfig({
       preloadAdBreaks: 'on',
       sound: 'on',
       onReady: function () { st.ready = true; if (st.wantOffer) offerReward(); }
     });
+    return true;
   }
 
   function beforeAd(kind) { st.adOpen = true; tell('before_ad', kind); }
