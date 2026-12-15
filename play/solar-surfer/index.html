@@ -86,22 +86,92 @@ body {
 
 #status-splash { display: none; }
 
+/* Brief 012: one loading screen for the first boot and every run start, with
+   the story panels (art/story, copied here as story/) cross-fading behind the
+   line and the bar. The game shows it again through window.ssLoad. */
+#status { opacity: 1; }
+#status.out {
+	opacity: 0;
+	transition: opacity .35s ease-out;
+	pointer-events: none;
+}
+
+#ss-panels, .ss-panel, #ss-shade {
+	position: absolute;
+	inset: 0;
+}
+
+.ss-panel {
+	background: #0e0e14 center / cover no-repeat;
+	opacity: 0;
+	transition: opacity 1.2s ease-in-out;
+	will-change: opacity;
+}
+
+.ss-panel.on { opacity: 1; }
+
+/* A caption box low on the panel: the line and the bar move to the other side
+   so they never sit on the caption (brief 012) */
+#ss-shade, #ss-load { transition: left .4s ease, right .4s ease; }
+#status.side-left #ss-shade { right: 50%; }
+#status.side-left #ss-load { left: 26%; width: min(440px, 46vw); }
+#status.side-right #ss-shade { left: 50%; }
+#status.side-right #ss-load { left: 74%; width: min(440px, 46vw); }
+
+/* Captions in the parchment boxes: dark ink, centred, sized to fit (brief 012) */
+.ss-caption {
+	position: absolute;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ss-caption span {
+	font: italic 600 20px/1.25 Georgia, 'Times New Roman', serif;
+	color: #2a1d12;
+	max-width: 100%;
+	overflow-wrap: break-word;
+}
+
+#ss-shade {
+	top: auto;
+	height: 46%;
+	background: linear-gradient(rgba(14, 14, 20, 0), rgba(14, 14, 20, .92));
+	pointer-events: none;
+}
+
 #ss-load {
 	display: none;
+	position: absolute;
+	left: 50%;
+	bottom: calc(4vh + env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%);
 	flex-direction: column;
 	align-items: center;
-	gap: 18px;
-	width: min(420px, 70vw);
+	gap: 14px;
+	width: min(760px, 84vw);
+	pointer-events: none;
 }
 
 #ss-load-title {
-	font: 700 clamp(28px, 6vw, 56px)/1 Georgia, 'Times New Roman', serif;
+	font: 700 clamp(26px, 5vw, 48px)/1.1 Georgia, 'Times New Roman', serif;
 	letter-spacing: .12em;
 	color: #f2e6cf;
+	text-align: center;
+	text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
+}
+
+#ss-load-title.lore {
+	font: italic 400 clamp(15px, 2.1vw, 21px)/1.35 Georgia, 'Times New Roman', serif;
+	letter-spacing: .02em;
+	color: #c9c2ae;
 }
 
 #ss-load-track {
-	width: 100%;
+	width: min(420px, 70vw);
 	height: 8px;
 	border-radius: 4px;
 	background: #262a36;
@@ -128,6 +198,7 @@ body {
 	color: #8a8f9c;
 	letter-spacing: .06em;
 	font-variant-numeric: tabular-nums;
+	text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
 }
 
 #status-notice {
@@ -163,6 +234,8 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="ss-panels"></div>
+			<div id="ss-shade"></div>
 			<div id="ss-load">
 				<div id="ss-load-title">EBON TIDE</div>
 				<div id="ss-load-track"><div id="ss-load-bar" class="indeterminate"></div></div>
@@ -173,7 +246,191 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50727320,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Brief 012: the loading screen's story panels and window.ssLoad, the one
+// loading screen the game shows again for every run start (loading_screen.gd).
+// panels.txt (from art/story) holds the order and the timing; a tap moves on.
+window.ssLoad = (function () {
+	const root = document.getElementById('status');
+	const box = document.getElementById('ss-panels');
+	const line = document.getElementById('ss-load-title');
+	const bar = document.getElementById('ss-load-bar');
+	const text = document.getElementById('ss-load-text');
+	const cfg = { hold_s: 5, fade_s: 1.2, min_shown_s: 1.5 };
+	const FADE_OUT_MS = 350;
+	let panels = [];
+	let idx = -1;
+	let fadeUntil = 0;
+	let shownAt = performance.now();
+	let timer = 0;
+	let wantDone = false;
+	let hidden = false;
+	let hideTimer = 0;
+
+	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
+	let captionText = {};  // caption key -> words (story/captions.txt at boot, the game's tr() after)
+	// One panel per line: file | focus=x,y | caption=KEY | box=x,y,w,h (scripts/story_panels.gd)
+	function parse(t) {
+		const out = [];
+		t.split('\n').forEach((raw) => {
+			const l = raw.trim();
+			if (!l || l[0] === '#') return;
+			const parts = l.split('|').map((x) => x.trim());
+			if (parts.length === 1 && l.indexOf('=') >= 0) {
+				const k = l.split('=')[0].trim();
+				const v = parseFloat(l.split('=')[1]);
+				if (k in cfg && isFinite(v)) cfg[k] = Math.max(0, v);
+				return;
+			}
+			const e = { file: parts[0], focus: [0.5, 0.5], caption: '', box: null };
+			parts.slice(1).forEach((f) => {
+				const k = f.split('=')[0].trim();
+				const v = (f.split('=')[1] || '').trim();
+				const n = v.split(',').map(parseFloat);
+				if (k === 'focus' && n.length === 2) e.focus = n.map((x) => Math.min(1, Math.max(0, x)));
+				if (k === 'caption') e.caption = v;
+				if (k === 'box' && n.length === 4 && n.every(isFinite)) e.box = n;
+			});
+			out.push(e);
+		});
+		return out;
+	}
+	// Cover-fit by focus point (background-size: cover + background-position),
+	// and the caption placed and sized in its box, in panel pixels.
+	function layout(d) {
+		const e = d._entry;
+		const cap = d.firstChild;
+		if (!e.box || !d._w || !cap.textContent) { cap.style.display = 'none'; return; }
+		const W = root.clientWidth, H = root.clientHeight;
+		const s = Math.max(W / d._w, H / d._h);
+		const x0 = (W - d._w * s) * e.focus[0], y0 = (H - d._h * s) * e.focus[1];
+		cap.style.display = 'flex';
+		cap.style.left = (x0 + e.box[0] * s) + 'px';
+		cap.style.top = (y0 + e.box[1] * s) + 'px';
+		cap.style.width = (e.box[2] * s) + 'px';
+		cap.style.height = (e.box[3] * s) + 'px';
+		const inner = cap.firstChild;
+		let size = 40;
+		inner.style.fontSize = size + 'px';
+		while (size > 9 && (inner.scrollHeight > cap.clientHeight || inner.scrollWidth > cap.clientWidth)) {
+			size -= 1;
+			inner.style.fontSize = size + 'px';
+		}
+	}
+	function setCaption(d) {
+		d.firstChild.firstChild.textContent = d._entry.caption ? (captionText[d._entry.caption] || '') : '';
+		layout(d);
+	}
+	function load(i) {
+		const p = panels[i];
+		if (!p || p.style.backgroundImage) return;
+		const url = 'story/' + encodeURIComponent(p._entry.file);
+		p.style.backgroundImage = 'url("' + url + '")';
+		const img = new Image();
+		img.onload = () => { p._w = img.naturalWidth; p._h = img.naturalHeight; layout(p); if (panels[idx] === p) side(p); };
+		img.src = url;
+	}
+	window.addEventListener('resize', () => { panels.forEach(layout); if (idx >= 0) side(panels[idx]); });
+	// Line and bar away from a caption box in the lower part of the screen
+	function side(d) {
+		root.classList.remove('side-left', 'side-right');
+		const cap = d.firstChild;
+		if (cap.style.display === 'none' || !d._w) return;
+		const H = root.clientHeight, W = root.clientWidth;
+		const top = parseFloat(cap.style.top), h = parseFloat(cap.style.height);
+		const mid = parseFloat(cap.style.left) + parseFloat(cap.style.width) / 2;
+		if (top + h < H * 0.75) return;  // clear of the band where the line and the bar sit
+		root.classList.add(mid > W / 2 ? 'side-left' : 'side-right');
+	}
+	function next() {
+		if (!panels.length || hidden) return;
+		const now = performance.now();
+		if (now < fadeUntil) return;  // never two fades at once
+		if (idx >= 0) panels[idx].classList.remove('on');
+		idx = (idx + 1) % panels.length;
+		load(idx);
+		load((idx + 1) % panels.length);  // the next one is fetched while this one shows
+		panels[idx].classList.add('on');
+		side(panels[idx]);
+		fadeUntil = now + cfg.fade_s * 1000;
+		clearTimeout(timer);
+		timer = setTimeout(next, (cfg.hold_s + cfg.fade_s) * 1000);
+	}
+	function tryHide() {
+		if (!wantDone || hidden) return;
+		const now = performance.now();
+		const wait = Math.max(shownAt + cfg.min_shown_s * 1000 - now, fadeUntil - now);
+		if (wait > 0) { hideTimer = setTimeout(tryHide, wait + 5); return; }
+		hidden = true;
+		clearTimeout(timer);
+		root.classList.add('out');
+		hideTimer = setTimeout(() => { if (hidden) root.style.visibility = 'hidden'; }, FADE_OUT_MS + 30);
+	}
+	Promise.all([
+		fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+		fetch('story/captions.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+	]).then(([t, c]) => {
+		c.split('\n').forEach((l) => {
+			const i = l.indexOf('\t');
+			if (i > 0) captionText[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+		});
+		let list = parse(t);
+		if (!list.length) list = FALLBACK.map((f) => ({ file: f, focus: [0.5, 0.5], caption: '', box: null }));
+		list.forEach((e) => {
+			const d = document.createElement('div');
+			d.className = 'ss-panel';
+			d._entry = e;
+			d.dataset.name = e.file;
+			d.style.backgroundPosition = (e.focus[0] * 100) + '% ' + (e.focus[1] * 100) + '%';
+			d.style.transition = 'opacity ' + cfg.fade_s + 's ease-in-out';
+			const cap = document.createElement('div');
+			cap.className = 'ss-caption';
+			const inner = document.createElement('span');
+			cap.appendChild(inner);
+			d.appendChild(cap);
+			box.appendChild(d);
+			panels.push(d);
+			setCaption(d);
+		});
+		next();
+	});
+	root.addEventListener('pointerdown', () => next());
+
+	return {
+		// Game: a run is loading. The same screen, the next panel, the bar from 0.
+		show(lore, captionsJson) {
+			// The game's own words for the captions (tr()), if it sends them
+			try {
+				if (captionsJson) { Object.assign(captionText, JSON.parse(captionsJson)); panels.forEach(setCaption); }
+			} catch (e) {}
+			clearTimeout(hideTimer);
+			hidden = false;
+			wantDone = false;
+			root.classList.remove('out');
+			root.style.visibility = 'visible';
+			root.style.display = 'flex';
+			document.getElementById('ss-load').style.display = 'flex';
+			if (lore) { line.textContent = lore; line.classList.add('lore'); }
+			bar.classList.remove('indeterminate');
+			bar.style.width = '0%';
+			text.textContent = '';
+			shownAt = performance.now();
+			fadeUntil = 0;
+			next();
+		},
+		progress(f, label) {
+			bar.classList.remove('indeterminate');
+			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
+			if (label !== undefined) text.textContent = label;
+		},
+		// Game: ready (menu drawn, or the run warmed and steady). Fades out once
+		// the panel has been up min_shown_s and isn't mid-fade.
+		done() { wantDone = true; tryHide(); },
+		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, cfg }); },
+	};
+}());
+		</script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6498904,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -268,7 +525,7 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
 					loadBar.classList.remove('indeterminate');
-					loadBar.style.width = pct + '%';
+					loadBar.style.width = Math.round(pct * 0.85) + '%';  // the last part is the game starting
 					loadText.textContent = 'Loading ' + pct + '%  ·  ' + Math.round(current / 1048576) + ' of ' + Math.round(total / 1048576) + ' MB';
 				} else {
 					loadBar.classList.add('indeterminate');
@@ -276,7 +533,12 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			// Brief 012: the screen stays while the game starts; the menu calls
+			// ssLoad.done() once it's drawn (scripts/web_perf.gd menu_shown).
+			loadBar.style.width = '95%';
+			loadText.textContent = 'Starting';
+			initializing = false;
+			setTimeout(() => window.ssLoad.done(), 20000);  // never stuck if the game says nothing
 		}, displayFailureNotice);
 	}
 }());

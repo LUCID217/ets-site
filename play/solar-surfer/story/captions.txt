@@ -1,0 +1,3 @@
+STORY_CAPTION_03	Above the clouds the Dominion keeps its golden throne. Every sail beneath it pays the toll.
+STORY_CAPTION_07	Ten borrowed hours, and the Drowned Empress keeps the count. Still we sail.
+STORY_CAPTION_08	When the witch-cults came, the cathedral skies burned for a hundred nights.

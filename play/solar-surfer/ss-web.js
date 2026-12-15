@@ -25,6 +25,10 @@
     var canvas = document.getElementById('canvas');
     document.body.appendChild(stage);
     if (canvas) stage.appendChild(canvas);
+    // Brief 012: the loading screen lives in the stage too, so it still shows
+    // in full screen (the first tap on a phone goes full screen mid-load).
+    var status = document.getElementById('status');
+    if (status) stage.appendChild(status);
   }
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function goFull() {

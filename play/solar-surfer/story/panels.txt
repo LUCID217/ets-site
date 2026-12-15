@@ -1,0 +1,24 @@
+# Story panels on the loading screen (brief 012), shown in this order, then
+# round again. To add, remove or reorder panels, edit this list: no code change.
+# Spec (brief 012 report): landscape, 1792x1008 from Grok or larger, made into
+# WebP by tools/art/import_story_panels.py (cuts Grok's mark off the bottom).
+#
+# Timing (seconds), read by the game and by the web page alike:
+hold_s = 5.0
+fade_s = 1.2
+min_shown_s = 1.5
+#
+# One panel per line: file | focus=x,y | caption=KEY | box=x,y,w,h
+#  focus: which part stays on screen when the panel is cropped to fit
+#         (0,0 = top left, 0.5,0.5 = centre, 1,1 = bottom right)
+#  caption: a key in translations/strings.csv, drawn in the box; leave it
+#           out for no words
+#  box: the caption's area in the panel's own pixels (left, top, width, height)
+01_shattered_world.webp | focus=0.5,0.5
+02_scrap_city_ship.webp | focus=0.5,0.5
+03_sky_citadel_caption.webp | focus=0,0 | caption=STORY_CAPTION_03 | box=92,100,406,410
+04_void_witch.webp | focus=0.5,0.3
+05_masked_empress.webp | focus=0.5,0.15
+06_drowned_crew.webp | focus=0.5,0.2
+07_captain_caption.webp | focus=1,1 | caption=STORY_CAPTION_07 | box=985,628,720,282
+08_burning_cathedral_caption.webp | focus=0,0.1 | caption=STORY_CAPTION_08 | box=150,150,440,330
