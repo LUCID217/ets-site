@@ -199,7 +199,7 @@
  * The Android app never loads this file (web export only). */
 (function () {
   var SS_ADS_CONFIG = {
-    enabled: true,                       // THE switch for web ads (test ads only until the list in NOTES.md is done)
+    enabled: false,                      // THE switch for web ads. OFF for the 18 Dec release (review 022 F1, Eugene 16 Dec); on again only with a real publisher ID and Google's consent message
     client: 'ca-pub-0000000000000000',   // PLACEHOLDER. Eugene enters the real AdSense publisher ID; agents never do
     test: true,                          // data-adbreak-test="on": Google's test ads. Off only after AdSense + H5 approval
     scriptUrl: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
