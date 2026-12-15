@@ -1,12 +1,18 @@
-# Story panels on the loading screen (brief 012), shown in this order, then
-# round again. To add, remove or reorder panels, edit this list: no code change.
+# Story panels on the loading screen (briefs 012, 013). ONE panel per load:
+# each load shows the next panel in this order, then round again, so two loads
+# in a row never show the same art. To add, remove or reorder panels, edit this
+# list: no code change.
 # Spec (brief 012 report): landscape, 1792x1008 from Grok or larger, made into
 # WebP by tools/art/import_story_panels.py (cuts Grok's mark off the bottom).
 #
-# Timing (seconds), read by the game and by the web page alike:
+# Timing (seconds), read by the game and by the web page alike. The panel
+# fades in, is held fully shown for hold_s (longer while the run isn't ready
+# yet), then fades out. A tap ends the hold after min_hold_s, only once the
+# run is ready. Eugene: "a good 3-5 seconds for the user to process".
+fade_in_s = 1.0
 hold_s = 5.0
-fade_s = 1.2
-min_shown_s = 1.5
+min_hold_s = 4.0
+fade_out_s = 0.8
 #
 # One panel per line: file | focus=x,y | caption=KEY | box=x,y,w,h
 #  focus: which part stays on screen when the panel is cropped to fit

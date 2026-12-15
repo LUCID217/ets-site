@@ -246,25 +246,32 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-// Brief 012: the loading screen's story panels and window.ssLoad, the one
-// loading screen the game shows again for every run start (loading_screen.gd).
-// panels.txt (from art/story) holds the order and the timing; a tap moves on.
+// Brief 012: the loading screen and window.ssLoad, the one loading screen the
+// game shows again for every run start (loading_screen.gd). Brief 013: ONE
+// story panel per load: it fades in, is held (hold_s, longer until the game
+// says it's ready), then the screen fades out. The next load shows the next
+// panel in panels.txt's order (kept in localStorage, never in the save), so
+// two loads in a row never show the same art. A tap after min_hold_s ends the
+// hold, only once the game is ready.
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
 	const line = document.getElementById('ss-load-title');
 	const bar = document.getElementById('ss-load-bar');
 	const text = document.getElementById('ss-load-text');
-	const cfg = { hold_s: 5, fade_s: 1.2, min_shown_s: 1.5 };
-	const FADE_OUT_MS = 350;
+	const cfg = { fade_in_s: 1, hold_s: 5, min_hold_s: 4, fade_out_s: 0.8 };
+	const TURN_KEY = 'ss_story_next';
+	const IMG_WAIT_MS = 2500;  // a slow panel: fade in on the dark ground after this
 	let panels = [];
 	let idx = -1;
-	let fadeUntil = 0;
-	let shownAt = performance.now();
-	let timer = 0;
+	let shownAt = 0;  // when the panel started to fade in (0: not yet)
 	let wantDone = false;
+	let skip = false;
 	let hidden = false;
 	let hideTimer = 0;
+	let revealTimer = 0;
+	let memTurn = -1;  // the turn when localStorage can't be used
+	let pendingShow = false;
 
 	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
 	let captionText = {};  // caption key -> words (story/captions.txt at boot, the game's tr() after)
@@ -294,6 +301,17 @@ window.ssLoad = (function () {
 		});
 		return out;
 	}
+	// The turn: which panel the next load shows. Missing (first visit): random.
+	function readTurn(n) {
+		let i = memTurn;
+		try { const v = localStorage.getItem(TURN_KEY); if (v !== null) i = parseInt(v, 10); } catch (e) {}
+		if (!(i >= 0 && i < n)) { i = Math.floor(Math.random() * n); writeTurn(i); }
+		return i;
+	}
+	function writeTurn(i) {
+		memTurn = i;
+		try { localStorage.setItem(TURN_KEY, String(i)); } catch (e) {}
+	}
 	// Cover-fit by focus point (background-size: cover + background-position),
 	// and the caption placed and sized in its box, in panel pixels.
 	function layout(d) {
@@ -320,13 +338,24 @@ window.ssLoad = (function () {
 		d.firstChild.firstChild.textContent = d._entry.caption ? (captionText[d._entry.caption] || '') : '';
 		layout(d);
 	}
-	function load(i) {
+	// Fetches one panel (once); done(ok) when it has loaded or failed.
+	function load(i, done) {
 		const p = panels[i];
-		if (!p || p.style.backgroundImage) return;
+		if (!p) return;
+		if (p._state === 'ok' || p._state === 'bad') { if (done) done(p._state === 'ok'); return; }
+		if (done) (p._waiters = p._waiters || []).push(done);
+		if (p._state === 'loading') return;
+		p._state = 'loading';
 		const url = 'story/' + encodeURIComponent(p._entry.file);
-		p.style.backgroundImage = 'url("' + url + '")';
 		const img = new Image();
-		img.onload = () => { p._w = img.naturalWidth; p._h = img.naturalHeight; layout(p); if (panels[idx] === p) side(p); };
+		img.onload = () => {
+			p._w = img.naturalWidth; p._h = img.naturalHeight; p._state = 'ok';
+			p.style.backgroundImage = 'url("' + url + '")';
+			layout(p);
+			if (panels[idx] === p) side(p);
+			(p._waiters || []).forEach((f) => f(true)); p._waiters = [];
+		};
+		img.onerror = () => { p._state = 'bad'; (p._waiters || []).forEach((f) => f(false)); p._waiters = []; };
 		img.src = url;
 	}
 	window.addEventListener('resize', () => { panels.forEach(layout); if (idx >= 0) side(panels[idx]); });
@@ -341,29 +370,52 @@ window.ssLoad = (function () {
 		if (top + h < H * 0.75) return;  // clear of the band where the line and the bar sit
 		root.classList.add(mid > W / 2 ? 'side-left' : 'side-right');
 	}
-	function next() {
-		if (!panels.length || hidden) return;
-		const now = performance.now();
-		if (now < fadeUntil) return;  // never two fades at once
-		if (idx >= 0) panels[idx].classList.remove('on');
-		idx = (idx + 1) % panels.length;
-		load(idx);
-		load((idx + 1) % panels.length);  // the next one is fetched while this one shows
-		panels[idx].classList.add('on');
-		side(panels[idx]);
-		fadeUntil = now + cfg.fade_s * 1000;
-		clearTimeout(timer);
-		timer = setTimeout(next, (cfg.hold_s + cfg.fade_s) * 1000);
+	// This load's one panel: the turn's (or the next that loads), the turn
+	// moved on, and only the next load's panel fetched ahead.
+	function showOne() {
+		if (!panels.length) { pendingShow = true; return; }
+		pendingShow = false;
+		panels.forEach((d) => { d.style.transition = 'none'; d.classList.remove('on'); });
+		void box.offsetWidth;  // the last load's panel is gone at once, under the cover
+		const n = panels.length;
+		const start = readTurn(n);
+		writeTurn((start + 1) % n);
+		shownAt = 0;
+		let tries = 0;
+		const attempt = (i) => {
+			load(i, (ok) => {
+				if (hidden || shownAt) return;
+				if (!ok && ++tries < n) { attempt((i + 1) % n); return; }
+				reveal(i);
+			});
+		};
+		attempt(start);
+		clearTimeout(revealTimer);
+		revealTimer = setTimeout(() => { if (!shownAt && !hidden) reveal(start); }, IMG_WAIT_MS);
+	}
+	function reveal(i) {
+		clearTimeout(revealTimer);
+		idx = i;
+		const d = panels[i];
+		d.style.transition = 'opacity ' + cfg.fade_in_s + 's ease-in-out';
+		void d.offsetWidth;
+		d.classList.add('on');
+		side(d);
+		shownAt = performance.now();
+		load((i + 1) % panels.length);  // the next load's panel, fetched while this one shows
+		tryHide();
 	}
 	function tryHide() {
+		clearTimeout(hideTimer);
 		if (!wantDone || hidden) return;
-		const now = performance.now();
-		const wait = Math.max(shownAt + cfg.min_shown_s * 1000 - now, fadeUntil - now);
+		if (!shownAt) { hideTimer = setTimeout(tryHide, 100); return; }
+		const hold = skip ? cfg.min_hold_s : cfg.hold_s;
+		const wait = shownAt + (cfg.fade_in_s + hold) * 1000 - performance.now();
 		if (wait > 0) { hideTimer = setTimeout(tryHide, wait + 5); return; }
 		hidden = true;
-		clearTimeout(timer);
+		root.style.transition = 'opacity ' + cfg.fade_out_s + 's ease-in-out';
 		root.classList.add('out');
-		hideTimer = setTimeout(() => { if (hidden) root.style.visibility = 'hidden'; }, FADE_OUT_MS + 30);
+		hideTimer = setTimeout(() => { if (hidden) root.style.visibility = 'hidden'; }, cfg.fade_out_s * 1000 + 30);
 	}
 	Promise.all([
 		fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
@@ -381,7 +433,6 @@ window.ssLoad = (function () {
 			d._entry = e;
 			d.dataset.name = e.file;
 			d.style.backgroundPosition = (e.focus[0] * 100) + '% ' + (e.focus[1] * 100) + '%';
-			d.style.transition = 'opacity ' + cfg.fade_s + 's ease-in-out';
 			const cap = document.createElement('div');
 			cap.className = 'ss-caption';
 			const inner = document.createElement('span');
@@ -391,9 +442,13 @@ window.ssLoad = (function () {
 			panels.push(d);
 			setCaption(d);
 		});
-		next();
+		showOne();
 	});
-	root.addEventListener('pointerdown', () => next());
+	// A tap ends the hold early: after min_hold_s, and only once the game is ready
+	root.addEventListener('pointerdown', () => {
+		if (!wantDone || hidden || !shownAt) return;
+		if (performance.now() >= shownAt + (cfg.fade_in_s + cfg.min_hold_s) * 1000) { skip = true; tryHide(); }
+	});
 
 	return {
 		// Game: a run is loading. The same screen, the next panel, the bar from 0.
@@ -405,6 +460,8 @@ window.ssLoad = (function () {
 			clearTimeout(hideTimer);
 			hidden = false;
 			wantDone = false;
+			skip = false;
+			root.style.transition = 'none';
 			root.classList.remove('out');
 			root.style.visibility = 'visible';
 			root.style.display = 'flex';
@@ -413,24 +470,30 @@ window.ssLoad = (function () {
 			bar.classList.remove('indeterminate');
 			bar.style.width = '0%';
 			text.textContent = '';
-			shownAt = performance.now();
-			fadeUntil = 0;
-			next();
+			showOne();
+		},
+		// Game: the caption key of the panel the next show() will show, so the
+		// line under it never repeats the caption (brief 013).
+		peekCaption() {
+			if (!panels.length) return '';
+			return panels[readTurn(panels.length)]._entry.caption || '';
 		},
 		progress(f, label) {
 			bar.classList.remove('indeterminate');
 			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
 			if (label !== undefined) text.textContent = label;
 		},
-		// Game: ready (menu drawn, or the run warmed and steady). Fades out once
-		// the panel has been up min_shown_s and isn't mid-fade.
+		// Game: ready (menu drawn, or the run warmed and steady). The screen
+		// fades out once the panel has been held.
 		done() { wantDone = true; tryHide(); },
-		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, cfg }); },
+		// Game: true once the fade-out has started; the run moves from then.
+		leaving() { return hidden; },
+		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, skip, shownAt, cfg, pendingShow }); },
 	};
 }());
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6498904,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":6500856,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
