@@ -4,6 +4,22 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Ebon Tide</title>
+		<script>
+// Solar Surfer (brief 007): ask the browser for the fast graphics chip.
+// Chrome on Windows may ignore this and use the chip set in Windows settings.
+(function () {
+	var getContext = HTMLCanvasElement.prototype.getContext;
+	HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+		if (type === 'webgl2' || type === 'webgl') {
+			attrs = Object.assign({}, attrs || {});
+			if (!attrs.powerPreference || attrs.powerPreference === 'default') {
+				attrs.powerPreference = 'high-performance';
+			}
+		}
+		return getContext.call(this, type, attrs);
+	};
+}());
+		</script>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -12,8 +28,8 @@ html, body, #canvas {
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: #e8e2d0;
+	background-color: #0e0e14;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -38,7 +54,9 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	z-index: 1001; /* above the game stage that web/ss-web.js adds */
+	background-color: #0e0e14;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -66,14 +84,128 @@ body {
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
-	display: none;
+#status-splash { display: none; }
+
+/* Brief 012: one loading screen for the first boot and every run start, with
+   the story panels (art/story, copied here as story/) cross-fading behind the
+   line and the bar. The game shows it again through window.ssLoad. */
+#status { opacity: 1; }
+#status.out {
+	opacity: 0;
+	transition: opacity .35s ease-out;
+	pointer-events: none;
+}
+/* Brief 021 (review 022 F3): once the menu is drawn, taps go through the
+   still-fading cover to the menu (the hold stays, only visual) */
+#status.pass, #status.pass * { pointer-events: none !important; }
+
+#ss-panels, .ss-panel, #ss-shade {
+	position: absolute;
+	inset: 0;
 }
 
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+.ss-panel {
+	background: #0e0e14 center / cover no-repeat;
+	opacity: 0;
+	transition: opacity 1.2s ease-in-out;
+	will-change: opacity;
+}
+
+.ss-panel.on { opacity: 1; }
+
+/* A caption box low on the panel: the line and the bar move to the other side
+   so they never sit on the caption (brief 012) */
+#ss-shade, #ss-load { transition: left .4s ease, right .4s ease; }
+#status.side-left #ss-shade { right: 50%; }
+#status.side-left #ss-load { left: 26%; width: min(440px, 46vw); }
+#status.side-right #ss-shade { left: 50%; }
+#status.side-right #ss-load { left: 74%; width: min(440px, 46vw); }
+
+/* Captions in the parchment boxes: dark ink, centred, sized to fit (brief 012) */
+.ss-caption {
+	position: absolute;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ss-caption span {
+	font: italic 600 20px/1.25 Georgia, 'Times New Roman', serif;
+	color: #2a1d12;
+	max-width: 100%;
+	overflow-wrap: break-word;
+}
+
+#ss-shade {
+	top: auto;
+	height: 46%;
+	background: linear-gradient(rgba(14, 14, 20, 0), rgba(14, 14, 20, .92));
+	pointer-events: none;
+}
+
+#ss-load {
+	display: none;
+	position: absolute;
+	left: 50%;
+	bottom: calc(4vh + env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%);
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	width: min(760px, 84vw);
+	pointer-events: none;
+}
+
+#ss-load-title {
+	font: 700 clamp(26px, 5vw, 48px)/1.1 Georgia, 'Times New Roman', serif;
+	letter-spacing: .12em;
+	color: #f2e6cf;
+	text-align: center;
+	text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
+}
+
+#ss-load-title.lore {
+	font: italic 400 clamp(15px, 2.1vw, 21px)/1.35 Georgia, 'Times New Roman', serif;
+	letter-spacing: .02em;
+	color: #c9c2ae;
+}
+
+#ss-load-track {
+	width: min(420px, 70vw);
+	height: 8px;
+	border-radius: 4px;
+	background: #262a36;
+	overflow: hidden;
+}
+
+#ss-load-bar {
+	width: 0%;
+	height: 100%;
+	border-radius: 4px;
+	background: linear-gradient(90deg, #2ac7bd, #ffd27a);
+	transition: width .2s linear;
+}
+
+#ss-load-bar.indeterminate {
+	width: 30%;
+	animation: ss-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes ss-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+
+#ss-load-text {
+	font-size: 14px;
+	color: #8a8f9c;
+	letter-spacing: .06em;
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+
+#status-notice {
+	display: none;
 }
 
 #status-notice {
@@ -92,7 +224,7 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<script src="ss-web.js" defer></script>
+<link rel="manifest" href="app/manifest.webmanifest"><meta name="theme-color" content="#0e0e14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Solar Surfer"><link rel="apple-touch-icon" sizes="180x180" href="app/apple-touch-icon.png"><script src="ss-web.js" defer></script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -104,20 +236,283 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
+			<div id="ss-panels"></div>
+			<div id="ss-shade"></div>
+			<div id="ss-load">
+				<div id="ss-load-title">EBON TIDE</div>
+				<div id="ss-load-track"><div id="ss-load-bar" class="indeterminate"></div></div>
+				<div id="ss-load-text">Loading</div>
+			</div>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50657728,"index.wasm":38820072},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = true;
+// Brief 012: the loading screen and window.ssLoad, the one loading screen the
+// game shows again for every run start (loading_screen.gd). Brief 013: ONE
+// story panel per load: it fades in, is held (hold_s, longer until the game
+// says it's ready), then the screen fades out. The next load shows the next
+// panel in panels.txt's order (kept in localStorage, never in the save), so
+// two loads in a row never show the same art. A tap after min_hold_s ends the
+// hold, only once the game is ready.
+window.ssLoad = (function () {
+	const root = document.getElementById('status');
+	const box = document.getElementById('ss-panels');
+	const line = document.getElementById('ss-load-title');
+	const bar = document.getElementById('ss-load-bar');
+	const text = document.getElementById('ss-load-text');
+	const cfg = { fade_in_s: 1, hold_s: 5, min_hold_s: 4, fade_out_s: 0.8 };
+	const TURN_KEY = 'ss_story_next';
+	const IMG_WAIT_MS = 2500;  // a slow panel: fade in on the dark ground after this
+	let panels = [];
+	let idx = -1;
+	let shownAt = 0;  // when the panel started to fade in (0: not yet)
+	let wantDone = false;
+	let skip = false;
+	let hidden = false;
+	let hideTimer = 0;
+	let revealTimer = 0;
+	let memTurn = -1;  // the turn when localStorage can't be used
+	let pendingShow = false;
+
+	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
+	let captionText = {};  // caption key -> words (story/captions.txt at boot, the game's tr() after)
+	// One panel per line: file | focus=x,y | caption=KEY | box=x,y,w,h (scripts/story_panels.gd)
+	function parse(t) {
+		const out = [];
+		t.split('\n').forEach((raw) => {
+			const l = raw.trim();
+			if (!l || l[0] === '#') return;
+			const parts = l.split('|').map((x) => x.trim());
+			if (parts.length === 1 && l.indexOf('=') >= 0) {
+				const k = l.split('=')[0].trim();
+				const v = parseFloat(l.split('=')[1]);
+				if (k in cfg && isFinite(v)) cfg[k] = Math.max(0, v);
+				return;
+			}
+			const e = { file: parts[0], focus: [0.5, 0.5], caption: '', box: null };
+			parts.slice(1).forEach((f) => {
+				const k = f.split('=')[0].trim();
+				const v = (f.split('=')[1] || '').trim();
+				const n = v.split(',').map(parseFloat);
+				if (k === 'focus' && n.length === 2) e.focus = n.map((x) => Math.min(1, Math.max(0, x)));
+				if (k === 'caption') e.caption = v;
+				if (k === 'box' && n.length === 4 && n.every(isFinite)) e.box = n;
+			});
+			out.push(e);
+		});
+		return out;
+	}
+	// The turn: which panel the next load shows. Missing (first visit): random.
+	function readTurn(n) {
+		let i = memTurn;
+		try { const v = localStorage.getItem(TURN_KEY); if (v !== null) i = parseInt(v, 10); } catch (e) {}
+		if (!(i >= 0 && i < n)) { i = Math.floor(Math.random() * n); writeTurn(i); }
+		return i;
+	}
+	function writeTurn(i) {
+		memTurn = i;
+		try { localStorage.setItem(TURN_KEY, String(i)); } catch (e) {}
+	}
+	// Cover-fit by focus point (background-size: cover + background-position),
+	// and the caption placed and sized in its box, in panel pixels.
+	function layout(d) {
+		const e = d._entry;
+		const cap = d.firstChild;
+		if (!e.box || !d._w || !cap.textContent) { cap.style.display = 'none'; return; }
+		const W = root.clientWidth, H = root.clientHeight;
+		const s = Math.max(W / d._w, H / d._h);
+		const x0 = (W - d._w * s) * e.focus[0], y0 = (H - d._h * s) * e.focus[1];
+		cap.style.display = 'flex';
+		cap.style.left = (x0 + e.box[0] * s) + 'px';
+		cap.style.top = (y0 + e.box[1] * s) + 'px';
+		cap.style.width = (e.box[2] * s) + 'px';
+		cap.style.height = (e.box[3] * s) + 'px';
+		const inner = cap.firstChild;
+		let size = 40;
+		inner.style.fontSize = size + 'px';
+		while (size > 9 && (inner.scrollHeight > cap.clientHeight || inner.scrollWidth > cap.clientWidth)) {
+			size -= 1;
+			inner.style.fontSize = size + 'px';
+		}
+	}
+	function setCaption(d) {
+		d.firstChild.firstChild.textContent = d._entry.caption ? (captionText[d._entry.caption] || '') : '';
+		layout(d);
+	}
+	// Fetches one panel (once); done(ok) when it has loaded or failed.
+	function load(i, done) {
+		const p = panels[i];
+		if (!p) return;
+		if (p._state === 'ok' || p._state === 'bad') { if (done) done(p._state === 'ok'); return; }
+		if (done) (p._waiters = p._waiters || []).push(done);
+		if (p._state === 'loading') return;
+		p._state = 'loading';
+		const url = 'story/' + encodeURIComponent(p._entry.file);
+		const img = new Image();
+		img.onload = () => {
+			p._w = img.naturalWidth; p._h = img.naturalHeight; p._state = 'ok';
+			p.style.backgroundImage = 'url("' + url + '")';
+			layout(p);
+			if (panels[idx] === p) side(p);
+			(p._waiters || []).forEach((f) => f(true)); p._waiters = [];
+		};
+		img.onerror = () => { p._state = 'bad'; (p._waiters || []).forEach((f) => f(false)); p._waiters = []; };
+		img.src = url;
+	}
+	window.addEventListener('resize', () => { panels.forEach(layout); if (idx >= 0) side(panels[idx]); });
+	// Line and bar away from a caption box in the lower part of the screen
+	function side(d) {
+		root.classList.remove('side-left', 'side-right');
+		const cap = d.firstChild;
+		if (cap.style.display === 'none' || !d._w) return;
+		const H = root.clientHeight, W = root.clientWidth;
+		const top = parseFloat(cap.style.top), h = parseFloat(cap.style.height);
+		const mid = parseFloat(cap.style.left) + parseFloat(cap.style.width) / 2;
+		if (top + h < H * 0.75) return;  // clear of the band where the line and the bar sit
+		root.classList.add(mid > W / 2 ? 'side-left' : 'side-right');
+	}
+	// This load's one panel: the turn's (or the next that loads), the turn
+	// moved on, and only the next load's panel fetched ahead.
+	function showOne() {
+		if (!panels.length) { pendingShow = true; return; }
+		pendingShow = false;
+		panels.forEach((d) => { d.style.transition = 'none'; d.classList.remove('on'); });
+		void box.offsetWidth;  // the last load's panel is gone at once, under the cover
+		const n = panels.length;
+		const start = readTurn(n);
+		writeTurn((start + 1) % n);
+		shownAt = 0;
+		let tries = 0;
+		const attempt = (i) => {
+			load(i, (ok) => {
+				if (hidden || shownAt) return;
+				if (!ok && ++tries < n) { attempt((i + 1) % n); return; }
+				reveal(i);
+			});
+		};
+		attempt(start);
+		clearTimeout(revealTimer);
+		revealTimer = setTimeout(() => { if (!shownAt && !hidden) reveal(start); }, IMG_WAIT_MS);
+	}
+	function reveal(i) {
+		clearTimeout(revealTimer);
+		idx = i;
+		const d = panels[i];
+		d.style.transition = 'opacity ' + cfg.fade_in_s + 's ease-in-out';
+		void d.offsetWidth;
+		d.classList.add('on');
+		side(d);
+		shownAt = performance.now();
+		load((i + 1) % panels.length);  // the next load's panel, fetched while this one shows
+		tryHide();
+	}
+	function tryHide() {
+		clearTimeout(hideTimer);
+		if (!wantDone || hidden) return;
+		if (!shownAt) { hideTimer = setTimeout(tryHide, 100); return; }
+		const hold = skip ? cfg.min_hold_s : cfg.hold_s;
+		const wait = shownAt + (cfg.fade_in_s + hold) * 1000 - performance.now();
+		if (wait > 0) { hideTimer = setTimeout(tryHide, wait + 5); return; }
+		hidden = true;
+		root.style.transition = 'opacity ' + cfg.fade_out_s + 's ease-in-out';
+		root.classList.add('out');
+		hideTimer = setTimeout(() => { if (hidden) root.style.visibility = 'hidden'; }, cfg.fade_out_s * 1000 + 30);
+	}
+	Promise.all([
+		fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+		fetch('story/captions.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+	]).then(([t, c]) => {
+		c.split('\n').forEach((l) => {
+			const i = l.indexOf('\t');
+			if (i > 0) captionText[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+		});
+		let list = parse(t);
+		if (!list.length) list = FALLBACK.map((f) => ({ file: f, focus: [0.5, 0.5], caption: '', box: null }));
+		list.forEach((e) => {
+			const d = document.createElement('div');
+			d.className = 'ss-panel';
+			d._entry = e;
+			d.dataset.name = e.file;
+			d.style.backgroundPosition = (e.focus[0] * 100) + '% ' + (e.focus[1] * 100) + '%';
+			const cap = document.createElement('div');
+			cap.className = 'ss-caption';
+			const inner = document.createElement('span');
+			cap.appendChild(inner);
+			d.appendChild(cap);
+			box.appendChild(d);
+			panels.push(d);
+			setCaption(d);
+		});
+		showOne();
+	});
+	// A tap ends the hold early: after min_hold_s, and only once the game is ready
+	root.addEventListener('pointerdown', () => {
+		if (!wantDone || hidden || !shownAt) return;
+		if (performance.now() >= shownAt + (cfg.fade_in_s + cfg.min_hold_s) * 1000) { skip = true; tryHide(); }
+	});
+
+	return {
+		// Game: a run is loading. The same screen, the next panel, the bar from 0.
+		show(lore, captionsJson) {
+			// The game's own words for the captions (tr()), if it sends them
+			try {
+				if (captionsJson) { Object.assign(captionText, JSON.parse(captionsJson)); panels.forEach(setCaption); }
+			} catch (e) {}
+			clearTimeout(hideTimer);
+			hidden = false;
+			wantDone = false;
+			skip = false;
+			root.style.transition = 'none';
+			root.classList.remove('out');
+			root.classList.remove('pass');
+			root.style.visibility = 'visible';
+			root.style.display = 'flex';
+			document.getElementById('ss-load').style.display = 'flex';
+			if (lore) { line.textContent = lore; line.classList.add('lore'); }
+			bar.classList.remove('indeterminate');
+			bar.style.width = '0%';
+			text.textContent = '';
+			showOne();
+		},
+		// Game: the caption key of the panel the next show() will show, so the
+		// line under it never repeats the caption (brief 013).
+		peekCaption() {
+			if (!panels.length) return '';
+			return panels[readTurn(panels.length)]._entry.caption || '';
+		},
+		progress(f, label) {
+			bar.classList.remove('indeterminate');
+			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
+			if (label !== undefined) text.textContent = label;
+		},
+		// Game: ready (menu drawn, or the run warmed and steady). The screen
+		// fades out once the panel has been held. menu = true: the menu is
+		// on screen, so taps reach it straight away (brief 021, F3).
+		done(menu) {
+			if (menu) root.classList.add('pass');
+			wantDone = true;
+			tryHide();
+		},
+		// Game: true once the fade-out has started; the run moves from then.
+		leaving() { return hidden; },
+		// Game (?perf=1 hitch log, brief 014): true once the faded cover is hidden
+		gone() { return hidden && root.style.visibility === 'hidden'; },
+		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, skip, shownAt, cfg, pendingShow }); },
+	};
+}());
+		</script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":7574696,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
+	const statusProgress = document.getElementById('ss-load');
+	const loadBar = document.getElementById('ss-load-bar');
+	const loadText = document.getElementById('ss-load-text');
 	const statusNotice = document.getElementById('status-notice');
 
 	let initializing = true;
@@ -133,7 +528,7 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusProgress.style.display = mode === 'progress' ? 'flex' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -202,15 +597,22 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
+					const pct = Math.min(100, Math.round(current / total * 100));
+					loadBar.classList.remove('indeterminate');
+					loadBar.style.width = Math.round(pct * 0.85) + '%';  // the last part is the game starting
+					loadText.textContent = 'Loading ' + pct + '%  ·  ' + Math.round(current / 1048576) + ' of ' + Math.round(total / 1048576) + ' MB';
 				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					loadBar.classList.add('indeterminate');
+					loadText.textContent = 'Loading';
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			// Brief 012: the screen stays while the game starts; the menu calls
+			// ssLoad.done() once it's drawn (scripts/web_perf.gd menu_shown).
+			loadBar.style.width = '95%';
+			loadText.textContent = 'Starting';
+			initializing = false;
+			setTimeout(() => window.ssLoad.done(), 20000);  // never stuck if the game says nothing
 		}, displayFailureNotice);
 	}
 }());
