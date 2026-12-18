@@ -18,7 +18,7 @@
     var tick = function (ts) { if (--n > 0) raf(tick); else cb(ts); };
     return raf(tick);
   };
-  var gaps = [], last = 0, count = 0;
+  var gaps = [], last = 0, count = 0, maxHz = 0;
   function clock(ts) {
     if (last) {
       var d = ts - last;
@@ -27,7 +27,11 @@
     last = ts;
     if (++count % 30 === 0 && gaps.length >= 30) {
       var s = gaps.slice().sort(function (a, b) { return a - b; });
-      window.ssHz = 1000 / s[Math.floor(s.length * 0.25)];
+      var hz = 1000 / s[Math.floor(s.length * 0.25)];
+      // never under 60 on a screen that has shown 60 or more (a busy page or
+      // a paced game stretches the gaps; this clock is never paced itself)
+      if (hz > maxHz) maxHz = hz;
+      window.ssHz = (maxHz >= 58 && hz < 60) ? 60 : hz;
     }
     raf(clock);
   }
@@ -190,7 +194,7 @@
       var med = pct(times, 0.5), p90 = pct(times, 0.9), fast = pct(times, 0.1);
       d.textContent =
         'frame ' + med.toFixed(1) + ' ms (90%: ' + p90.toFixed(1) + ' ms)\n' +
-        'refresh ~' + (fast > 0 ? Math.round(1000 / fast) : 0) + ' Hz\n' +
+        'refresh ~' + Math.round(window.ssHz || (fast > 0 ? 1000 / fast : 0)) + ' Hz (screen; frame line = game frames)\n' +
         'canvas ' + (c ? c.width + 'x' + c.height : '?') + ' @' + (window.devicePixelRatio || 1).toFixed(2) + 'x\n' +
         (window.ssPerfGodot || 'game: starting') + '\n' +
         'gpu ' + gpu;
