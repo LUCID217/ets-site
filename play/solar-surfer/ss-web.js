@@ -1,3 +1,40 @@
+/* v1.1 ETSAO frame pacing (scripts/etsao.gd). The engine draws in
+ * requestAnimationFrame; ETSAO sets window.ssPaceDiv = d and the engine is
+ * handed every d-th screen refresh, counted in refreshes, never in time, so
+ * 60 on a 120 Hz screen or 50 on 100 Hz is perfectly even (Godot's own
+ * max_fps limiter counts time and jitters between 1 and 3 refreshes).
+ * window.ssHz: the screen's refresh rate, measured all the time from a
+ * separate refresh clock (lower quartile of the last 120 intervals), so a
+ * phone that changes its rate is followed. */
+(function () {
+  if (window.ssPaceDiv !== undefined || typeof window.requestAnimationFrame !== 'function') return;
+  var raf = window.requestAnimationFrame.bind(window);
+  window.ssRawRAF = raf;
+  window.ssPaceDiv = 1;
+  window.ssHz = 0;
+  window.requestAnimationFrame = function (cb) {
+    var n = Math.max(1, window.ssPaceDiv | 0);
+    if (n === 1) return raf(cb);
+    var tick = function (ts) { if (--n > 0) raf(tick); else cb(ts); };
+    return raf(tick);
+  };
+  var gaps = [], last = 0, count = 0;
+  function clock(ts) {
+    if (last) {
+      var d = ts - last;
+      if (d > 2 && d < 100) { gaps.push(d); if (gaps.length > 120) gaps.shift(); }
+    }
+    last = ts;
+    if (++count % 30 === 0 && gaps.length >= 30) {
+      var s = gaps.slice().sort(function (a, b) { return a - b; });
+      window.ssHz = 1000 / s[Math.floor(s.length * 0.25)];
+    }
+    raf(clock);
+  }
+  raf(clock);
+  document.addEventListener('visibilitychange', function () { last = 0; gaps = []; });
+})();
+
 /* Solar Surfer, browser version only (brief 006): landscape and an Exit button.
  * Copied next to index.html by the web build; the Android app never loads it.
  * - Exit: a small button in the bottom-left corner. It banks the current run
