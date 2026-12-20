@@ -1,3 +1,10 @@
+# Source folders are not part of the public site (review L1). /.netlify/functions/* is not under these paths.
+/netlify/*   /404.html  404!
+/supabase/*  /404.html  404!
+/tests/*     /404.html  404!
+/docs/*      /404.html  404!
+/_briefs/*   /404.html  404!
+
 # Every game page is built from one file, games/game.html, using the list in assets/games.js.
 /games/*            /games/game.html                    200
 
