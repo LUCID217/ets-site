@@ -50,7 +50,9 @@ alter table public.cloud_saves add column if not exists game text;
 update public.cloud_saves set game = 'mft' where game is null;
 alter table public.cloud_saves alter column game set not null;
 alter table public.cloud_saves drop constraint if exists cloud_saves_game_id;
-alter table public.cloud_saves add constraint cloud_saves_game_id check (game ~ '^[a-z0-9-]{1,32}$');
+-- Signed-in players write these rows directly, so only known games are accepted (review M1). Each new game adds its
+-- id here in its own migration (drop and re-add cloud_saves_game_id with the longer list).
+alter table public.cloud_saves add constraint cloud_saves_game_id check (game in ('mft'));
 alter table public.cloud_saves drop constraint if exists cloud_saves_pkey;
 alter table public.cloud_saves add constraint cloud_saves_pkey primary key (user_id, game);
 

@@ -39,8 +39,10 @@ function answers `503 {"error":"off"}`. Webhook endpoint: `<site>/.netlify/funct
    - Cloud saves: the game talks to Supabase directly with the public anon key; each row carries `game` and the key is
      `(user_id, game)`.
    - Portal builds (CrazyGames, itch.io) must switch accounts and the store off.
-4. **Supabase sign-in:** add the game's addresses to Authentication → URL Configuration → Redirect URLs.
-5. Tests: add the game to the isolation test in `tests/store.test.mjs`.
+4. **Cloud saves:** a new migration that re-adds `cloud_saves_game_id` with the new id in its `game in (...)` list
+   (players write those rows directly, so only known games are accepted).
+5. **Supabase sign-in:** add the game's addresses to Authentication → URL Configuration → Redirect URLs.
+6. Tests: add the game to the isolation test in `tests/store.test.mjs`.
 
 ## Before live money (not built yet)
 - Rate limiting on the three functions (per user; Netlify function calls cost credits from the shared pool).

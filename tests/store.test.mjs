@@ -442,8 +442,19 @@ test('migrations: the two MFT files are copied unchanged, the third adds game to
   const m3 = fs.readFileSync(dir + files[2], 'utf8');
   for (const t of ['purchases', 'grants', 'cloud_saves']) assert.match(m3, new RegExp(`alter table public\\.${t}[\\s\\S]*?add column if not exists game text`), t);
   assert.match(m3, /primary key \(user_id, game\)/);
+  assert.match(m3, /add constraint cloud_saves_game_id check \(game in \('mft'\)\)/, 'cloud saves accept known games only (review M1)');
   assert.match(m3, /revoke all on public\.purchases, public\.grants, public\.stripe_events from anon, authenticated/);
   assert.match(m3, /grant select, insert, update on public\.cloud_saves to authenticated/);
   assert.match(m3, /has_table_privilege/); // the security check query
   assert.ok(!/disable row level security|grant [^;]*(purchases|grants|stripe_events)[^;]* to (anon|authenticated)/i.test(m3));
+});
+
+test('review L1: the source folders are hidden from the public site; the functions path and the existing rules are untouched', () => {
+  const lines = fs.readFileSync(root + '_redirects', 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const rules = lines.map(l => l.split(/\s+/));
+  for (const dir of ['netlify', 'supabase', 'tests', 'docs', '_briefs']) {
+    assert.ok(rules.some(([from, to, code]) => from === `/${dir}/*` && to === '/404.html' && code === '404!'), dir);
+  }
+  assert.ok(!rules.some(([from]) => from.startsWith('/.netlify')), 'a rule touches /.netlify/');
+  for (const from of ['/games/*', '/play/orbit-rush', '/tt']) assert.ok(rules.some(r => r[0] === from), from);
 });
