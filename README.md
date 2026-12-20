@@ -97,3 +97,7 @@ Last deploy test: 2026-11-22.
 - **Robots aren't counted:** `/api/hit` drops user agents that look like robots or link checkers (the `BOT` list in `netlify/functions/shared.mjs`, including Meta's `facebookexternalhit`, `facebookcatalog`, `meta-externalagent` and `meta-externalfetcher`) and anything from Meta's IPv6 block `2a03:2880::/32`. The address is only compared, never stored.
 - **Tests:** `node --test tests/*.test.mjs` (Node 20+, no packages needed) checks the robot filter and that the MFT privacy page matches `assets/i18n.js`.
 - `package.json` exists only so Netlify installs `@netlify/blobs` for the functions. There is still no build step.
+
+## Studio store
+
+Payments for every studio game (Stripe Checkout, three Netlify Functions, Supabase): see `docs/store.md`.
