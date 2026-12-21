@@ -56,11 +56,14 @@
 
   // Play clicks: any link to a game's play site. Also passes the source on to the game.
   function gameFor(a) {
-    var host;
-    try { host = new URL(a.href, location.href).hostname; } catch (e) { return null; }
+    var target;
+    try { target = new URL(a.href, location.href); } catch (e) { return null; }
     for (var i = 0; i < G.length; i++) {
       if (!G[i].playUrl) continue;
-      try { if (new URL(G[i].playUrl).hostname === host) return G[i]; } catch (e) {}
+      try {
+        var play = new URL(G[i].playUrl, location.origin);
+        if (play.origin === target.origin && play.pathname === target.pathname) return G[i];
+      } catch (e) {}
     }
     return null;
   }
