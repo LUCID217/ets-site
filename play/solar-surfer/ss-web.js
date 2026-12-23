@@ -138,10 +138,25 @@
     d.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#ffd27a" stroke-width="4"/><circle cx="32" cy="50" r="2.5" fill="#ffd27a"/></svg>' +
       '<div>Turn your phone sideways to play</div>';
     stage.appendChild(d);
+    // iPhone only (23 Dec 2026): a page can't turn an iPhone's screen, so with its rotation lock on this screen never goes
+    // away. After a few seconds upright, say how to switch the lock off. Android turns itself and never gets this line.
+    var help = null, helpTimer = 0;
+    if (/iPhone|iPod/.test(navigator.userAgent)) {
+      help = document.createElement('div');
+      help.id = 'ss-rotate-help';
+      help.style.cssText = 'display:none;max-width:320px;font-weight:400;font-size:16px;color:#c9c2ae';
+      help.textContent = 'Screen not turning? Swipe down from the top right corner of your iPhone and tap the lock with the arrow around it, then turn your phone again.';
+      d.appendChild(help);
+    }
     var portrait = window.matchMedia('(orientation: portrait)');
     function update() {
       var show = isTouch && portrait.matches;
       d.style.display = show ? 'flex' : 'none';
+      if (help) {
+        clearTimeout(helpTimer);
+        if (show) helpTimer = setTimeout(function () { help.style.display = 'block'; }, 3000);
+        else help.style.display = 'none';
+      }
       if (show) { try { if (window.ssPause) window.ssPause(); } catch (e) {} }
     }
     if (portrait.addEventListener) portrait.addEventListener('change', update); else portrait.addListener(update);
