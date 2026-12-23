@@ -1,4 +1,4 @@
-/* Ebon Tide Studios: builds the translated page. Needs i18n.js and games.js loaded first. */
+/* Ebon Tide Studios: the older-style pages (world, privacy, links, thanks, 404): words, language switch and the crew box. Needs i18n.js and games.js loaded first. */
 (function () {
   var I = window.ETS_I18N, G = window.ETS_GAMES || [];
   function $(s, r) { return (r || document).querySelector(s); }
@@ -16,8 +16,6 @@
     return out.join(';');
   }
   function applyTheme(el, g) { if (el) { el.classList.add('gtheme'); el.setAttribute('style', themeVars(g)); } }
-  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>';
-  var GP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M3.6 2.2 13.4 12l-9.8 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.8-.5.8-1.7 0-2.2z"/><path fill="#4285f4" d="M3.6 21.8 13.4 12l3.4 3.4-11.5 6.6c-.6.3-1.2.2-1.7-.2z"/><path fill="#ea4335" d="M3.6 2.2c.5-.4 1.1-.5 1.7-.2l11.5 6.6-3.4 3.4z"/></svg>';
 
   /* ---------- language switcher (added to every page header) ---------- */
   function buildSwitcher() {
@@ -59,106 +57,6 @@
         if (!el.closest('[aria-hidden]')) el.alt = gName(f);
       });
     }
-  }
-
-  /* ---------- home page grid ---------- */
-  function card(g) {
-    var live = g.status === 'live', future = g.status === 'future';
-    var art = g.cover
-      ? '<img src="' + esc(g.cover) + '" alt="" loading="lazy">'
-      : '<span class="noart"><span>' + esc(gName(g)) + '</span></span>';
-    var genre = I.pick(g.text, 'genre');
-    return '<article class="gcard' + (future ? ' future' : '') + '">' +
-      (future ? '<div class="art" aria-hidden="true">' + art + '</div>'
-              : '<a class="art" href="' + page(g) + '" tabindex="-1" aria-hidden="true">' + art + '</a>') +
-      '<div class="body"><span class="status' + (live ? ' live' : '') + '">' +
-        esc(I.t(live ? 'pill.free' : future ? 'pill.future' : 'pill.soon')) + (future && genre ? ' · ' + esc(genre) : '') + '</span>' +
-      '<h3>' + esc(gName(g)) + '</h3><p>' + esc(I.pick(g.text, 'short')) + '</p>' +
-      (future ? '' : '<div class="row">' + (live
-        ? '<a class="s-btn" href="' + esc(I.withLang(g.playUrl)) + '">' + esc(I.t('card.play')) + '</a><a class="t-link" href="' + page(g) + '">' + esc(I.t('card.info')) + '</a>'
-        : '<a class="s-btn line" href="' + page(g) + '#notify">' + esc(I.t('card.notify')) + '</a>') + '</div>') +
-      '</div></article>';
-  }
-  // Home page: one grid per status (live, soon, future). An empty section hides itself.
-  function renderGrid() {
-    $$('[data-grid]').forEach(function (grid) {
-      var want = grid.getAttribute('data-grid');
-      var list = G.filter(function (g) { return (g.status || 'soon') === want; });
-      grid.innerHTML = list.map(card).join('');
-      var sec = grid.closest('section'); if (sec) sec.hidden = !list.length;
-    });
-  }
-
-  /* ---------- signup checkboxes (one per game) ---------- */
-  function renderChecks() {
-    $$('[data-notify-games]').forEach(function (box) {
-      var picked = $$('input:checked', box).map(function (i) { return i.value; });
-      box.innerHTML = G.filter(function (g) { return g.status !== 'future'; }).map(function (g) {
-        var v = g.text.en.name; // saved in English so signups are easy to sort
-        return '<label><input type="checkbox" name="games" value="' + esc(v) + '"' + (picked.indexOf(v) >= 0 ? ' checked' : '') + '> ' + esc(gName(g)) + '</label>';
-      }).join('');
-    });
-  }
-
-  /* ---------- game page (/games/<id>/) ---------- */
-  function renderGamePage() {
-    var root = $('[data-game-page]'); if (!root) return;
-    var m = location.pathname.match(/\/games\/([^\/]+)/);
-    var id = (m && m[1] !== 'game.html') ? m[1] : new URLSearchParams(location.search).get('id');
-    var g = byId(id);
-    $$('[data-g-only]', root).forEach(function (el) { el.hidden = !g; });
-    $('[data-g-missing]', root).hidden = !!g;
-    if (!g) { document.title = I.t('nf.title') + ' · Ebon Tide Studios'; return; }
-
-    var live = g.status === 'live', n = gName(g);
-    document.title = n + ' · Ebon Tide Studios';
-    applyTheme($('.gpage', root) || root, g);
-    $$('[data-g-by-name]').forEach(function (el) { el.textContent = n; });
-    var meta = $('meta[name="description"]'); if (meta) meta.content = I.pick(g.text, 'short') || '';
-
-    var media = $('[data-g-media]', root);
-    $('.game-grid', root).classList.toggle('is-soon', !live || (!g.clip && !g.hero)); // wide cover layout
-    if (live) {
-      if (!g.clip && !g.hero) {
-        media.className = 'clip wide';
-        media.innerHTML = '<img src="' + esc(g.cover) + '" alt="">';
-        media.setAttribute('data-for', g.id);
-      } else if (media.getAttribute('data-for') !== g.id) {
-        media.className = 'clip';
-        media.innerHTML = (g.clip
-          ? '<video autoplay muted loop playsinline preload="metadata" poster="' + esc(g.hero || g.cover) + '"><source src="' + esc(g.clip) + '" type="video/mp4"></video>'
-          : '<img src="' + esc(g.hero || g.cover) + '" alt="">') + '<span class="g-pill hot"></span>';
-        media.setAttribute('data-for', g.id);
-      }
-      var pill = $('.g-pill', media); if (pill) pill.textContent = I.t('game.gameplay');
-    } else {
-      media.className = 'clip wide';
-      media.innerHTML = (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<span class="noart"><span>' + esc(n) + '</span></span>') + '<span class="g-pill soon">' + esc(I.t('pill.soon')) + '</span>';
-    }
-
-    $('[data-g-genre]', root).textContent = I.pick(g.text, 'genre') || I.t(live ? 'pill.free' : 'game.inDev');
-    $('[data-g-name]', root).textContent = n;
-    $('[data-g-tagline]', root).textContent = live
-      ? (I.pick(g.text, 'tagline') || I.pick(g.text, 'short'))
-      : (I.pick(g.text, 'short') + ' ' + I.t('game.soonText', { name: n }));
-
-    $('[data-g-actions]', root).innerHTML =
-      (live ? '<a class="g-btn big block" href="' + esc(I.withLang(g.playUrl)) + '">' + PLAY + esc(I.t('hero.play')) + '</a>' : '') +
-      '<a class="gp" href="#notify"><span class="gp-icon">' + GP + '</span><span><small>' + esc(I.t('game.soonTo')) + '</small><strong>Google Play</strong></span><span class="g-pill soon">' + esc(I.t('game.soonBadge')) + '</span></a>';
-
-    var priv = $('[data-g-privacy]', root);
-    if (priv) { priv.hidden = !g.privacy; if (g.privacy) $('a', priv).href = g.privacy; }
-
-    var how = I.pick(g.text, 'how') || [];
-    $('[data-g-how-wrap]', root).hidden = !how.length;
-    $('[data-g-how]', root).innerHTML = how.map(function (h) { return '<div class="g-perk"><b>' + esc(h[0]) + '</b><span>' + esc(h[1]) + '</span></div>'; }).join('');
-
-    var shots = g.shots || [];
-    $('[data-g-shots-wrap]', root).hidden = !shots.length;
-    $('[data-g-shots]', root).innerHTML = shots.map(function (s) { return '<img src="' + esc(s) + '" alt="' + esc(n) + '" loading="lazy">'; }).join('');
-
-    $('[data-g-notify-text]', root).textContent = I.t('game.notifyText', { name: n });
-    $('[data-g-games-field]', root).value = g.text.en.name;
   }
 
   /* ---------- "Join the crew" email box (footer of every page + /links) ----------
@@ -218,7 +116,7 @@
 
   function render() {
     document.documentElement.lang = I.lang;
-    applyStatic(); syncSwitcher(); renderGrid(); renderChecks(); renderGamePage();
+    applyStatic(); syncSwitcher(); 
   }
   buildSwitcher();
   buildCrew();

@@ -20,29 +20,30 @@ The site speaks English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 |---|---|
 | `assets/i18n.js` | Every word of the site's buttons, menus, forms and pages, in all 5 languages. Also the language detection. |
 | `assets/games.js` | The game list: each game's name, descriptions, how-to-play, art and play link, per language. |
-| `assets/site.css` | Two layers: the studio look (near-black, tarnished gold and aged brass, Cormorant Garamond display type with Manrope, lots of empty space, almost no motion), and each game's own look (`.gtheme`, coloured by the game's `theme`), which only the game pages wear. |
+| `assets/site.css` | Two layers: the studio look (deep blue and brass, Cormorant Garamond display type with Manrope, lots of empty space, almost no motion), and each game's own look (`.gtheme`, coloured by the game's `theme`), which only the game pages wear. |
 | `assets/img/tide/` | The Ebon Tide stills (medallion, crest, seal and coin, skull and anchor, sailor's log, sextant, mast, distant ship). Each comes as `<name>-960.webp` and `<name>-lg.webp`. The `assets/img/world/` folder holds the Solar Surfer cover. |
-| `assets/site.js` | Builds the pages from those two files. You shouldn't need to touch it. |
+| `assets/site.js` | Words, language switch and crew box for the simpler pages (world, privacy, links, thanks, 404). You shouldn't need to touch it. |
 | `assets/img/logo-*.webp`, `emblem-*.webp` | The studio mark (skull-kraken), cropped from Eugene's artwork. Also `favicon-64.png` and `apple-touch-icon.png`. |
 
 ## Pages
 
-- **Home (`/`):** in this order: the featured game (`featured: true` in `assets/games.js`, currently Monster Fusion Tycoon) with one big Play button; "Our games" (every `status: 'live'` game); "Coming soon" (`'soon'`); "Future projects" (`'future'`, e.g. Cinderwrought: no button, no game page link); "The studio" (the skull-kraken emblem, who we are, four values); then the Ebon Tide section, which links to the World page; then the updates and contact forms. Each game list builds itself from `assets/games.js`, and a list with no games hides itself. Keep lore off the home page apart from the Ebon Tide section.
+- **Home (`/`):** GPT's design (23 Dec 2026): the ship painting with its moving solar wind, "Our games" (live games, and everything else under On the horizon), the Ebon Tide gallery, the studio, then the signup and contact forms. `assets/tide.css`, `assets/tide.js` (header, language, sound), `assets/home.js` (cards, gallery), `assets/solar-wind.js`. Play on a card opens the game's own page. Keep the painting and the `#wind` canvas together in the same 3:2 frame.
+- **Game pages (`/games/<id>/`):** the gameplay video, the pitch and Play, four action shots, how to play, the other games, signup. `games/game.html`, `assets/game.css`, `assets/game.js`. `/links/` (the social bio page) still sends Play straight into the game.
 - **World (`/world/`):** where the Ebon Tide images and lore live. To add a picture, copy a `<figure class="plate">` block in `world/index.html` (add `wide` to make it full width) and add its caption to `assets/i18n.js` as a `cap.*` line.
 
 ## Add a new game
 
 You only need to change `assets/games.js`. The home page card, the signup checkbox and the game's own page at `/games/<id>/` all appear automatically, in every language.
 
-1. Put a 16:10 cover image in `assets/img/covers/<id>.svg` (or `.jpg` / `.png`). If the game is live, also add a tall phone screenshot or two in `assets/img/`.
+1. Put a 16:10 cover image in `assets/img/covers/<id>.webp`. If the game is live, also add its clip and stills (see Gameplay clips).
 2. Copy an existing entry in `assets/games.js` and change it:
    - `id`: the address, lowercase with dashes, e.g. `solar-surfer`
    - `status`: `'future'` for a planned project, `'soon'` while in development, `'live'` once people can play it. Live games get a Play button. A game with no `cover` gets a plain dark card with its name.
    - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
-   - `cover`, `hero`, `shots`, `clip`: image and video paths. Leave out any you don't have yet.
-   - `art` (optional): a transparent cut-out shown big on the home page, instead of the phone screenshot, while the game is featured. A live game with no `clip` or `hero` shows its cover on its own page.
+   - `cover`, `video`, `poster`, `shots`: image and video paths. Leave out any you don't have yet.
+   - `art` (optional): a transparent cut-out laid over the card art on the home page.
    - `text.en`: the English `name`, `genre`, `hook`, `short`, `tagline` and `how`
 3. Fill in `text.es`, `text['pt-BR']`, `text.id` and `text.fil` with the same fields. You only need fields that differ, because the name usually stays the same. Easiest is to ask Claude to "translate the new game entry in games.js".
 4. Push to `main`.
@@ -65,9 +66,9 @@ In the HTML, mark the element with `data-i18n="some.key"`. Use `data-i18n-ph` fo
 - **Forms:** "Notify me" and "Contact" use Netlify Forms. Form detection must be on under Project configuration → Forms. Each submission records the visitor's language in a `lang` field, so you know which language to reply in.
 - **Game pages:** all game pages are one file, `games/game.html`. The rule in `_redirects` sends every `/games/<id>/` address to it.
 - **Old links:** old `/play/orbit-rush/` links redirect to the Orbit Rush site.
-- **Gameplay clip:** put the 9:16 clip at `media/orbit-rush.mp4`. Keep it muted, H.264 and under about 4 MB. Until then a screenshot shows.
+- **Gameplay clips:** 16:9, muted, H.264, 1280×720, under about 4 MB, at `media/games/<id>.mp4`. Stills at `assets/img/shots/<id>-1..5.webp` (1 is the video's poster). All are filmed from real play with ordinary controls.
 - **Monster Fusion Tycoon privacy policy:** `privacy/monster-fusion-tycoon.html`, in all five languages (the `mft.pv.*` lines in `assets/i18n.js`, filled in by `assets/policy.js`). The page also carries its English text in the HTML so it reads without JavaScript: change both together (`tests/privacy-page.test.mjs` checks they match). It describes what the game does today and marks accounts (Supabase), purchases (Stripe) and ads (Google) as not in the game yet. Re-check it against the game's code, and move its date, before any of those is switched on. Linked from every footer, `privacy/index.html` and the game's page.
-- **Monster Fusion Tycoon's Play address:** the `MFT_URL` constant at the top of `assets/games.js`. It stays on `https://monster-fusion-0125bf.netlify.app/` until Eugene says the move to `https://monsterfusion.ebontidestudios.com/` is live; then change that one line.
+- **Monster Fusion Tycoon's Play address:** the `MFT_URL` constant at the top of `assets/games.js`. It is `https://monsterfusion.ebontidestudios.com/` (the game's own site since the Dec 2026 move).
 - **App privacy policy:** `privacy/orbit-rush.html` is the Orbit Rush app policy for Google Play. It's still English only, and its `[PLACEHOLDERS]` need the company details once ETS Holdings is registered. The website policy is `privacy/index.html`, and it is translated.
 
 ## Deploys

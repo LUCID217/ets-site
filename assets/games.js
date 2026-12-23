@@ -8,82 +8,81 @@
  *             (listed under Future projects on the home page, no button, no game page link)
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
- *   cover     16:10 card art.   hero: tall phone screenshot.   clip: optional 9:16 .mp4
- *   art       optional cut-out (transparent) shown big on the home page instead of the phone when featured.
- *             A live game with no clip or hero shows its cover on its own page.
- *   shots     tall screenshots for the game page (optional)
+ *   cover     16:10 card art.
+ *   video     optional 16:9 gameplay .mp4 for the game page (muted, loops).   poster: its 16:9 still
+ *   art       optional cut-out (transparent) laid over the card art
+ *   shots     16:9 action stills for the game page (optional)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
- *             hot (badge colour), font (display font name; must be loaded in site.css)
+ *             hot (badge colour), glow (light behind the video), font (display font name; must be loaded in site.css)
  *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
 
-/* Monster Fusion Tycoon's Play address. The game is moving to https://monsterfusion.ebontidestudios.com/
- * Keep the current address until Eugene says the move is live, then change this one line (brief 001). */
-var MFT_URL = 'https://monster-fusion-0125bf.netlify.app/';
+/* Monster Fusion Tycoon's Play address (its own site since the Dec 2026 move). */
+var MFT_URL = 'https://monsterfusion.ebontidestudios.com/';
 
 window.ETS_GAMES = [
   {
     id: 'orbit-rush',
     status: 'live',
     playUrl: 'https://ets-orbit-rush.netlify.app/',
-    theme: { bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Lilita One' },
-    cover: '/assets/img/covers/orbit-rush.svg',
-    hero: '/assets/img/or-play.jpg',
-    clip: '/media/orbit-rush.mp4',
-    shots: ['/assets/img/or-menu.jpg', '/assets/img/or-play.jpg', '/assets/img/or-loss.jpg', '/assets/img/or-shop.jpg'],
+    theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Lilita One' },
+    cover: '/assets/img/covers/orbit-rush.webp',
+    video: '/media/games/orbit-rush.mp4',
+    poster: '/assets/img/shots/orbit-rush-1.webp',
+    shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),
     text: {
       en: {
-        name: 'Orbit Rush',
-        genre: 'Arcade · One tap · Free',
-        hook: 'One tap. One orbit. Land in the next ring and see how far you can go.',
-        short: 'A one-tap arcade game: let go at the right moment to fly your dot from ring to ring. Chain perfect landings to hit FEVER and chase a high score.',
-        tagline: 'Your dot is spinning around a ring. Tap to let go, fly into the next ring, and keep the chain alive.',
-        how: [['Tap to release', 'Let go of the ring at the right moment.'],
-              ['Land it perfect', 'Hit the centre to build your combo.'],
-              ['Hit FEVER', 'Chain 5 perfects and the whole screen lights up.'],
-              ['Unlock worlds', 'Earn coins and XP for new colours, skins and worlds.']]
+        name: "Orbit Rush",
+        genre: "Arcade · One tap · Free",
+        hook: "One tap. Let go, land on the next planet and see how far out you can get.",
+        short: "A one-tap arcade game: circle a planet, let go at the right moment and land on the next one. Chain perfect landings to set off RUSH.",
+        tagline: "You’re circling a planet. Tap to let go, land on the next one, and keep going. Chain your perfects and RUSH takes over: every landing locks on, the points double, and the sky starts to change.",
+        how: [["Tap to let go", "You fly in a straight line, so timing is everything."],
+              ["Land it perfect", "Hit the middle of the ring to build your combo."],
+              ["Set off RUSH", "Fill the bar and every tap lands for double points."],
+              ["Go further out", "Reach the Asteroid Belt and the zones beyond it."]]
       },
       es: {
-        genre: 'Arcade · Un toque · Gratis',
-        hook: 'Un toque. Una órbita. Aterriza en el siguiente anillo y descubre hasta dónde llegas.',
-        short: 'Un juego arcade de un solo toque: suelta en el momento justo para saltar de anillo en anillo. Encadena aterrizajes perfectos, entra en FEVER y supera tu récord.',
-        tagline: 'Tu punto gira alrededor de un anillo. Toca para soltarlo, vuela al siguiente anillo y mantén viva la racha.',
-        how: [['Toca para soltar', 'Suelta el anillo en el momento justo.'],
-              ['Aterrizaje perfecto', 'Da en el centro para subir tu combo.'],
-              ['Entra en FEVER', 'Encadena 5 perfectos y toda la pantalla se ilumina.'],
-              ['Desbloquea mundos', 'Gana monedas y XP para nuevos colores, skins y mundos.']]
+        genre: "Arcade · Un toque · Gratis",
+        hook: "Un toque. Suelta, aterriza en el siguiente planeta y descubre hasta dónde llegas.",
+        short: "Un juego arcade de un toque: gira alrededor de un planeta, suelta en el momento justo y aterriza en el siguiente. Encadena aterrizajes perfectos para activar RUSH.",
+        tagline: "Giras alrededor de un planeta. Toca para soltarte, aterriza en el siguiente y sigue. Encadena perfectos y RUSH toma el control: cada aterrizaje es seguro, los puntos se duplican y el cielo empieza a cambiar.",
+        how: [["Toca para soltarte", "Vuelas en línea recta: todo depende del momento."],
+              ["Aterrizaje perfecto", "Da en el centro del anillo para subir tu combo."],
+              ["Activa RUSH", "Llena la barra y cada toque aterriza por el doble de puntos."],
+              ["Llega más lejos", "Alcanza el Cinturón de Asteroides y las zonas que siguen."]]
       },
       'pt-BR': {
-        genre: 'Arcade · Um toque · Grátis',
-        hook: 'Um toque. Uma órbita. Pouse no próximo anel e veja até onde você vai.',
-        short: 'Um jogo arcade de um toque só: solte na hora certa para pular de anel em anel. Encadeie pousos perfeitos, entre em FEVER e bata seu recorde.',
-        tagline: 'Seu ponto gira em volta de um anel. Toque para soltar, voe até o próximo anel e mantenha a sequência viva.',
-        how: [['Toque para soltar', 'Solte o anel no momento certo.'],
-              ['Pouso perfeito', 'Acerte o centro para aumentar o combo.'],
-              ['Entre em FEVER', 'Faça 5 perfeitos seguidos e a tela inteira se acende.'],
-              ['Desbloqueie mundos', 'Ganhe moedas e XP para novas cores, skins e mundos.']]
+        genre: "Arcade · Um toque · Grátis",
+        hook: "Um toque. Solte, pouse no próximo planeta e veja até onde você vai.",
+        short: "Um jogo arcade de um toque: gire em volta de um planeta, solte na hora certa e pouse no próximo. Encadeie pousos perfeitos para ativar o RUSH.",
+        tagline: "Você gira em volta de um planeta. Toque para soltar, pouse no próximo e continue. Encadeie perfeitos e o RUSH assume: todo pouso é certeiro, os pontos dobram e o céu começa a mudar.",
+        how: [["Toque para soltar", "Você voa em linha reta: o tempo certo é tudo."],
+              ["Pouso perfeito", "Acerte o meio do anel para aumentar o combo."],
+              ["Ative o RUSH", "Encha a barra e cada toque pousa valendo o dobro."],
+              ["Vá mais longe", "Chegue ao Cinturão de Asteroides e às zonas além dele."]]
       },
       id: {
-        genre: 'Arcade · Satu ketukan · Gratis',
-        hook: 'Satu ketukan. Satu orbit. Mendarat di cincin berikutnya dan lihat seberapa jauh kamu bisa.',
-        short: 'Game arcade satu ketukan: lepas di waktu yang pas untuk melompat dari cincin ke cincin. Rangkai pendaratan sempurna, masuk mode FEVER, dan kejar skor tertinggi.',
-        tagline: 'Titikmu berputar mengelilingi cincin. Ketuk untuk melepas, terbang ke cincin berikutnya, dan jaga rantainya tetap hidup.',
-        how: [['Ketuk untuk melepas', 'Lepaskan cincin di saat yang tepat.'],
-              ['Mendarat sempurna', 'Kenai bagian tengah untuk menambah combo.'],
-              ['Masuk FEVER', 'Rangkai 5 perfect dan seluruh layar menyala.'],
-              ['Buka dunia baru', 'Kumpulkan koin dan XP untuk warna, skin, dan dunia baru.']]
+        genre: "Arcade · Satu ketukan · Gratis",
+        hook: "Satu ketukan. Lepas, mendarat di planet berikutnya, dan lihat seberapa jauh kamu bisa.",
+        short: "Game arcade satu ketukan: kelilingi planet, lepas di saat yang tepat, dan mendarat di planet berikutnya. Rangkai pendaratan sempurna untuk memicu RUSH.",
+        tagline: "Kamu mengelilingi sebuah planet. Ketuk untuk lepas, mendarat di planet berikutnya, dan terus melaju. Rangkai perfect dan RUSH mengambil alih: setiap pendaratan pasti kena, poin berlipat dua, dan langit mulai berubah.",
+        how: [["Ketuk untuk lepas", "Kamu terbang lurus, jadi waktunya harus pas."],
+              ["Mendarat sempurna", "Kenai tengah cincin untuk menambah combo."],
+              ["Picu RUSH", "Isi bilahnya dan setiap ketukan mendarat dengan poin ganda."],
+              ["Melaju lebih jauh", "Capai Sabuk Asteroid dan zona-zona sesudahnya."]]
       },
       fil: {
-        genre: 'Arcade · Isang tap · Libre',
-        hook: 'Isang tap. Isang orbit. Lumapag sa susunod na ring at tingnan kung gaano ka kalayo.',
-        short: 'Arcade game na isang tap lang: bumitaw sa tamang tiyempo para lumipat mula ring papuntang ring. Sunud-sunurin ang perfect landing, umabot sa FEVER at habulin ang high score.',
-        tagline: 'Umiikot ang tuldok mo sa isang ring. I-tap para bumitaw, lumipad papunta sa susunod na ring, at panatilihing buhay ang chain.',
-        how: [['I-tap para bumitaw', 'Bitawan ang ring sa tamang sandali.'],
-              ['Perfect landing', 'Tamaan ang gitna para lumaki ang combo mo.'],
-              ['Umabot sa FEVER', 'Makakuha ng 5 perfect nang sunod-sunod at liliwanag ang buong screen.'],
-              ['Mag-unlock ng worlds', 'Mag-ipon ng coins at XP para sa bagong kulay, skin at world.']]
+        genre: "Arcade · Isang tap · Libre",
+        hook: "Isang tap. Bumitaw, lumapag sa susunod na planeta at tingnan kung gaano ka kalayo.",
+        short: "Arcade game na isang tap lang: umikot sa planeta, bumitaw sa tamang tiyempo at lumapag sa susunod. Sunud-sunurin ang perfect landing para ma-trigger ang RUSH.",
+        tagline: "Umiikot ka sa isang planeta. I-tap para bumitaw, lumapag sa susunod, at tuloy lang. Pagsunud-sunurin ang perfect at sasalo ang RUSH: tiyak ang bawat landing, doble ang puntos, at nagsisimulang magbago ang langit.",
+        how: [["I-tap para bumitaw", "Diretso ang lipad mo, kaya tiyempo ang lahat."],
+              ["Perfect landing", "Tamaan ang gitna ng ring para lumaki ang combo."],
+              ["I-trigger ang RUSH", "Punuin ang bar at doble ang puntos ng bawat tap."],
+              ["Lumayo pa", "Abutin ang Asteroid Belt at ang mga zone sa kabila nito."]]
       }
     }
   },
@@ -91,8 +90,11 @@ window.ETS_GAMES = [
     id: 'solar-surfer',
     status: 'live',
     playUrl: '/play/solar-surfer/',
-    theme: { bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Lilita One' },
-    cover: '/assets/img/world/vox-ignis.webp',
+    theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Lilita One' },
+    cover: '/assets/img/covers/solar-surfer.webp',
+    video: '/media/games/solar-surfer.mp4',
+    poster: '/assets/img/shots/solar-surfer-1.webp',
+    shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
     text: {
       en:      { name: 'Solar Surfer', genre: 'Endless runner · 3D · Free', short: 'An endless runner: surf the solar winds across the stars, dodge what comes at you and see how far you can go.',
                  hook: 'Ride the solar winds of the Ebon Tide and see how far you can go.',
@@ -137,22 +139,71 @@ window.ETS_GAMES = [
     featured: true,
     playUrl: MFT_URL,
     privacy: '/privacy/monster-fusion-tycoon.html',
-    theme: { bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Lilita One' },
-    cover: '/assets/img/covers/monster-fusion-tycoon.webp',
-    art: '/assets/img/mft-trio.webp',
+    theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Lilita One' },
+    cover: '/assets/img/panel-0.webp',
+    video: '/media/games/monster-fusion-tycoon.mp4',
+    poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
+    shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/monster-fusion-tycoon-' + n + '.webp'; }),
+    art: '/assets/img/mft-trio-2.webp',
     text: {
-      en:      { name: 'Monster Fusion Tycoon', genre: 'Monster collecting · Idle tycoon · Free', short: 'A monster-collecting idle tycoon: hatch creatures and fuse them into new species, then build habitats where they earn coins for you.', hook: 'Fuse monsters, fill your habitats and build a creature empire.' },
-      es:      { genre: 'Colección de monstruos · Magnate idle · Gratis', short: 'Un juego idle de magnate y colección de monstruos: incuba criaturas y fusiónalas en nuevas especies, y construye hábitats donde ganan monedas por ti.', hook: 'Fusiona monstruos, llena tus hábitats y construye un imperio de criaturas.' },
-      'pt-BR': { genre: 'Coleção de monstros · Magnata idle · Grátis', short: 'Um jogo idle de magnata e coleção de monstros: choque criaturas e funda-as em novas espécies, e construa habitats onde elas ganham moedas para você.', hook: 'Funda monstros, encha seus habitats e construa um império de criaturas.' },
-      id:      { genre: 'Koleksi monster · Idle tycoon · Gratis', short: 'Game idle tycoon koleksi monster: tetaskan makhluk dan gabungkan jadi spesies baru, lalu bangun habitat tempat mereka menghasilkan koin untukmu.', hook: 'Gabungkan monster, isi habitatmu, dan bangun kerajaan makhluk.' },
-      fil:     { genre: 'Pangongolekta ng halimaw · Idle tycoon · Libre', short: 'Isang idle tycoon na pangongolekta ng halimaw: mapisa ang mga nilalang at pagsamahin sila para maging bagong species, saka magtayo ng mga habitat kung saan kumikita sila ng coins para sa iyo.', hook: 'Pagsamahin ang mga halimaw, punuin ang mga habitat mo at bumuo ng imperyo ng nilalang.' }
+      en:      {
+        name: "Monster Fusion Tycoon",
+        genre: "Monster collecting · Idle tycoon · Free",
+        hook: "Fuse monsters, fill your islands and find out what hatches.",
+        short: "A monster-collecting idle tycoon: hatch creatures, fuse them into new species, and give them islands where they earn coins for you.",
+        tagline: "Put two monsters in the Fusion Chamber and see what comes out. There are 375 species to find, five islands to build, and rivals waiting in the Ring.",
+        how: [["Fuse two monsters", "The child takes after both parents, and sometimes surprises you."],
+              ["Build your islands", "Your monsters earn coins there, even while you’re away."],
+              ["Fight in the Ring", "Beat rivals to earn rewards and level up your team."],
+              ["Fill the Bestiary", "375 species. Raise them from baby to teen."]]
+      },
+      es:      {
+        genre: "Colección de monstruos · Magnate idle · Gratis",
+        hook: "Fusiona monstruos, llena tus islas y descubre qué sale del huevo.",
+        short: "Un juego idle de magnate y colección de monstruos: incuba criaturas, fusiónalas en nuevas especies y dales islas donde ganan monedas por ti.",
+        tagline: "Pon dos monstruos en la Cámara de Fusión y mira qué sale. Hay 375 especies por descubrir, cinco islas por construir y rivales esperándote en el Ring.",
+        how: [["Fusiona dos monstruos", "La cría se parece a ambos padres, y a veces te sorprende."],
+              ["Construye tus islas", "Tus monstruos ganan monedas allí, incluso cuando no estás."],
+              ["Pelea en el Ring", "Vence a tus rivales para ganar premios y subir de nivel a tu equipo."],
+              ["Completa el Bestiario", "375 especies. Críalas de bebé a adolescente."]]
+      },
+      'pt-BR': {
+        genre: "Coleção de monstros · Magnata idle · Grátis",
+        hook: "Funda monstros, encha suas ilhas e descubra o que vai nascer.",
+        short: "Um jogo idle de magnata e coleção de monstros: choque criaturas, funda-as em novas espécies e dê a elas ilhas onde ganham moedas para você.",
+        tagline: "Coloque dois monstros na Câmara de Fusão e veja o que sai. São 375 espécies para encontrar, cinco ilhas para construir e rivais esperando no Ringue.",
+        how: [["Funda dois monstros", "O filhote puxa aos dois pais, e às vezes surpreende."],
+              ["Construa suas ilhas", "Seus monstros ganham moedas lá, mesmo com você fora."],
+              ["Lute no Ringue", "Vença rivais para ganhar prêmios e subir o nível do time."],
+              ["Complete o Bestiário", "375 espécies. Crie-as de bebê a adolescente."]]
+      },
+      id:      {
+        genre: "Koleksi monster · Idle tycoon · Gratis",
+        hook: "Gabungkan monster, isi pulaumu, dan lihat apa yang menetas.",
+        short: "Game idle tycoon koleksi monster: tetaskan makhluk, gabungkan jadi spesies baru, dan beri mereka pulau tempat mereka menghasilkan koin untukmu.",
+        tagline: "Masukkan dua monster ke Ruang Fusi dan lihat hasilnya. Ada 375 spesies untuk ditemukan, lima pulau untuk dibangun, dan para rival menunggu di Ring.",
+        how: [["Gabungkan dua monster", "Anaknya mirip kedua induknya, dan kadang mengejutkan."],
+              ["Bangun pulaumu", "Monstermu menghasilkan koin di sana, bahkan saat kamu pergi."],
+              ["Bertarung di Ring", "Kalahkan rival untuk hadiah dan naikkan level timmu."],
+              ["Lengkapi Bestiary", "375 spesies. Besarkan dari bayi hingga remaja."]]
+      },
+      fil:     {
+        genre: "Pangongolekta ng halimaw · Idle tycoon · Libre",
+        hook: "Pagsamahin ang mga halimaw, punuin ang mga isla mo at tingnan kung ano ang mapipisa.",
+        short: "Isang idle tycoon na pangongolekta ng halimaw: magpisa ng mga nilalang, pagsamahin sila para maging bagong species, at bigyan sila ng mga isla kung saan kumikita sila ng coins para sa iyo.",
+        tagline: "Maglagay ng dalawang halimaw sa Fusion Chamber at tingnan kung ano ang lalabas. May 375 species na matutuklasan, limang isla na itatayo, at mga kalabang naghihintay sa Ring.",
+        how: [["Pagsamahin ang dalawa", "Mana sa dalawang magulang ang anak, at minsan ay nakakagulat."],
+              ["Itayo ang mga isla mo", "Kumikita roon ang mga halimaw mo, kahit wala ka."],
+              ["Lumaban sa Ring", "Talunin ang mga kalaban para sa reward at pag-level up ng team."],
+              ["Punuin ang Bestiary", "375 species. Palakihin mula baby hanggang teen."]]
+      }
     }
   },
   {
     id: 'stop-the-spuds',
     status: 'soon',
-    cover: '/assets/img/covers/stop-the-spuds.webp',
-    theme: { bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    cover: '/assets/img/covers/stop-the-spuds-2.webp',
+    theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     text: {
       en:      { name: 'Stop the Spuds', genre: '2D tower defence · Satire', short: 'A 2D tower defence game: three Aussie blokes defend Straya from an invasion of glue-eating bureaucrat potatoes.' },
       es:      { genre: 'Defensa de torres 2D · Sátira', short: 'Un juego de defensa de torres en 2D: tres tipos australianos defienden Straya de una invasión de patatas burócratas que comen pegamento.' },
@@ -164,14 +215,15 @@ window.ETS_GAMES = [
   {
     id: 'cyber-dolls',
     status: 'soon',
-    cover: '/assets/img/covers/cyber-dolls.webp',
-    theme: { bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    cover: '/assets/img/covers/cyber-dolls-anya.webp',
+    poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
+    theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
-      en:      { name: 'Cyber Dolls', genre: 'Top-down shooter · Mature', short: 'A fast, bloody top-down shooter against monsters and aliens. For mature players.' },
-      es:      { genre: 'Shooter cenital · Adultos', short: 'Un shooter cenital rápido y sangriento contra monstruos y alienígenas. Para jugadores adultos.' },
-      'pt-BR': { genre: 'Tiro top-down · Adulto', short: 'Um jogo de tiro top-down rápido e sangrento contra monstros e alienígenas. Para jogadores adultos.' },
-      id:      { genre: 'Shooter top-down · Dewasa', short: 'Shooter top-down yang cepat dan berdarah melawan monster dan alien. Untuk pemain dewasa.' },
-      fil:     { genre: 'Top-down shooter · Mature', short: 'Mabilis at madugong top-down shooter laban sa mga halimaw at alien. Para sa mga mature na manlalaro.' }
+      en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
+      es:      { genre: 'Shooter en tercera persona · Adultos', short: 'Un shooter en tercera persona para jugadores adultos. Lánzate desde la órbita, elige cómo aterrizas y lucha cuerpo a cuerpo contra monstruos y alienígenas.' },
+      'pt-BR': { genre: 'Tiro em terceira pessoa · Adulto', short: 'Um jogo de tiro em terceira pessoa para jogadores adultos. Salte da órbita, escolha como pousar e enfrente monstros e alienígenas de perto.' },
+      id:      { genre: 'Shooter orang ketiga · Dewasa', short: 'Shooter orang ketiga untuk pemain dewasa. Terjun dari orbit, pilih caramu mendarat, dan lawan monster serta alien dari dekat.' },
+      fil:     { genre: 'Third-person shooter · Mature', short: 'Isang third-person shooter para sa mga mature na manlalaro. Bumagsak mula sa orbit, piliin kung paano ka lalapag, at labanan nang malapitan ang mga halimaw at alien.' }
     }
   },
   {
