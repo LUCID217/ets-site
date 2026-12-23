@@ -202,7 +202,7 @@ window.ETS_GAMES = [
   {
     id: 'stop-the-spuds',
     status: 'soon',
-    cover: '/assets/img/covers/stop-the-spuds.webp',
+    cover: '/assets/img/covers/stop-the-spuds-2.webp',
     theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     text: {
       en:      { name: 'Stop the Spuds', genre: '2D tower defence · Satire', short: 'A 2D tower defence game: three Aussie blokes defend Straya from an invasion of glue-eating bureaucrat potatoes.' },
@@ -215,7 +215,8 @@ window.ETS_GAMES = [
   {
     id: 'cyber-dolls',
     status: 'soon',
-    cover: '/assets/img/covers/cyber-dolls.webp',
+    cover: '/assets/img/covers/cyber-dolls-anya.webp',
+    poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
     theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
       en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
