@@ -1,3 +1,122 @@
+/* Opt-in, per-tab playtest counts. No network requests or game-save access. */
+(function () {
+  const query = new URLSearchParams(location.search);
+  if (!query.getAll('playtest').includes('1') || query.has('test') || query.has('autoplay')) return;
+
+  const storageKey = 'ss.sailing_log.v1';
+  const recentLimit = 32;
+  const runEvents = new Set([
+    'first_swipe', 'jump_accepted', 'jump_refused', 'first_free_boost',
+    'damage', 'revive', 'death', 'quit', 'page_hide',
+  ]);
+  const firstEvents = new Set(['first_swipe', 'first_free_boost']);
+  const failureReasons = new Set([
+    'webgl2_unavailable', 'unsupported_browser', 'engine_unavailable',
+    'engine_start_failed', 'startup_timeout', 'scene_load_failed',
+  ]);
+
+  function emptyLog() {
+    return { counts: {}, loaderFailures: {}, recentRuns: [], fourthRunWithinTenMinutes: null };
+  }
+
+  let log = emptyLog();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (saved && saved.counts && saved.loaderFailures && Array.isArray(saved.recentRuns)) log = saved;
+  } catch (error) { /* The report remains available in memory when storage fails. */ }
+
+  let run = null;
+  let firstRunStartedAt = null;
+  let thisRunStartedAt = 0;
+  let failureRecorded = false;
+  let pageWasHidden = false;
+
+  function persist() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(log)); } catch (error) {}
+  }
+
+  function increment(counts, event) {
+    counts[event] = (counts[event] || 0) + 1;
+  }
+
+  function beginRun() {
+    if (run && !run.outcome && !run.counts.retry) return;
+    const now = performance.now();
+    increment(log.counts, 'first_controllable_frame');
+    const number = log.counts.first_controllable_frame;
+    run = { number, counts: {}, outcome: null, durationSeconds: null };
+    thisRunStartedAt = now;
+    if (number === 1) firstRunStartedAt = now;
+    // A reload preserves counts but breaks the uninterrupted timing window.
+    if (number === 4 && firstRunStartedAt !== null) {
+      log.fourthRunWithinTenMinutes = now - firstRunStartedAt <= 600000;
+    }
+    log.recentRuns.push(run);
+    if (log.recentRuns.length > recentLimit) log.recentRuns.shift();
+    persist();
+  }
+
+  function record(event) {
+    if (event === 'play_click' || event === 'unlock') {
+      increment(log.counts, event);
+      persist();
+      return;
+    }
+    if (!run) return;
+    if (event === 'retry') {
+      if (run.counts.retry) return;
+    } else {
+      if (run.outcome || !runEvents.has(event) || (firstEvents.has(event) && run.counts[event])) return;
+      if (event === 'death' || event === 'quit') {
+        run.outcome = event;
+        run.durationSeconds = Math.floor((performance.now() - thisRunStartedAt) / 1000);
+      }
+    }
+    increment(run.counts, event);
+    increment(log.counts, event);
+    persist();
+  }
+
+  function loaderFailed(reason) {
+    if (!reason || failureRecorded) return;
+    failureRecorded = true;
+    increment(log.counts, 'loader_failure');
+    increment(log.loaderFailures, failureReasons.has(reason) ? reason : 'other');
+    persist();
+  }
+
+  function pageHidden() {
+    if (pageWasHidden) return;
+    pageWasHidden = true;
+    record('page_hide');
+  }
+
+  window.ssSailingLog = {
+    enabled: true,
+    beginRun,
+    record,
+    report() { return JSON.parse(JSON.stringify(log)); },
+    reset() {
+      run = null;
+      firstRunStartedAt = null;
+      log = emptyLog();
+      persist();
+    },
+  };
+
+  // The open is separate from an observed Set Sail click inside the game.
+  increment(log.counts, 'play_page_opened');
+  persist();
+  window.addEventListener('ss:loader-failure', (event) => loaderFailed(event.detail?.reason));
+  loaderFailed(window.ssLoad?.failureReason?.());
+  window.addEventListener('pagehide', pageHidden);
+  window.addEventListener('pageshow', () => { pageWasHidden = false; });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') pageHidden();
+    else pageWasHidden = false;
+  });
+})();
+
 /* v1.1 ETSAO frame pacing (scripts/etsao.gd). The engine draws in
  * requestAnimationFrame; ETSAO sets window.ssPaceDiv = d and the engine is
  * handed every d-th screen refresh, counted in refreshes, never in time, so
@@ -138,10 +257,25 @@
     d.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#ffd27a" stroke-width="4"/><circle cx="32" cy="50" r="2.5" fill="#ffd27a"/></svg>' +
       '<div>Turn your phone sideways to play</div>';
     stage.appendChild(d);
+    // iPhone only (23 Dec 2026): a page can't turn an iPhone's screen, so with its rotation lock on this screen never goes
+    // away. After a few seconds upright, say how to switch the lock off. Android turns itself and never gets this line.
+    var help = null, helpTimer = 0;
+    if (/iPhone|iPod/.test(navigator.userAgent)) {
+      help = document.createElement('div');
+      help.id = 'ss-rotate-help';
+      help.style.cssText = 'display:none;max-width:320px;font-weight:400;font-size:16px;color:#c9c2ae';
+      help.textContent = 'Screen not turning? Swipe down from the top right corner of your iPhone and tap the lock with the arrow around it, then turn your phone again.';
+      d.appendChild(help);
+    }
     var portrait = window.matchMedia('(orientation: portrait)');
     function update() {
       var show = isTouch && portrait.matches;
       d.style.display = show ? 'flex' : 'none';
+      if (help) {
+        clearTimeout(helpTimer);
+        if (show) helpTimer = setTimeout(function () { help.style.display = 'block'; }, 3000);
+        else help.style.display = 'none';
+      }
       if (show) { try { if (window.ssPause) window.ssPause(); } catch (e) {} }
     }
     if (portrait.addEventListener) portrait.addEventListener('change', update); else portrait.addListener(update);
@@ -173,6 +307,35 @@
     } catch (e) { return 'unknown'; }
   }
 
+  // Opt-in local measurement. No network requests or player identifiers.
+  function frameMeter() {
+    if (!window.ssLocalTrial && !/[?&]gate=1(&|$)/.test(location.search)) return;
+    var badge = document.createElement('button'), latest, hidden = false;
+    badge.id = 'ss-frame-meter';
+    badge.style.cssText = 'position:absolute;bottom:max(3px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:998;font:600 clamp(9px,1.25vw,13px) monospace;line-height:1.4;white-space:nowrap;background:#030d22ed;color:#ccffef;border:1px solid #498297;border-radius:8px;padding:3px 9px;display:none';
+    stage.appendChild(badge);
+    function draw(){
+      if (!latest) return;
+      var s=latest, live=s.playing, total=Math.floor(s.activeSeconds);
+      var clock=Math.floor(total/60)+'m '+('0'+total%60).slice(-2)+'s';
+      var fps=live?s.recentFps:s.meanFps;
+      badge.style.display=hidden?'none':'block';
+      badge.style.pointerEvents=live?'none':'auto';
+      badge.style.color=s.over25?'#ffb799':'#ccffef';
+      badge.textContent=(fps?fps.toFixed(1):'–')+' / '+s.target+' FPS  ·  '+s.over25+' >25ms  ·  '+(s.worstUs/1000).toFixed(2)+'ms max  ·  '+clock+(live?'':'  ↓ Save');
+      badge.title='ETSAO · '+s.state+' · '+s.quality+(live?' · Pause to save':' · Save frame report');
+    }
+    function save(){
+      if(!latest || latest.playing) return;
+      var report=Object.assign({build:window.ssTrialID||document.querySelector('script[src*="build/ss-"]')?.getAttribute('src')||'local',viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,zones:['shadow','light','super light'],interval:'Game render loop, active play only',percentileBins:'0.1 ms, capped at 100 ms',criterion:'15 continuous minutes, session mean >= target and zero intervals above 25000 us'},latest);
+      var link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+      link.href=url; link.download='Solar_Surfer_ETSAO_'+report.device+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url)},30000);
+    }
+    badge.addEventListener('click',function(){save();document.getElementById('canvas')?.focus({preventScroll:true})});
+    window.addEventListener('keydown',function(e){if (e.code==='F8'&&!e.repeat){e.preventDefault();hidden=!hidden;draw()}});
+    window.ssFrameMeter={update:function(raw){latest=JSON.parse(raw);draw()},report:function(){return latest?Object.assign({},latest):null}};
+  }
+
   function perfReadout() {
     if (!/[?&]perf=1(&|$)/.test(window.location.search)) return;
     var d = document.createElement('div');
@@ -201,20 +364,20 @@
     }, 500);
   }
 
-  // Brief 021 (review 022 F4): closing the tab, going Back or switching away
-  // mid-run banks the run like Exit does (window.ssBeforeExit is idempotent:
-  // a banked run is never banked twice). Coming back to a banked run goes to
-  // the menu, as the app does (window.ssPageBack).
-  function bankOnHide() {
-    function bank() { try { if (window.ssBeforeExit) window.ssBeforeExit(); } catch (e) {} }
-    window.addEventListener('pagehide', bank);
+  // A hidden page may come back from another tab or the back/forward cache.
+  // Keep the run paused there and recover its snapshot on a fresh load.
+  function pauseOnHide() {
+    function pause() { try { if (window.ssPause) window.ssPause(); } catch (e) {} }
+    function back() { try { if (window.ssPageBack) window.ssPageBack(); } catch (e) {} }
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', back);
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') bank();
-      else { try { if (window.ssPageBack) window.ssPageBack(); } catch (e) {} }
+      if (document.visibilityState === 'hidden') pause();
+      else back();
     });
   }
 
-  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); perfReadout(); bankOnHide(); }
+  function start() { makeStage(); css(); exitButton(); fullButton(); rotateScreen(); fullOnFirstTap(); frameMeter(); perfReadout(); pauseOnHide(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 

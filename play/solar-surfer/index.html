@@ -55,13 +55,15 @@ body {
 
 #status {
 	z-index: 1001; /* above the game stage that web/ss-web.js adds */
-	background-color: #0e0e14;
+	--load-ink: #0b1120;
+	--load-gold: #f2d8a4;
+	--load-mint: #95ecd2;
+	background-color: var(--load-ink);
 	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	visibility: hidden;
 }
 
 #status-splash {
@@ -87,17 +89,13 @@ body {
 #status-splash { display: none; }
 
 /* Brief 012: one loading screen for the first boot and every run start, with
-   the story panels (art/story, copied here as story/) cross-fading behind the
+   the story panels (art/story, copied here as story/) fading in behind the
    line and the bar. The game shows it again through window.ssLoad. */
 #status { opacity: 1; }
 #status.out {
 	opacity: 0;
-	transition: opacity .35s ease-out;
-	pointer-events: none;
+	transition: opacity .18s ease-out;
 }
-/* Brief 021 (review 022 F3): once the menu is drawn, taps go through the
-   still-fading cover to the menu (the hold stays, only visual) */
-#status.pass, #status.pass * { pointer-events: none !important; }
 
 #ss-panels, .ss-panel, #ss-shade {
 	position: absolute;
@@ -147,7 +145,7 @@ body {
 }
 
 #ss-load {
-	display: none;
+	display: flex;
 	position: absolute;
 	left: 50%;
 	bottom: calc(4vh + env(safe-area-inset-bottom, 0px));
@@ -156,13 +154,12 @@ body {
 	align-items: center;
 	gap: 14px;
 	width: min(760px, 84vw);
-	pointer-events: none;
 }
 
 #ss-load-title {
 	font: 700 clamp(26px, 5vw, 48px)/1.1 Georgia, 'Times New Roman', serif;
 	letter-spacing: .12em;
-	color: #f2e6cf;
+	color: var(--load-gold);
 	text-align: center;
 	text-shadow: 0 2px 12px rgba(0, 0, 0, .8);
 }
@@ -174,8 +171,8 @@ body {
 }
 
 #ss-load-track {
-	width: min(420px, 70vw);
-	height: 8px;
+	width: min(420px, 100%);
+	height: 6px;
 	border-radius: 4px;
 	background: #262a36;
 	overflow: hidden;
@@ -185,7 +182,7 @@ body {
 	width: 0%;
 	height: 100%;
 	border-radius: 4px;
-	background: linear-gradient(90deg, #2ac7bd, #ffd27a);
+	background: linear-gradient(90deg, var(--load-mint), var(--load-gold));
 	transition: width .2s linear;
 }
 
@@ -198,28 +195,85 @@ body {
 
 #ss-load-text {
 	font-size: 14px;
-	color: #8a8f9c;
+	color: #d1d9df;
 	letter-spacing: .06em;
 	font-variant-numeric: tabular-nums;
 	text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
 }
 
-#status-notice {
+.ss-load-action {
+	display: inline-flex;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 8px 18px;
+	border: 1px solid var(--load-gold);
+	border-radius: 4px;
+	background: var(--load-gold);
+	color: var(--load-ink);
+	font: 650 14px/1.2 system-ui, sans-serif;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ss-load-action[hidden], #status-notice[hidden] {
+	display: none;
+}
+
+.ss-load-action:focus-visible {
+	outline: 2px solid var(--load-mint);
+	outline-offset: 4px;
+}
+
+.ss-load-action.secondary {
+	border-color: #718783;
+	background: transparent;
+	color: var(--load-mint);
+}
+
+body.ss-load-failed { touch-action: auto; }
+
+#status.failed {
+	background: radial-gradient(ellipse at 50% 0%, #203345, var(--load-ink) 72%);
+	overflow: auto;
+}
+
+#status.failed #ss-panels, #status.failed #ss-shade, #status.failed #ss-load {
 	display: none;
 }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	box-sizing: border-box;
+	width: min(520px, calc(100% - 32px));
+	margin: auto;
+	padding: clamp(20px, 6vw, 42px);
+	border: 1px solid #52574f;
+	border-top-color: var(--load-gold);
+	border-radius: 10px;
+	background: #111a29;
+	color: #dce2e8;
+	box-shadow: 0 24px 60px #04070e80;
+}
+
+#status-notice h1 {
+	margin: 0;
+	font: 600 clamp(24px, 6vw, 38px)/1.15 Georgia, 'Times New Roman', serif;
+	color: var(--load-gold);
+}
+
+#status-notice p { margin: 12px 0 24px; line-height: 1.55; }
+
+.ss-load-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#status.out, .ss-panel, #ss-load-bar { transition: none !important; }
+	#ss-load-bar.indeterminate { animation: none; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -227,7 +281,7 @@ body {
 <link rel="manifest" href="app/manifest.webmanifest"><meta name="theme-color" content="#0e0e14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Solar Surfer"><link rel="apple-touch-icon" sizes="180x180" href="app/apple-touch-icon.png"><script src="ss-web.js" defer></script>
 	</head>
 	<body>
-		<canvas id="canvas">
+		<canvas id="canvas" tabindex="0">
 			Your browser does not support the canvas tag.
 		</canvas>
 
@@ -240,41 +294,54 @@ body {
 			<div id="ss-panels"></div>
 			<div id="ss-shade"></div>
 			<div id="ss-load">
-				<div id="ss-load-title">EBON TIDE</div>
+				<div id="ss-load-title">SOLAR SURFER</div>
 				<div id="ss-load-track"><div id="ss-load-bar" class="indeterminate"></div></div>
-				<div id="ss-load-text">Loading</div>
+				<div id="ss-load-text" role="status">Loading</div>
+				<button id="ss-load-continue" class="ss-load-action" type="button" hidden>Continue</button>
 			</div>
-			<div id="status-notice"></div>
+			<section id="status-notice" aria-labelledby="ss-notice-title" hidden>
+				<h1 id="ss-notice-title" tabindex="-1"></h1>
+				<p id="ss-notice-message"></p>
+				<div class="ss-load-actions">
+					<button id="ss-load-retry" class="ss-load-action" type="button">Try again</button>
+					<a class="ss-load-action secondary" href="/games/solar-surfer/">Back to Solar Surfer</a>
+				</div>
+			</section>
 		</div>
 
-		<script src="build/ss-fbae150e14.js"></script>
+		<script src="build/ss-abbe07ff1b.js" defer></script>
 		<script>
-// Brief 012: the loading screen and window.ssLoad, the one loading screen the
-// game shows again for every run start (loading_screen.gd). Brief 013: ONE
-// story panel per load: it fades in, is held (hold_s, longer until the game
-// says it's ready), then the screen fades out. The next load shows the next
-// panel in panels.txt's order (kept in localStorage, never in the save), so
-// two loads in a row never show the same art. A tap after min_hold_s ends the
-// hold, only once the game is ready.
+// The cover shows one story panel per actual load. Once Godot signals ready,
+// Continue can dismiss it immediately and the cover soon closes on its own.
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
 	const line = document.getElementById('ss-load-title');
 	const bar = document.getElementById('ss-load-bar');
 	const text = document.getElementById('ss-load-text');
-	const cfg = { fade_in_s: 1, hold_s: 5, min_hold_s: 4, fade_out_s: 0.8 };
+	const advance = document.getElementById('ss-load-continue');
+	const notice = document.getElementById('status-notice');
+	const noticeTitle = document.getElementById('ss-notice-title');
+	const noticeMessage = document.getElementById('ss-notice-message');
+	const cfg = { fade_in_s: 1 };
 	const TURN_KEY = 'ss_story_next';
 	const IMG_WAIT_MS = 2500;  // a slow panel: fade in on the dark ground after this
+	const READY_GRACE_MS = 850;
+	const FADE_MS = 180;
 	let panels = [];
 	let idx = -1;
 	let shownAt = 0;  // when the panel started to fade in (0: not yet)
-	let wantDone = false;
-	let skip = false;
+	let ready = false;
+	let bootPending = true;
+	let fading = false;
+	let fadeFinished = false;
 	let hidden = false;
 	let hideTimer = 0;
 	let revealTimer = 0;
 	let memTurn = -1;  // the turn when localStorage can't be used
-	let pendingShow = false;
+	let coverVersion = 0;
+	let failure = '';
+	const activePointers = new Set();
 
 	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
 	let captionText = {};  // caption key -> words (story/captions.txt at boot, the game's tr() after)
@@ -376,25 +443,27 @@ window.ssLoad = (function () {
 	// This load's one panel: the turn's (or the next that loads), the turn
 	// moved on, and only the next load's panel fetched ahead.
 	function showOne() {
-		if (!panels.length) { pendingShow = true; return; }
-		pendingShow = false;
+		if (!panels.length || fading || hidden || failure) return;
 		panels.forEach((d) => { d.style.transition = 'none'; d.classList.remove('on'); });
 		void box.offsetWidth;  // the last load's panel is gone at once, under the cover
 		const n = panels.length;
 		const start = readTurn(n);
 		writeTurn((start + 1) % n);
 		shownAt = 0;
+		const version = coverVersion;
 		let tries = 0;
 		const attempt = (i) => {
 			load(i, (ok) => {
-				if (hidden || shownAt) return;
+				if (version !== coverVersion || fading || hidden || failure || shownAt) return;
 				if (!ok && ++tries < n) { attempt((i + 1) % n); return; }
 				reveal(i);
 			});
 		};
 		attempt(start);
 		clearTimeout(revealTimer);
-		revealTimer = setTimeout(() => { if (!shownAt && !hidden) reveal(start); }, IMG_WAIT_MS);
+		if (!shownAt) {
+			revealTimer = setTimeout(() => { if (!fading && !hidden && !failure) reveal(start); }, IMG_WAIT_MS);
+		}
 	}
 	function reveal(i) {
 		clearTimeout(revealTimer);
@@ -406,19 +475,24 @@ window.ssLoad = (function () {
 		side(d);
 		shownAt = performance.now();
 		load((i + 1) % panels.length);  // the next load's panel, fetched while this one shows
-		tryHide();
 	}
-	function tryHide() {
-		clearTimeout(hideTimer);
-		if (!wantDone || hidden) return;
-		if (!shownAt) { hideTimer = setTimeout(tryHide, 100); return; }
-		const hold = skip ? cfg.min_hold_s : cfg.hold_s;
-		const wait = shownAt + (cfg.fade_in_s + hold) * 1000 - performance.now();
-		if (wait > 0) { hideTimer = setTimeout(tryHide, wait + 5); return; }
+	function finishHide() {
+		if (!fadeFinished || activePointers.size || hidden || failure) return;
 		hidden = true;
-		root.style.transition = 'opacity ' + cfg.fade_out_s + 's ease-in-out';
+		root.style.visibility = 'hidden';
+		document.getElementById('canvas').focus({ preventScroll: true });
+	}
+	function beginHide() {
+		if (!ready || fading || failure) return;
+		clearTimeout(hideTimer);
+		clearTimeout(revealTimer);
+		fading = true;
 		root.classList.add('out');
-		hideTimer = setTimeout(() => { if (hidden) root.style.visibility = 'hidden'; }, cfg.fade_out_s * 1000 + 30);
+		const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FADE_MS;
+		hideTimer = setTimeout(() => {
+			fadeFinished = true;
+			finishHide();
+		}, delay);
 	}
 	Promise.all([
 		fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
@@ -447,33 +521,49 @@ window.ssLoad = (function () {
 		});
 		showOne();
 	});
-	// A tap ends the hold early: after min_hold_s, and only once the game is ready
-	root.addEventListener('pointerdown', () => {
-		if (!wantDone || hidden || !shownAt) return;
-		if (performance.now() >= shownAt + (cfg.fade_in_s + cfg.min_hold_s) * 1000) { skip = true; tryHide(); }
+	// Keep a gesture that began on the cover there through release, including
+	// when the automatic fade finishes during a long touch.
+	root.addEventListener('pointerdown', (event) => {
+		if (failure) return;
+		activePointers.add(event.pointerId);
+		event.target.setPointerCapture(event.pointerId);
 	});
+	function releasePointer(event) {
+		if (activePointers.delete(event.pointerId)) setTimeout(finishHide, 0);
+	}
+	root.addEventListener('pointerup', releasePointer);
+	root.addEventListener('pointercancel', releasePointer);
+	root.addEventListener('lostpointercapture', releasePointer);
+	root.addEventListener('click', (event) => {
+		if (!ready || failure) return;
+		event.stopPropagation();
+		beginHide();
+	});
+	document.getElementById('ss-load-retry').addEventListener('click', () => window.location.reload());
 
 	return {
 		// Game: a run is loading. The same screen, the next panel, the bar from 0.
 		show(lore, captionsJson) {
+			if (failure) return;
 			// The game's own words for the captions (tr()), if it sends them
 			try {
 				if (captionsJson) { Object.assign(captionText, JSON.parse(captionsJson)); panels.forEach(setCaption); }
 			} catch (e) {}
 			clearTimeout(hideTimer);
+			clearTimeout(revealTimer);
+			coverVersion += 1;
+			bootPending = false;
 			hidden = false;
-			wantDone = false;
-			skip = false;
-			root.style.transition = 'none';
+			fading = false;
+			fadeFinished = false;
+			ready = false;
 			root.classList.remove('out');
-			root.classList.remove('pass');
 			root.style.visibility = 'visible';
-			root.style.display = 'flex';
-			document.getElementById('ss-load').style.display = 'flex';
+			advance.hidden = true;
 			if (lore) { line.textContent = lore; line.classList.add('lore'); }
 			bar.classList.remove('indeterminate');
 			bar.style.width = '0%';
-			text.textContent = '';
+			text.textContent = 'Loading voyage';
 			showOne();
 		},
 		// Game: the caption key of the panel the next show() will show, so the
@@ -487,135 +577,122 @@ window.ssLoad = (function () {
 			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
 			if (label !== undefined) text.textContent = label;
 		},
-		// Game: ready (menu drawn, or the run warmed and steady). The screen
-		// fades out once the panel has been held. menu = true: the menu is
-		// on screen, so taps reach it straight away (brief 021, F3).
-		done(menu) {
-			if (menu) root.classList.add('pass');
-			wantDone = true;
-			tryHide();
+		// Godot calls this after the menu draws or the run finishes warm-up.
+		done() {
+			if (ready || failure) return;
+			bootPending = false;
+			ready = true;
+			this.progress(1, 'Ready');
+			advance.hidden = false;
+			hideTimer = setTimeout(beginHide, READY_GRACE_MS);
 		},
-		// Game: true once the fade-out has started; the run moves from then.
+		// The run starts after the overlay stops taking input.
 		leaving() { return hidden; },
-		// Game (?perf=1 hitch log, brief 014): true once the faded cover is hidden
-		gone() { return hidden && root.style.visibility === 'hidden'; },
-		state() { return JSON.stringify({ panels: panels.length, idx, hidden, wantDone, skip, shownAt, cfg, pendingShow }); },
+		gone() { return hidden; },
+		bootPending() { return bootPending; },
+		fail(reason, error) {
+			if (failure) return;
+			failure = reason;
+			bootPending = false;
+			clearTimeout(hideTimer);
+			clearTimeout(revealTimer);
+			// Keep technical details in the console; the page offers recovery.
+			if (error) console.error(error);
+			noticeTitle.textContent = 'Solar Surfer couldn’t start';
+			noticeMessage.textContent = 'Check your connection, then try again.';
+			if (reason === 'webgl2_unavailable') {
+				noticeTitle.textContent = 'WebGL 2 is unavailable';
+				noticeMessage.textContent = 'Solar Surfer uses WebGL 2 for 3D graphics. Try an updated browser with graphics acceleration enabled, or use another device.';
+			} else if (reason === 'unsupported_browser') {
+				noticeMessage.textContent = 'This browser is missing a feature Solar Surfer needs. Try the latest version of your browser or use another device.';
+			} else if (reason === 'scene_load_failed') {
+				noticeTitle.textContent = 'The voyage couldn’t load';
+				noticeMessage.textContent = 'Try again to reload Solar Surfer.';
+			}
+			root.style.visibility = 'visible';
+			root.classList.remove('out');
+			root.classList.add('failed');
+			document.body.classList.add('ss-load-failed');
+			notice.hidden = false;
+			noticeTitle.focus({ preventScroll: true });
+			window.dispatchEvent(new CustomEvent('ss:loader-failure', { detail: { reason } }));
+		},
+		failureReason() { return failure; },
+		state() { return JSON.stringify({ panels: panels.length, idx, hidden, ready, fading, shownAt, failure }); },
 	};
 }());
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-fbae150e14","experimentalVK":false,"fileSizes":{"build/ss-fbae150e14.pck":7602540,"build/ss-fbae150e14.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-abbe07ff1b","experimentalVK":false,"fileSizes":{"build/ss-abbe07ff1b.pck":10816008,"build/ss-abbe07ff1b.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('ss-load');
+document.addEventListener('DOMContentLoaded', async () => {
+	const loader = window.ssLoad;
 	const loadBar = document.getElementById('ss-load-bar');
 	const loadText = document.getElementById('ss-load-text');
-	const statusNotice = document.getElementById('status-notice');
 
-	let initializing = true;
-	let statusMode = '';
+	if (typeof Engine !== 'function') {
+		loader.fail('engine_unavailable', 'The Solar Surfer engine script did not load.');
+		return;
+	}
 
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
+	try {
+		const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+		const webglMissing = missing.some((feature) => /webgl\s*2/i.test(feature));
+		if (webglMissing) {
+			loader.fail('webgl2_unavailable', missing.join('\n'));
 			return;
 		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'flex' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
+		const engine = new Engine(GODOT_CONFIG);
+		if (missing.length) {
+			// A worker can repair cross-origin isolation when the export includes one.
+			const needsIsolation = missing.some((feature) => /cross.origin|sharedarraybuffer/i.test(feature));
+			if (needsIsolation && GODOT_CONFIG.serviceWorker && GODOT_CONFIG.ensureCrossOriginIsolationHeaders
+				&& 'serviceWorker' in navigator) {
+				try {
+					const installed = await Promise.race([
+						(async () => {
+							if (await navigator.serviceWorker.getRegistration()) return false;
+							await engine.installServiceWorker();
+							return true;
+						})(),
+						new Promise((resolve) => setTimeout(() => resolve(false), 2000)),
+					]);
+					if (installed) {
+						window.location.reload();
+						return;
 					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+				} catch (error) {
+					console.error(error);
+				}
+			}
+			loader.fail('unsupported_browser', missing.join('\n'));
+			return;
 		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
+
+		await engine.startGame({
+			onProgress(current, total) {
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
-					loadBar.classList.remove('indeterminate');
-					loadBar.style.width = Math.round(pct * 0.85) + '%';  // the last part is the game starting
-					loadText.textContent = 'Loading ' + pct + '%  ·  ' + Math.round(current / 1048576) + ' of ' + Math.round(total / 1048576) + ' MB';
+					const downloaded = Math.round(current / 1048576);
+					const size = Math.round(total / 1048576);
+					loader.progress(pct * 0.0085, 'Loading ' + pct + '% · ' + downloaded + ' of ' + size + ' MB');
 				} else {
 					loadBar.classList.add('indeterminate');
 					loadText.textContent = 'Loading';
 				}
 			},
-		}).then(() => {
-			// Brief 012: the screen stays while the game starts; the menu calls
-			// ssLoad.done() once it's drawn (scripts/web_perf.gd menu_shown).
-			loadBar.style.width = '95%';
-			loadText.textContent = 'Starting';
-			initializing = false;
-			setTimeout(() => window.ssLoad.done(), 20000);  // never stuck if the game says nothing
-		}, displayFailureNotice);
+		});
+		if (loader.bootPending()) {
+			loader.progress(0.95, 'Starting');
+			setTimeout(() => {
+				if (loader.bootPending()) loader.fail('startup_timeout');
+			}, 20000);
+		}
+	} catch (error) {
+		loader.fail('engine_start_failed', error);
 	}
-}());
+});
 		</script>
 	</body>
 </html>
