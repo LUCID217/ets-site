@@ -1,0 +1,66 @@
+/* Ebon Tide Studios: a game's own page. Loads after tide.css. */
+.gamepage .mast{background:linear-gradient(#071d30e6,transparent)}
+.gamepage .mast.docked,.gamepage .mast.open{background:#081c2bf7}
+.backdrop{position:absolute;z-index:-1;inset:0 0 auto;height:min(1100px,130vh);overflow:hidden;mask-image:linear-gradient(#000 35%,transparent)}
+.backdrop:before{content:"";position:absolute;inset:-60px;background:var(--still) center 30%/cover no-repeat;filter:blur(38px) saturate(1.15);opacity:.42}
+.stage>*{min-width:0}
+.stage{padding-top:calc(var(--bar) + clamp(24px,3.4vw,62px));display:grid;grid-template-columns:minmax(300px,.82fr) 2fr;gap:clamp(18px,1.6vw,28px) clamp(26px,3.2vw,60px);align-items:center}
+.stage h1{font-size:clamp(2.9rem,4.7vw,5.6rem);line-height:1;letter-spacing:-.035em;margin:16px 0 18px;text-wrap:balance}
+.lead{font-size:clamp(1.02rem,1.15vw,1.25rem);color:#dbe4e4;max-width:32em}
+.stage .actions{margin-top:28px}
+.big{min-height:64px;padding-inline:clamp(28px,3vw,52px);font-size:.95rem}
+.free{margin-top:16px;font-size:.92rem;color:#b5c3c6}
+.screen{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#050f17;box-shadow:0 0 0 1px #fbe6b93d,0 34px 90px -34px #000,0 0 120px -30px var(--glow)}
+.screen video,.screen img{display:block;width:100%;height:100%;object-fit:cover}
+.pause{position:absolute;right:12px;top:calc(50% - 22px);width:44px;height:44px;opacity:.5;border-radius:50%;display:grid;place-items:center;background:#06141fb8;border:1px solid #fbe6b94a;color:#fff4d9}
+.pause:hover,.pause:focus-visible,.pause.off{opacity:1}
+.pause:hover{background:#13272b}
+.pause .go,.pause.off .on{display:none}
+.pause.off .go{display:block;fill:currentColor}
+.pause .on{stroke-width:3}
+.reel{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.3vw,24px)}
+.reel button{border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #fbe6b92e,0 18px 40px -24px #000;aspect-ratio:16/9;transition:transform .35s,box-shadow .35s}
+.reel button:hover{transform:translateY(-4px);box-shadow:0 0 0 1px #e6bd7c,0 24px 46px -22px #000}
+.reel img{display:block;width:100%;height:100%;object-fit:cover}
+.how{padding-top:clamp(64px,6.4vw,120px)}
+.how h2,.more h2{font-size:clamp(2.3rem,3.4vw,3.8rem);margin-bottom:26px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2vw,38px);counter-reset:s}
+.how li{border-top:1px solid #e6bd7c66;padding-top:18px;counter-increment:s}
+.how b{display:block;font:600 1.6rem/1.15 var(--display);color:#f6dfb2;margin-bottom:8px}
+.how span{color:var(--silver)}
+.more{padding-top:clamp(56px,6vw,110px)}
+.more div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(14px,2vw,38px)}
+.more a{position:relative;border-radius:5px;overflow:hidden;aspect-ratio:16/7;box-shadow:0 0 0 1px #fbe6b92e}
+.more img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.more a:hover img{transform:scale(1.04)}
+.more a:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#04101de0)}
+.more span{position:absolute;z-index:1;left:clamp(16px,2vw,32px);bottom:clamp(12px,1.5vw,24px);font:600 clamp(1.6rem,2.3vw,2.7rem)/1 var(--display)}
+.lost{padding:calc(var(--bar) + 90px) 0 120px}
+.lost .btn{margin-top:28px}
+.viewer{border:0;padding:0;background:transparent;color:var(--paper);max-width:none;max-height:none;width:min(94vw,calc(88vh*16/9));overflow:visible}
+.viewer::backdrop{background:#030b12e8}
+.viewer img{display:block;width:100%;border-radius:5px}
+.viewer button{position:absolute;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#06141fd9;border:1px solid #fbe6b95c}
+.viewer .prev{left:10px;top:calc(50% - 24px)}.viewer .next{right:10px;top:calc(50% - 24px)}
+.viewer .shut{right:10px;top:10px;font-size:1.7rem;line-height:1}
+@media(max-width:1080px){
+ .stage{grid-template-columns:1fr;align-items:start}
+ .screen{order:-1}
+ .stage h1{margin-top:12px}
+ .how ol{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+ .stage{gap:22px;padding-top:var(--bar)}
+ .screen{margin-inline:calc(-100vw*.055);border-radius:0}
+ .pitch{text-align:center}
+ .pitch .eyebrow,.stage .actions{justify-content:center}
+ .pitch .eyebrow:before,.pitch .eyebrow svg{display:none}
+ .pitch .eyebrow{font-size:.7rem;letter-spacing:.14em}
+ .stage .actions{margin-top:20px}
+ .stage .big{width:100%}
+ .reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-5.5vw;padding:4px 5.5vw 14px;scrollbar-width:none}
+ .reel button{flex:0 0 82vw;scroll-snap-align:center}
+ .how ol{grid-template-columns:1fr;gap:22px}
+
+}
+@media(prefers-reduced-motion:reduce){.reel button:hover{transform:none}}

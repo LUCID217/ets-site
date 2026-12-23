@@ -75,6 +75,6 @@ test('Play matching requires the exact origin and path, including the trailing s
 test('absolute game Play URLs still report their respective games', () => {
   const page = trackingPage();
   assert.equal(page.click('https://ets-orbit-rush.netlify.app/?lang=en'), 'https://ets-orbit-rush.netlify.app/?lang=en&ref=playtest');
-  assert.equal(page.click('https://monster-fusion-0125bf.netlify.app/'), 'https://monster-fusion-0125bf.netlify.app/?ref=playtest');
+  assert.equal(page.click('https://monsterfusion.ebontidestudios.com/'), 'https://monsterfusion.ebontidestudios.com/?ref=playtest');
   assert.deepEqual(page.hits.map(hit => hit.game), ['orbit-rush', 'monster-fusion-tycoon']);
 });
