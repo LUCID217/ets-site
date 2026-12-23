@@ -28,7 +28,7 @@ window.ETS_GAMES = [
     status: 'live',
     playUrl: 'https://ets-orbit-rush.netlify.app/',
     theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Lilita One' },
-    cover: '/assets/img/panel-1.webp',
+    cover: '/assets/img/covers/orbit-rush.webp',
     video: '/media/games/orbit-rush.mp4',
     poster: '/assets/img/shots/orbit-rush-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),

@@ -15,7 +15,7 @@ function showPlate(step=0){
 $('.prev').onclick=()=>showPlate(-1);
 $('.next').onclick=()=>showPlate(1);
 $('.gallery').onkeydown=e=>{if(e.key==='ArrowLeft')showPlate(-1);if(e.key==='ArrowRight')showPlate(1)};
-const art={'orbit-rush':'panel-1.webp','monster-fusion-tycoon':'panel-0.webp','cinderwrought':'panel-2.webp'};
+const art={'monster-fusion-tycoon':'panel-0.webp','cinderwrought':'panel-2.webp'};
 const order=['solar-surfer','monster-fusion-tycoon','orbit-rush'];
 let list='live';
 function games(){
