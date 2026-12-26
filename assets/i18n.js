@@ -195,6 +195,7 @@
     'thanks.cta':   ['Play {name}', 'Jugar {name}', 'Jogar {name}', 'Main {name}', 'Laruin ang {name}'],
 
     'links.play':   ['Play {name} free', 'Juega {name} gratis', 'Jogue {name} grátis', 'Main {name} gratis', 'Laruin ang {name} nang libre'],
+    'links.free':   ['Play free', 'Juega gratis', 'Jogue grátis', 'Main gratis', 'Laruin nang libre'],
     'links.site':   ['Visit the studio', 'Visita el estudio', 'Visite o estúdio', 'Kunjungi studio kami', 'Bisitahin ang studio'],
     'links.follow': ['Follow along', 'Síguenos', 'Siga a gente', 'Ikuti kami', 'Sundan kami'],
 
