@@ -15,3 +15,16 @@
 /th   /links/?ref=threads    302
 /dc   /links/?ref=discord    302
 /rd   /links/?ref=reddit     302
+
+# Short game addresses, made to be read off a clip: ebontidestudios.com/orbit opens Orbit Rush itself.
+# go.html counts the visit and the play, then opens the game. /orbit/ig, /orbit/tt etc. also name the source.
+/orbit            /go.html  200
+/orbit/*          /go.html  200
+/orbitrush        /go.html  200
+/orbitrush/*      /go.html  200
+/monster          /go.html  200
+/monster/*        /go.html  200
+/monsterfusion    /go.html  200
+/monsterfusion/*  /go.html  200
+/solar            /go.html  200
+/solar/*          /go.html  200
