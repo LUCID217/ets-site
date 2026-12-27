@@ -42,6 +42,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
    - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
+   - `logo` (optional): the game's own lettering, shown wherever its name is a headline: `assets/img/logos/<id>-stacked.webp` (game page) and `<id>-line.webp` (cards, `/links/`), with each file's `[width, height]`. The plain name stays on the page as text. Without it, the name shows in the studio font.
    - `cover`, `video`, `poster`, `shots`: image and video paths. Leave out any you don't have yet.
    - `art` (optional): a transparent cut-out laid over the card art on the home page.
    - `text.en`: the English `name`, `genre`, `hook`, `short`, `tagline` and `how`

@@ -2,7 +2,7 @@
  * Play on a card opens the game's own page (/games/<id>/); the big Play button there starts the game. */
 (() => {
 'use strict';
-const {$,$$,t,element,page,onRender}=window.TIDE, I=window.ETS_I18N;
+const {$,$$,t,element,title,page,onRender}=window.TIDE, I=window.ETS_I18N;
 const plates=[['tides-fang','anchorage'],['mast-960','cap.mast'],['medallion-lg','medal'],['sailors-log-960','cap.log'],['sextant-960','cap.sextant'],['skull-anchor-960','cap.anchor']];
 let slide=0;
 function showPlate(step=0){
@@ -35,7 +35,7 @@ function games(){
   }
   const genre=I.pick(g.text,'genre').split(' · ')[0];
   element(card,'span','tag',playable?genre:t(g.status==='future'?'pill.future':'soon.eyebrow'));
-  element(card,'h3','',name);
+  title(element(card,'h3',''),g,'line');
   element(card,'p','',g.id==='solar-surfer'?t('ssHook'):I.pick(g.text,'hook')||I.pick(g.text,'short'));
   if(g.status==='future')return;
   const buttons=element(card,'div','actions');

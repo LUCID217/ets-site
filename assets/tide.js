@@ -50,6 +50,19 @@ addEventListener('resize',dock);
 function element(parent,type,css,value){
  const el=document.createElement(type);el.className=css;if(value)el.textContent=value;parent.append(el);return el;
 }
+// A game's name as its own logo when it has one. The plain name stays as text for screen readers and search.
+function title(el,g,kind){
+ const name=window.ETS_I18N.pick(g.text,'name');
+ if(!g.logo){el.textContent=name;return}
+ const [w,h]=g.logo[kind];
+ let img=el.querySelector('img');
+ if(!img){
+  el.textContent='';el.classList.add('logo-'+kind,g.id);
+  img=element(el,'img','');img.width=w;img.height=h;img.alt='';img.src='/assets/img/logos/'+g.id+'-'+kind+'.webp';
+  element(el,'span','sr');
+ }
+ el.querySelector('.sr').textContent=name;
+}
 const sound=$('.sound');
 let ctx,master,audible=false;
 function soundUI(){
@@ -105,6 +118,6 @@ function render(){
  $('.menu').setAttribute('aria-label',t('menu'));
  soundUI();draws.forEach(fn=>fn());dock();
 }
-window.TIDE={$,$$,t,element,page:g=>'/games/'+g.id+'/',onRender(fn){draws.push(fn);fn()}};
+window.TIDE={$,$$,t,element,title,page:g=>'/games/'+g.id+'/',onRender(fn){draws.push(fn);fn()}};
 I.onChange(render);render();
 })();
