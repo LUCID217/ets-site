@@ -1,16 +1,6 @@
 [build]
   publish = "."
 
-# Plain safety headers for every page and file. Nothing here limits scripts, frames, sound, full screen,
-# motion, vibration or gamepads: the games and the portals need them. The referrer line keeps our address on
-# requests, which the visit counter reads (netlify/functions/shared.mjs).
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), usb=()"
-
 # Solar Surfer v1.1: a browser must never run an old build. The page is the
 # only fixed name and is always revalidated; the engine files carry the build's
 # hash in their names (play/solar-surfer/build/ss-<hash>.*), so they can be kept
