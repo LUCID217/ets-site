@@ -2,7 +2,7 @@
  * how to play, the other games. Everything comes from assets/games.js. Needs tide.js first. */
 (() => {
 'use strict';
-const {$,$$,t,element,page,onRender}=window.TIDE, I=window.ETS_I18N, G=window.ETS_GAMES||[];
+const {$,$$,t,element,title,page,onRender}=window.TIDE, I=window.ETS_I18N, G=window.ETS_GAMES||[];
 const m=location.pathname.match(/\/games\/([^/]+)/);
 const id=m&&m[1]!=='game.html'?m[1]:new URLSearchParams(location.search).get('id');
 const g=G.find(x=>x.id===id&&x.status!=='future');
@@ -61,7 +61,7 @@ function draw(){
  const name=I.pick(g.text,'name');
  document.title=name+' · Ebon Tide Studios';
  $('meta[name="description"]').content=I.pick(g.text,'short')||'';
- put('name',name);put('genre',I.pick(g.text,'genre'));
+ title($('.stage h1'),g,'stacked');put('genre',I.pick(g.text,'genre'));
  put('tagline',live?I.pick(g.text,'tagline')||I.pick(g.text,'short'):I.pick(g.text,'short'));
  put('notifyTitle',I.t('game.notifyTitle',{name}));
  put('notifyText',I.t(live?'game.notifyText':'game.soonText',{name}));
@@ -74,7 +74,7 @@ function draw(){
  G.filter(x=>x!==g&&x.status==='live').forEach(x=>{
   const a=element(more,'a','');a.href=page(x);
   const img=element(a,'img','');img.src=x.poster||x.cover;img.alt='';img.loading='lazy';
-  element(a,'span','',I.pick(x.text,'name'));
+  title(element(a,'span',''),x,'line');
  });
  if(video)playing();
 }

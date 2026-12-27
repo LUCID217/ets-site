@@ -42,6 +42,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
    - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
+   - `logo` (optional): the game's own lettering, shown wherever its name is a headline: `assets/img/logos/<id>-stacked.webp` (game page) and `<id>-line.webp` (cards, `/links/`), with each file's `[width, height]`. The plain name stays on the page as text. Without it, the name shows in the studio font.
    - `cover`, `video`, `poster`, `shots`: image and video paths. Leave out any you don't have yet.
    - `art` (optional): a transparent cut-out laid over the card art on the home page.
    - `text.en`: the English `name`, `genre`, `hook`, `short`, `tagline` and `how`
@@ -79,7 +80,7 @@ Last deploy test: 2026-11-22.
 
 ## Social links and traffic counting
 
-- **Link-in-bio page:** `/links/` opens with a big picture button each for Orbit Rush and Monster Fusion Tycoon, so a viewer of either game's clip sees that game straight away. One tap starts the game. Every other live game gets a smaller button below, then the studio site, the email list and the social accounts. The two big buttons are written in `links/index.html` (`data-links-game`), their pictures are `assets/img/covers/*-wide.webp` (2:1). Every Play button counts as a play for its own game. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
+- **Link-in-bio page:** `/links/` opens with a big picture button each for Monster Fusion Tycoon, Orbit Rush and Solar Surfer, so a viewer of any game's clip sees that game straight away. One tap starts the game. Any other live game gets a smaller button below, then the studio site, the email list and the social accounts. The three big buttons are written in `links/index.html` (`data-links-game`), their pictures are `assets/img/covers/*-wide.webp` (2:1). Every Play button counts as a play for its own game. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
 - **Short game addresses (for clips):** `ebontidestudios.com/orbit` opens Orbit Rush, `/monster` Monster Fusion Tycoon and `/solar` Solar Surfer (`/orbitrush` and `/monsterfusion` work too). They are short enough to read off a video. `go.html` counts one visit and one play, then opens the game. Typed in with no source, they count as `clip`. Add a platform code to name the source, e.g. `/orbit/ig` or `/orbit/tt`; `?ref=` works as well. To add a game: a pair of lines in `_redirects` and a line in each list in `go.html`.
 - **Tracked short links:** put these in each platform's bio so the site knows where people came from. They're set in `_redirects`.
 

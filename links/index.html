@@ -30,9 +30,32 @@
   .lk-game:active { transform: scale(.985); }
   .lk-game img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .lk-game .bar { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 30px 12px 12px; background: linear-gradient(180deg, transparent, rgba(8,6,30,.88) 70%); }
-  .lk-game b { display: block; font: 400 22px/1 "Lilita One", var(--sans); text-shadow: 0 2px 0 rgba(0,0,0,.5); }
-  .lk-game small { display: block; font: 600 12px/1.3 var(--sans); margin-top: 3px; color: #fff; opacity: .9; }
-  .lk-game i { flex: none; font: 400 16px/1 "Lilita One", var(--sans); font-style: normal; white-space: nowrap; padding: 14px 12px; border-radius: 13px; color: #5a2a00; background: linear-gradient(180deg, #ffe86b, #ffb01f); box-shadow: 0 4px 0 #c97a00; }
+  /* the game's own logo; the plain name stays as text for screen readers and search */
+  .lk-game b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lk-game .name { position: static; display: block; width: var(--w); max-width: 100%; height: auto; object-fit: contain; }
+  .lk-game .bar > span { min-width: 0; }
+  .lk-game small { display: block; font: 600 12px/1.3 var(--sans); margin: 4px 0 0 4px; color: #fff; opacity: .9; }
+  .lk-game i { flex: none; font-style: normal; white-space: nowrap; }
+  /* each button in its game's own style, like the end cards of its clips */
+  .lk-game.or { --w: 190px; }
+  .lk-game.or i { font: 400 15px/1 "Montserrat Black Italic", var(--sans); padding: 14px 15px; margin-right: 4px; border-radius: 8px; transform: skewX(-9deg); color: #fff; text-shadow: 0 1px 3px rgba(20,6,70,.8);
+    background: linear-gradient(100deg, #1f8fe8, #6a4df0 50%, #d930c0); box-shadow: inset 0 0 0 1.5px #bfeaff, 0 0 14px rgba(140,90,255,.7), 0 4px 0 #2a1470; }
+  .lk-game.mft { --w: 236px; }
+  .lk-game.mft i { font: 400 15px/1 "Fraunces", var(--serif); padding: 13px 14px; border-radius: 999px; color: #fff3cf; text-shadow: 0 1px 2px rgba(0,40,50,.8);
+    background: linear-gradient(180deg, #1c9aa3, #0b6272); border: 2px solid #f2bd5e; box-shadow: 0 4px 0 #5b2f86, 0 0 12px rgba(20,10,60,.5); }
+  .lk-game.ss { --w: 172px; }
+  .lk-game.ss i { position: relative; font: 400 16px/1 "Berkshire Swash", var(--serif); padding: 14px 18px; color: #4a2110; filter: drop-shadow(0 3px 0 #6b3216) drop-shadow(0 0 8px rgba(8,6,30,.55));
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); background: #b8642c; isolation: isolate; }
+  .lk-game.ss i::before { content: ""; position: absolute; z-index: -1; inset: 2px 3px; clip-path: inherit; background: linear-gradient(180deg, #fff4d8, #f3cf9c 55%, #e3a469); }
+  .lk-more:empty { display: none; }
+  /* small phones: the logo gets the full width, the button sits below it */
+  @media (max-width: 380px) {
+    .lk-game .bar { flex-wrap: wrap; align-items: center; row-gap: 4px; }
+    .lk-game .bar > span { display: contents; }
+    .lk-game .name { flex: none; max-width: 100%; margin-right: max(0px, calc(100% - var(--w))); }
+    .lk-game small { flex: 1 1 0; min-width: 0; margin-top: 0; }
+    .lk-game i { padding-block: 11px !important; }
+  }
   .lk-follow { margin-top: 34px; width: 100%; }
   .lk-follow .eyebrow { justify-content: center; }
   .lk-soc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
@@ -51,9 +74,10 @@
   <div class="lk-col">
     <a class="lk-head" href="/"><img class="mark" src="/assets/img/logo-96.webp" width="34" height="34" alt=""><h1>EBON TIDE STUDIOS</h1></a>
     <div class="lk-list">
-      <!-- Written out here (not built by script) so both show at once; the script below adds the visitor's language. -->
-      <a class="lk-game" data-links-game="orbit-rush" href="https://ets-orbit-rush.netlify.app/"><img src="/assets/img/covers/orbit-rush-wide.webp" width="880" height="440" alt="" fetchpriority="high"><span class="bar"><span><b>Orbit Rush</b><small data-genre>Arcade</small></span><i data-i18n="links.free">Play free</i></span></a>
-      <a class="lk-game" data-links-game="monster-fusion-tycoon" href="https://monsterfusion.ebontidestudios.com/"><img src="/assets/img/covers/monster-fusion-wide.webp" width="880" height="440" alt=""><span class="bar"><span><b>Monster Fusion Tycoon</b><small data-genre>Monster collecting</small></span><i data-i18n="links.free">Play free</i></span></a>
+      <!-- Written out here (not built by script) so all three show at once; the script below adds the visitor's language. -->
+      <a class="lk-game mft" data-links-game="monster-fusion-tycoon" href="https://monsterfusion.ebontidestudios.com/"><img src="/assets/img/covers/monster-fusion-wide.webp" width="880" height="440" alt="" fetchpriority="high"><span class="bar"><span><img class="name" src="/assets/img/logos/monster-fusion-tycoon-line.webp" width="700" height="80" alt=""><b>Monster Fusion Tycoon</b><small data-genre>Monster collecting</small></span><i data-i18n="links.free">Play free</i></span></a>
+      <a class="lk-game or" data-links-game="orbit-rush" href="https://ets-orbit-rush.netlify.app/"><img src="/assets/img/covers/orbit-rush-wide.webp" width="880" height="440" alt=""><span class="bar"><span><img class="name" src="/assets/img/logos/orbit-rush-line.webp" width="700" height="124" alt=""><b>Orbit Rush</b><small data-genre>Arcade</small></span><i data-i18n="links.free">Play free</i></span></a>
+      <a class="lk-game ss" data-links-game="solar-surfer" href="/play/solar-surfer/"><img src="/assets/img/covers/solar-surfer-wide.webp" width="880" height="440" alt=""><span class="bar"><span><img class="name" src="/assets/img/logos/solar-surfer-line.webp" width="700" height="190" alt=""><b>Solar Surfer</b><small data-genre>Endless runner</small></span><i data-i18n="links.free">Play free</i></span></a>
       <p class="meta" data-i18n="hero.meta">Plays instantly in your browser. No download, no sign-up.</p>
       <div class="lk-more" data-links-more></div>
       <a class="s-btn line" href="/" data-i18n="links.site">Visit the studio</a>
