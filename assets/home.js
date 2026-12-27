@@ -39,13 +39,16 @@ function games(){
   element(card,'p','',g.id==='solar-surfer'?t('ssHook'):I.pick(g.text,'hook')||I.pick(g.text,'short'));
   if(g.status==='future')return;
   const buttons=element(card,'div','actions');
+  // A game in development with a page of its own (ownPage in games.js): Info opens it, and so does the picture.
+  const info=g.ownPage&&!playable&&element(buttons,'a','btn',t('card.info'));
+  if(info){info.href=url;info.setAttribute('aria-label',t('card.info')+' · '+name)}
   const btn=element(buttons,'a','btn');
   if(playable)btn.innerHTML='<svg aria-hidden="true"><use href="#play"/></svg>';
   const action=t(playable?'card.play':'card.notify');
   element(btn,'span','',action);
   btn.setAttribute('aria-label',action+' · '+name);
   btn.href=playable?url:url+'#notify';
-  picture.parentNode.addEventListener('click',()=>btn.click());
+  picture.parentNode.addEventListener('click',()=>(info||btn).click());
  });
  $$('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.list===list)));
  $('.note').textContent=t(playable?'home.free':'future.note');

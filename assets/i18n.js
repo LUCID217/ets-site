@@ -92,6 +92,7 @@
     'games.title': ['Our games', 'Nuestros juegos', 'Nossos jogos', 'Game kami', 'Aming mga laro'],
     'games.more':  ['More on the way', 'Vienen más', 'Mais a caminho', 'Segera hadir lebih banyak', 'Marami pang darating'],
     'card.play':   ['Play', 'Jugar', 'Jogar', 'Main', 'Laro'],
+    'cd.english':  ['', 'Esta página está en inglés por ahora.', 'Por enquanto, esta página está em inglês.', 'Untuk saat ini, halaman ini berbahasa Inggris.', 'Nasa Ingles muna ang pahinang ito.'],
     'card.info':   ['Info', 'Info', 'Info', 'Info', 'Info'],
     'card.notify': ['Notify me', 'Avísame', 'Me avise', 'Kabari saya', 'Abisuhan ako'],
     'pill.free':   ['Play free', 'Juega gratis', 'Jogue grátis', 'Main gratis', 'Libreng laro'],
