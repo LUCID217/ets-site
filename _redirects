@@ -28,3 +28,10 @@
 /monsterfusion/*  /go.html  200
 /solar            /go.html  200
 /solar/*          /go.html  200
+
+# Cyber Dolls has no game to open yet, so its clip address opens its page. /dolls/ig, /dolls/tt etc. name the source.
+/dolls            /games/cyber-dolls/?ref=clip       302
+/dolls/tt         /games/cyber-dolls/?ref=tiktok     302
+/dolls/yt         /games/cyber-dolls/?ref=youtube    302
+/dolls/ig         /games/cyber-dolls/?ref=instagram  302
+/dolls/fb         /games/cyber-dolls/?ref=facebook   302

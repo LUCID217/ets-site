@@ -17,6 +17,7 @@
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
  *             hot (badge colour), glow (light behind the video), font (display font name; must be loaded in site.css)
+ *   ownPage   true for a 'soon' game with its own page file at games/<id>/index.html (adds an Info button on its card)
  *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
@@ -220,6 +221,7 @@ window.ETS_GAMES = [
   {
     id: 'cyber-dolls',
     status: 'soon',
+    ownPage: true, // games/cyber-dolls/index.html
     cover: '/assets/img/covers/cyber-dolls-anya.webp',
     poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
     theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
