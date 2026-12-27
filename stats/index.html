@@ -110,8 +110,20 @@
   }
   function load(d) {
     Array.prototype.forEach.call(document.querySelectorAll('#range button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-d') === String(d))); });
-    fetch('/api/stats?days=' + d, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(render).catch(function (e) { document.getElementById('tiles').innerHTML = '<p class="note">Could not load the numbers (' + esc(e.message) + ').</p>'; });
+    var key = '';
+    try { key = localStorage.getItem('ets.statsKey') || ''; } catch (e) {}
+    fetch('/api/stats?days=' + d, { cache: 'no-store', headers: key ? { 'x-stats-key': key } : {} }).then(function (r) { if (r.status === 401) { ask(d, key); return null; } if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) { if (data) render(data); }).catch(function (e) { document.getElementById('tiles').innerHTML = '<p class="note">Could not load the numbers (' + esc(e.message) + ').</p>'; });
+  }
+  // Only when the site has a STATS_KEY: ask for it once, then this browser remembers it.
+  function ask(d, tried) {
+    var el = document.getElementById('tiles');
+    el.innerHTML = '<form class="note"><label>' + (tried ? 'That key was not right. ' : '') + 'Stats key <input type="password" autocomplete="current-password" required></label> <button type="submit">Show</button></form>';
+    el.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      try { localStorage.setItem('ets.statsKey', el.querySelector('input').value.trim()); } catch (err) {}
+      load(d);
+    });
   }
   document.getElementById('range').addEventListener('click', function (e) { var d = e.target.getAttribute('data-d'); if (d) load(d); });
   load(30);
