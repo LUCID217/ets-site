@@ -107,13 +107,14 @@ function installOpening() {
                 const part = chunk.subarray(0, prefix.length - used);
                 prefix.set(part, used);
                 used += part.length;
-                if (used === prefix.length) show(prefix).catch(close);
+                if (used === prefix.length) show(prefix).catch(function (e) { T.why = 'error: ' + (e && e.message || e); close(); });
             }
         }));
     }
 
     async function show(bytes) {
-        if (!await eligible || stopped) return;
+        T.art = performance.now();
+        if (!await eligible || stopped) { T.why = stopped ? 'the full game got there first' : 'this browser has opened it before'; return; }
         const ready = Object.entries(spans).map(async ([name, [from, to]]) => {
             const image = new Image();
             image.src = URL.createObjectURL(new Blob([bytes.subarray(from,to)], {type:'image/webp'}));
@@ -133,6 +134,7 @@ function installOpening() {
         draw();
         active = true;
         load.style.display = 'none';
+        T.on = performance.now();
         board.addEventListener('pointerdown', tap);
         addEventListener('resize', resize);
         document.addEventListener('visibilitychange', hide);
@@ -497,6 +499,16 @@ function installOpening() {
     return {observe,close,settle,progress:()=>{dirty=true;}};
 }
 
+	// TEST PAGE ONLY: says on screen what the start-up did.
+	var T = { why: '' }, note = document.createElement('div'), net = navigator.connection;
+	note.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#202638;color:#fff;font:14px/1.35 sans-serif;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none;text-align:center;white-space:nowrap';
+	document.body.appendChild(note);
+	setInterval(function () {
+		var f = function (ms) { return (ms / 1000).toFixed(1) + ' s'; }, now = performance.now();
+		note.textContent = (T.on ? 'INSTANT START ON at ' + f(T.on) : T.why || window.stsLoadMs ? 'INSTANT START OFF: ' + (T.why || (!touch ? 'computers do not have it yet' : 'this browser has opened it before')) : 'Loading ' + f(now)) +
+			(window.stsLoadMs ? ' | full game at ' + f(window.stsLoadMs) : T.on ? ' | full game loading ' + f(now) : '') +
+			' | ' + (touch ? 'touch' : 'mouse') + (net && net.downlink ? ' ' + net.downlink + ' Mbps' : '');
+	}, 100);
 	var opening, openingAudio;
 	var realFetch = window.fetch.bind(window);
 	window.fetch = function (resource, init) {
