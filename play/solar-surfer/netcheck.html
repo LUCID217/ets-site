@@ -5,5 +5,7 @@ for(const [f,q] of [['wasm',''],['wasm','?plain=1'],['pck',''],['pck','?plain=1'
  const u='build/ss-'+id+'.'+f+q;const t=performance.now();const r=await fetch(u,{cache:'no-store'});const b=await r.arrayBuffer();const ms=Math.round(performance.now()-t);
  const e=performance.getEntriesByName(new URL(u,location).href).pop()||{};
  L.push([f+q,r.status,'enc='+r.headers.get('content-encoding'),'type='+r.headers.get('content-type'),'cc='+r.headers.get('cache-control'),'cache='+r.headers.get('cache-status'),'wire='+e.encodedBodySize,'full='+b.byteLength,'sha='+hex(await crypto.subtle.digest('SHA-256',b)),ms+'ms'].join(' | '));o.textContent=L.join('\n');}
+L.push(await(await fetch('netdebug?id='+id,{cache:'no-store'})).text());
+for(const u of ['netdebug?send=1&id='+id,'build/ss-'+id+'.js.br','build/ss-'+id+'.js']){try{const r=await fetch(u,{cache:'no-store'});const b=await r.arrayBuffer();L.push(u+' '+r.status+' len='+b.byteLength+' '+[...r.headers].map(h=>h.join(':')).join(' ; '));}catch(e){L.push(u+' '+e)}}
 L.push('DONE '+id);o.textContent=L.join('\n');})().catch(e=>{document.getElementById('o').textContent+='\nFAILED '+e});
 </script>
