@@ -1,9 +1,0 @@
-<!doctype html><meta charset="utf-8"><title>Solar Surfer network check</title><pre id="o" role="log">running</pre><script>
-(async()=>{const o=document.getElementById('o');const L=[];const id=(await(await fetch('build/BUILD_ID')).text()).trim();
-const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('').slice(0,16);
-for(const [f,q] of [['wasm',''],['wasm','?plain=1'],['pck',''],['pck','?plain=1'],['js',''],['js','?plain=1'],['wasm','?again=1'],['wasm','?again=2']]){
- const u='build/ss-'+id+'.'+f+q;const t=performance.now();const r=await fetch(u,{cache:'no-store'});const b=await r.arrayBuffer();const ms=Math.round(performance.now()-t);
- const e=performance.getEntriesByName(new URL(u,location).href).pop()||{};
- L.push([f+q,r.status,'enc='+r.headers.get('content-encoding'),'type='+r.headers.get('content-type'),'cc='+r.headers.get('cache-control'),'cache='+r.headers.get('cache-status'),'wire='+e.encodedBodySize,'full='+b.byteLength,'sha='+hex(await crypto.subtle.digest('SHA-256',b)),ms+'ms'].join(' | '));o.textContent=L.join('\n');}
-L.push('DONE '+id);o.textContent=L.join('\n');})().catch(e=>{document.getElementById('o').textContent+='\nFAILED '+e});
-</script>

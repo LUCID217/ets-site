@@ -884,8 +884,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 			return;
 		}
 
+		// The engine's download reader never reports a transfer that breaks part
+		// way: the bar just stops for good. Until everything has arrived, a broken
+		// read or 45 s without a byte opens the Try again notice instead.
+		let arrived = false;
+		let stall;
+		const watchStall = () => {
+			clearTimeout(stall);
+			// A hidden tab reports no progress, so it is never counted as stalled.
+			if (!arrived && !document.hidden) stall = setTimeout(() => loader.fail('engine_start_failed', 'Download stalled'), 45000);
+		};
+		const broken = (event) => {
+			if (!arrived) loader.fail('engine_start_failed', event.reason);
+		};
+		window.addEventListener('unhandledrejection', broken);
+		document.addEventListener('visibilitychange', watchStall);
+		watchStall();
 		await engine.startGame({
 			onProgress(current, total) {
+				arrived = total > 0 && current >= total;
+				watchStall();
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
 					const downloaded = Math.round(current / 1048576);
@@ -897,6 +915,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 				}
 			},
 		});
+		arrived = true;
+		clearTimeout(stall);
+		window.removeEventListener('unhandledrejection', broken);
+		document.removeEventListener('visibilitychange', watchStall);
 		if (loader.bootPending()) {
 			loader.progress(0.95, 'Starting');
 			setTimeout(() => {
