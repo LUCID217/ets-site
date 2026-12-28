@@ -92,11 +92,16 @@ function installOpening() {
     // takes the existing Godot path, including older saves without sts.played.
     async function fresh() {
         try {
-            return navigator.locks && localStorage.getItem('sts.played') === null &&
-                !(await indexedDB.databases()).some(db => db.name === '/userfs-stop-the-spuds');
-        } catch { return false; }
+            const t = performance.now();
+            if (!navigator.locks) { T.why = 'no navigator.locks'; return false; }
+            if (localStorage.getItem('sts.played') !== null) { T.why = 'played flag is set'; return false; }
+            const old = (await indexedDB.databases()).some(db => db.name === '/userfs-stop-the-spuds');
+            T.dbMs = Math.round(performance.now() - t);
+            if (old) T.why = 'a save already exists';
+            return !old;
+        } catch (e) { T.why = 'storage check failed: ' + e; return false; }
     }
-    const eligible = g && g.roundRect && window.PointerEvent && fresh();
+    const eligible = g && g.roundRect && window.PointerEvent ? fresh() : (T.why = 'old browser', false);
     function observe(stream) {
         const prefix = new Uint8Array(Math.max(...Object.values(spans).map(a => a[1])));
         let used = 0;
@@ -114,7 +119,7 @@ function installOpening() {
 
     async function show(bytes) {
         T.art = performance.now();
-        if (!await eligible || stopped) { T.why = stopped ? 'the full game got there first' : 'this browser has opened it before'; return; }
+        if (!await eligible || stopped) { T.why = stopped ? 'the full game got there first' : T.why || 'not eligible'; return; }
         const ready = Object.entries(spans).map(async ([name, [from, to]]) => {
             const image = new Image();
             image.src = URL.createObjectURL(new Blob([bytes.subarray(from,to)], {type:'image/webp'}));
@@ -503,13 +508,19 @@ function installOpening() {
 	var T = { why: '' }, note = document.createElement('div'), net = navigator.connection;
 	note.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:99;background:#202638;color:#fff;font:14px/1.35 sans-serif;padding:3px 10px;border-radius:0 0 8px 8px;pointer-events:none;text-align:center;white-space:nowrap';
 	document.body.appendChild(note);
+	T.gaps = []; var beat = performance.now();
+	(function tick() { var n = performance.now(); if (n - beat > 150 && (!T.end || n < T.end + 5000)) { T.gaps.push([Math.round(n - beat), beat]); T.gaps.sort(function (a, b) { return b[0] - a[0]; }); } beat = n; requestAnimationFrame(tick); })();
 	setInterval(function () {
 		var f = function (ms) { return (ms / 1000).toFixed(1) + ' s'; }, now = performance.now();
 		note.textContent = (T.on ? 'INSTANT START ON at ' + f(T.on) : T.why || window.stsLoadMs ? 'INSTANT START OFF: ' + (T.why || (!touch ? 'computers do not have it yet' : 'this browser has opened it before')) : 'Loading ' + f(now)) +
 			(window.stsLoadMs ? ' | full game at ' + f(window.stsLoadMs) : T.on ? ' | full game loading ' + f(now) : '') +
 			' | ' + (touch ? 'touch' : navigator.maxTouchPoints ? 'mouse (but has touch)' : 'mouse') + (net && net.downlink ? ' ' + net.downlink + ' Mbps' : '');
 		var line = function (k) { return T[k + 'Marks'] ? k + ' ' + T[k + 'Marks'].map(function (x) { return x[0] + '@' + (x[1] / 1000).toFixed(1); }).join(' ') : k + ' waiting'; };
-		note.style.whiteSpace = 'pre'; note.textContent += '\n' + line('art') + '\n' + line('engine');
+		if (window.stsLoadMs && !T.end) T.end = now;
+		note.style.whiteSpace = 'pre'; note.textContent += '\n' + line('art') + '\n' + line('engine') +
+			'\nengine ready ' + (T.init ? f(T.init) : '-') + ', start called ' + (T.main ? f(T.main) : '-') + (T.dbMs == null ? '' : ', storage check ' + T.dbMs + ' ms') +
+			'\nfreezes: ' + T.gaps.slice(0, 4).map(function (x) { return x[0] + 'ms@' + (x[1] / 1000).toFixed(1); }).join(' ');
+		if (T.on || T.end) try { localStorage.setItem('spuds.test', navigator.userAgent.replace(/^.*?\((.*?)\).*?(Chrome\S*|Version\S*).*$/, '$1 $2') + '\n' + note.textContent); } catch (e) {}
 	}, 100);
 	var opening, openingAudio;
 	var realFetch = window.fetch.bind(window);
@@ -870,9 +881,9 @@ function installPacks(engine) {
 			// Same parallel downloads and arguments as Engine.startGame, with a
 			// chance to finish a purchase before starting the blocking main call.
 			var pack = config.mainPack || config.executable + '.pck';
-			boot = Promise.all([engine.init(config.executable), engine.preloadFile(pack, pack)])
+			boot = Promise.all([engine.init(config.executable).then(function (x) { T.init = performance.now(); return x; }), engine.preloadFile(pack, pack)])
 				.then(function () { if (opening) return opening.settle(); })
-				.then(function () { return engine.start({args: ['--main-pack', pack].concat(config.args || [])}); });
+				.then(function () { T.main = performance.now(); return engine.start({args: ['--main-pack', pack].concat(config.args || [])}); });
 		} else {
 			boot = engine.startGame();
 		}

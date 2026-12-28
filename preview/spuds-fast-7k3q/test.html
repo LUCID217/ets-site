@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spuds start test</title>
+<body style="font:18px/1.5 sans-serif;padding:16px;background:#202638;color:#fff"><h1 style="font-size:22px">Spuds start test</h1>
+<button id="b" style="font:bold 22px sans-serif;padding:16px 28px;border:0;border-radius:10px;background:#ffc438">Start as a new player</button>
+<p>Last result:</p><pre id="o" style="font:15px/1.5 monospace;white-space:pre-wrap;user-select:all;-webkit-user-select:all"></pre>
+<script>
+var o=document.getElementById('o'),b=document.getElementById('b');
+function show(){try{o.textContent=localStorage.getItem('spuds.test')||'none yet'}catch(e){o.textContent='storage blocked: '+e}}
+show();addEventListener('pageshow',show);
+b.onclick=function(){b.textContent='Clearing...';try{localStorage.removeItem('sts.played');localStorage.removeItem('spuds.test')}catch(e){}
+var go=function(){location.href='./'},q;try{q=indexedDB.deleteDatabase('/userfs-stop-the-spuds');q.onsuccess=q.onerror=go;q.onblocked=function(){b.textContent='Close the other Spuds tab, then tap again'}}catch(e){go()}};
+</script>
