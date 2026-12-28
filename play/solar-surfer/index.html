@@ -309,7 +309,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-96b75baa00.js" defer></script>
+		<script src="build/ss-a12d5811af.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -428,6 +428,9 @@ window.ssLoad = (function () {
 		img.onerror = () => { p._state = 'bad'; (p._waiters || []).forEach((f) => f(false)); p._waiters = []; };
 		img.src = url;
 	}
+	window.addEventListener('online', () => {
+		panels.forEach(p => { if (p._state === 'bad') p._state = ''; });
+	});
 	window.addEventListener('resize', () => { panels.forEach(layout); if (idx >= 0) side(panels[idx]); });
 	// Line and bar away from a caption box in the lower part of the screen
 	function side(d) {
@@ -494,33 +497,39 @@ window.ssLoad = (function () {
 			finishHide();
 		}, delay);
 	}
-	Promise.all([
-		fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
-		fetch('story/captions.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
-	]).then(([t, c]) => {
-		c.split('\n').forEach((l) => {
-			const i = l.indexOf('\t');
-			if (i > 0) captionText[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+	let storyStarted = false;
+	function prepareStory() {
+		if (storyStarted) return;
+		storyStarted = true;
+		Promise.all([
+			fetch('story/panels.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+			fetch('story/captions.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''),
+		]).then(([t, c]) => {
+			c.split('\n').forEach((l) => {
+				const i = l.indexOf('\t');
+				if (i > 0) captionText[l.slice(0, i).trim()] = l.slice(i + 1).trim();
+			});
+			let list = parse(t);
+			if (!list.length) list = FALLBACK.map((f) => ({ file: f, focus: [0.5, 0.5], caption: '', box: null }));
+			list.forEach((e) => {
+				const d = document.createElement('div');
+				d.className = 'ss-panel';
+				d._entry = e;
+				d.dataset.name = e.file;
+				d.style.backgroundPosition = (e.focus[0] * 100) + '% ' + (e.focus[1] * 100) + '%';
+				const cap = document.createElement('div');
+				cap.className = 'ss-caption';
+				const inner = document.createElement('span');
+				cap.appendChild(inner);
+				d.appendChild(cap);
+				box.appendChild(d);
+				panels.push(d);
+				setCaption(d);
+			});
+			if (!hidden && !window.ssFirstRun) showOne();
+			else if (panels.length) load(readTurn(panels.length));
 		});
-		let list = parse(t);
-		if (!list.length) list = FALLBACK.map((f) => ({ file: f, focus: [0.5, 0.5], caption: '', box: null }));
-		list.forEach((e) => {
-			const d = document.createElement('div');
-			d.className = 'ss-panel';
-			d._entry = e;
-			d.dataset.name = e.file;
-			d.style.backgroundPosition = (e.focus[0] * 100) + '% ' + (e.focus[1] * 100) + '%';
-			const cap = document.createElement('div');
-			cap.className = 'ss-caption';
-			const inner = document.createElement('span');
-			cap.appendChild(inner);
-			d.appendChild(cap);
-			box.appendChild(d);
-			panels.push(d);
-			setCaption(d);
-		});
-		showOne();
-	});
+	}
 	// Keep a gesture that began on the cover there through release, including
 	// when the automatic fade finishes during a long touch.
 	root.addEventListener('pointerdown', (event) => {
@@ -542,6 +551,7 @@ window.ssLoad = (function () {
 	document.getElementById('ss-load-retry').addEventListener('click', () => window.location.reload());
 
 	return {
+		prepareStory,
 		// Game: a run is loading. The same screen, the next panel, the bar from 0.
 		show(lore, captionsJson) {
 			if (failure) return;
@@ -583,6 +593,12 @@ window.ssLoad = (function () {
 			bootPending = false;
 			ready = true;
 			this.progress(1, 'Ready');
+			if (window.ssFirstRun) {
+				window.ssFirstRun = false;
+				fading = fadeFinished = true;
+				finishHide();
+				return;
+			}
 			advance.hidden = false;
 			hideTimer = setTimeout(beginHide, READY_GRACE_MS);
 		},
@@ -623,7 +639,203 @@ window.ssLoad = (function () {
 }());
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-96b75baa00","experimentalVK":false,"fileSizes":{"build/ss-96b75baa00.pck":10882392,"build/ss-96b75baa00.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Inlined with a build-specific manifest by tools/chambers.py.
+function installChambers(engine) {
+    const packs = {"menu": ["build/menu-904f81a09dd00e17.pck", 73736, "904f81a09dd00e176773e506a42f9e6503a8f73071923ad2416dac800b00f5e3"], "vessel_dominion_cutter": ["build/vessel_dominion_cutter-bdf55ff189920f5a.pck", 158300, "bdf55ff189920f5af4dd7fcde7414c14022685b78a4008eb954eb6b67744c42c"], "vessel_harrowed_blessing": ["build/vessel_harrowed_blessing-6778ee1bea771ec3.pck", 209920, "6778ee1bea771ec3f2a9ae8eefc467a6f583d319d199d27e6c650bf3efb2fd06"], "vessel_light_catcher": ["build/vessel_light_catcher-8e01274d78770527.pck", 204168, "8e01274d787705273acd65bb1946d5386761d47379388b83e0f823b123d5c900"], "vessel_tidebreaker": ["build/vessel_tidebreaker-68f8013bd90b3238.pck", 218244, "68f8013bd90b323869e4570b645fb45d20a95d7a74442b959f226469968ce063"], "vessel_void_runner": ["build/vessel_void_runner-0bdc5588b7ca9a2a.pck", 162836, "0bdc5588b7ca9a2a2fb7f8dca7da344580a50d3e8a0fb95199cdddc57793701c"], "market": ["build/market-c78fc2ebcebd47d2.pck", 727712, "c78fc2ebcebd47d2de0c72be975b53ea41a1079bf80e0f111bd608f7a5fda88c"], "crew_emissary": ["build/crew_emissary-dffb58f365ffb3b4.pck", 541912, "dffb58f365ffb3b48cd790da24de72a700df6a59b273210c4cee4fe96b499f49"], "crew_jubari": ["build/crew_jubari-9dd212bb0b22bd5a.pck", 508168, "9dd212bb0b22bd5ad652b70cf8d6161b69f651bcc11dd984c000cdec654ab2b9"], "crew_korr": ["build/crew_korr-9aa47d4bdb09b504.pck", 497872, "9aa47d4bdb09b5045eda04f3fc0097365b7b9710485437b453cecc65281f60eb"], "crew_kresh": ["build/crew_kresh-23a44a712298ba6c.pck", 340724, "23a44a712298ba6c3b7eb58ca62d44dbe50cacb75863c110e3f4287a79ed231f"], "crew_thornveil": ["build/crew_thornveil-3f31729c35a144f7.pck", 420764, "3f31729c35a144f778637f2c4e4447374f1325a5fdb95d535513090169987dcb"], "title": ["build/title-57bc1836b09a8763.pck", 499460, "57bc1836b09a876312cae6632e93f944b861c672b148ff760f8eeb12528098ab"]};
+    const workerURL = "build/worker-1c47558c19ee9a0e.js";
+    const jobs = new Map(), buffers = new Map(), songs = new Map();
+    const failed = new Set(), retried = new Set(), queue = [];
+    let worker, busy, noticeTimer, started = false;
+    const notice = document.createElement('div');
+    notice.style.cssText = 'position:fixed;z-index:9999;bottom:12%;left:50%;transform:translateX(-50%);background:#061828;color:#ffdd97;padding:10px 18px;border-radius:6px;font:16px system-ui;pointer-events:none';
+    notice.hidden = true;
+    notice.setAttribute('role', 'status');
+    function message(label) {
+        (document.getElementById('ss-stage') || document.body).appendChild(notice);
+        notice.textContent = navigator.onLine ? label + ' is on its way' : label + ' needs a connection';
+        notice.hidden = false;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => notice.hidden = true, 2000);
+    }
+    function request(key, urgent = false) {
+        if (!jobs.has(key) || key === busy || buffers.has(key) || songs.has(key)) return;
+        const index = queue.indexOf(key);
+        if (index >= 0) queue.splice(index, 1);
+        failed.delete(key);
+        if (urgent) queue.unshift(key);
+        else queue.push(key);
+        pump();
+    }
+    function complete({key, buffer, blob, error}) {
+        busy = null;
+        if (error) {
+            failed.add(key);
+            if (key === 'menu') message('Menu');
+            // A truncated response can fail just after the online event.
+            // One automatic retry, then explicit demand or reconnection.
+            if (!retried.has(key)) {
+                retried.add(key);
+                setTimeout(() => {
+                    if (failed.has(key)) request(key, !!packs[key]);
+                }, 2000);
+            }
+        } else if (buffer) {
+            buffers.set(key, buffer);
+        } else if (key.startsWith('music/')) {
+            songs.set(key, URL.createObjectURL(blob));
+        }
+        pump();
+    }
+    function pump() {
+        if (busy || !queue.length || !navigator.onLine) return;
+        busy = queue.shift();
+        const [file, size, digest] = jobs.get(busy);
+        try {
+            if (!worker) {
+                worker = new Worker(workerURL);
+                worker.onmessage = event => complete(event.data);
+                worker.onerror = () => {
+                    worker.terminate();
+                    worker = null;
+                    complete({key: busy, error: 'Worker unavailable'});
+                };
+            }
+            worker.postMessage({key: busy, url: new URL(file, document.baseURI).href, size, digest});
+        } catch (error) {
+            complete({key: busy, error: String(error)});
+        }
+    }
+    addEventListener('online', () => {
+        retried.clear();
+        const pending = [...failed];
+        if (failed.has('menu')) request('menu', true);
+        for (const key of pending) if (key !== 'menu') request(key, !!packs[key]);
+        pump();
+    });
+    window.ssChambers = {
+        played() {
+            try { return localStorage.getItem('ss.played') === '1'; } catch { return false; }
+        },
+        markPlayed() {
+            try { localStorage.setItem('ss.played', '1'); } catch { /* saves still work */ }
+        },
+        boot(rider, board, returning) {
+            for (const [key, pack] of Object.entries(packs)) jobs.set(key, pack);
+            if (returning) this.start(rider, board);
+        },
+        start(rider, board) {
+            if (started) return;
+            started = true;
+            for (const key of new Set(['menu', 'crew_' + rider, 'vessel_' + board,
+                'crew_korr', 'title', 'market', ...Object.keys(packs)])) request(key);
+            window.ssLoad.prepareStory();
+            const tracks = JSON.parse(trackList);
+            for (let i = 1; i < tracks.length; ++i) {
+                const url = 'music/' + tracks[(trackIndex + i) % tracks.length];
+                jobs.set(url, [url]);
+                request(url);
+            }
+        },
+        need(key, label) {
+            message(label);
+            request(key, true);
+        },
+        next() {
+            const key = buffers.keys().next().value;
+            if (!key) return '';
+            engine.copyToFS('/tmp/' + key + '.pck', buffers.get(key));
+            buffers.delete(key);
+            jobs.delete(key);
+            return key;
+        },
+        status() { return {busy, pending: queue.slice(), failed: [...failed], ready: [...buffers.keys()]}; }
+    };
+
+    // Native streaming decoder. Two players keep the current song audible
+    // until a skip actually starts. Reuse the same elements across gestures.
+    let trackList, trackIndex, current, pending, paused = false, wanted = false;
+    let volume = 1, transition = 0;
+    const decks = [new Audio(), new Audio()];
+    for (const deck of decks) {
+        deck.loop = true;
+        deck.preload = 'auto';
+        deck.level = 0;
+        deck.volume = 0;
+        deck.onerror = () => { if (deck === pending) message('Music'); };
+    }
+    function gain(deck, value) {
+        deck.level = value;
+        deck.volume = volume * value;
+    }
+    function fade(incoming, seconds) {
+        const id = ++transition;
+        const start = performance.now(), levels = decks.map(d => d.level);
+        function tick() {
+            if (id !== transition) return;
+            const t = seconds ? Math.min(1, (performance.now() - start) / (seconds * 1000)) : 1;
+            decks.forEach((d,i) => {
+                gain(d, levels[i] * (1-t) + (incoming === d ? t : 0));
+                if (t === 1 && d !== incoming && d !== pending) d.pause();
+            });
+            if (t < 1) requestAnimationFrame(tick);
+        }
+        tick();
+    }
+    function resume() {
+        if (paused || !wanted || document.hidden) return;
+        for (const d of decks) {
+            if (d === current || d === pending || d.level > 0) {
+                if (d.error) d.load();
+                if (d.paused) d.play().catch(() => {}); // autoplay waits for a gesture
+            }
+        }
+    }
+    addEventListener('pointerdown', resume, true);
+    addEventListener('keydown', resume, true);
+    addEventListener('online', resume);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) decks.forEach(d => d.pause());
+        else resume();
+    });
+    window.ssMusic = {
+        init(list, index) { trackList = list; trackIndex = index; },
+        volume(value) { volume = Math.max(0, Math.min(1, value)); decks.forEach(d => gain(d, d.level)); },
+        pause(value) {
+            paused = value;
+            if (paused) decks.forEach(d => d.pause());
+            else resume();
+        },
+        stop(seconds) { wanted = false; pending = null; fade(null, seconds); },
+        play(index, seconds) {
+            wanted = true;
+            trackIndex = index;
+            const file = 'music/' + JSON.parse(trackList)[index];
+            if (current && current.file === file) {
+                if (pending) pending.pause();
+                pending = null;
+                fade(current, seconds);
+                resume();
+                return;
+            }
+            const d = pending = decks.find(deck => deck !== current);
+            ++transition;
+            if (current) gain(current, 1);
+            gain(d, 0);
+            d.file = file;
+            d.onplaying = () => {
+                if (pending !== d || !wanted) return;
+                pending = null;
+                current = d;
+                fade(d, seconds);
+            };
+            if (current && !songs.has(file)) message('Music');
+            d.src = songs.get(file) || file;
+            resume();
+        }
+    };
+}
+
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-a12d5811af","experimentalVK":false,"fileSizes":{"build/ss-a12d5811af.pck":3120064,"build/ss-a12d5811af.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 document.addEventListener('DOMContentLoaded', async () => {
 	const loader = window.ssLoad;
@@ -644,6 +856,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 		}
 
 		const engine = new Engine(GODOT_CONFIG);
+		if (typeof installChambers === 'function') installChambers(engine);
+		else loader.prepareStory();
 		if (missing.length) {
 			// A worker can repair cross-origin isolation when the export includes one.
 			const needsIsolation = missing.some((feature) => /cross.origin|sharedarraybuffer/i.test(feature));
