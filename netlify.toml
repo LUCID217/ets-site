@@ -24,3 +24,10 @@
   for = "/play/solar-surfer/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# PREVIEW ONLY: Stop the Spuds instant start, unlisted. Do not merge.
+[[headers]]
+  for = "/preview/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
