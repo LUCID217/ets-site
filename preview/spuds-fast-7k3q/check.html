@@ -1,4 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width"><title>Download check</title><pre id="o">checking</pre><script>
-(async()=>{const o=document.getElementById('o');o.textContent='';for(const f of['sts-b7e1e785d6.js','sts-b7e1e785d6.wasm.bin','sts-b7e1e785d6.pck.bin','map2_0-9e121292ae10174e.bin']){const u=new URL('build/'+f,location.href).href,t=performance.now();const r=await fetch(u,{cache:'no-store'});const b=new Uint8Array(await r.arrayBuffer());const p=performance.getEntriesByName(u).pop();
-o.textContent+=[f,r.status,'encoding '+r.headers.get('content-encoding'),'sent '+p.encodedBodySize,'unpacked '+b.length,'first bytes '+b[0]+','+b[1],Math.round(performance.now()-t)+' ms','robots '+r.headers.get('x-robots-tag'),'cache '+r.headers.get('cache-control')].join(' | ')+'\n'}
-o.textContent+='DONE'})()</script>
