@@ -24,9 +24,3 @@
   for = "/play/solar-surfer/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/play/solar-surfer/build/*.br"
-  [headers.values]
-    Content-Encoding = "br"
-    X-Probe = "1"
