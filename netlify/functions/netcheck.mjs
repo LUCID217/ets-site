@@ -8,5 +8,6 @@ const get = (u, ae) => new Promise((ok, no) => { const t = Date.now(); https.get
 export default async (req) => { const base = new URL('/play/solar-surfer/build/', req.url); const id = (await (await fetch(new URL('BUILD_ID', base))).text()).trim(); const L = [];
   for (const [f, ae] of [['wasm', 'gzip, deflate, br, zstd'], ['wasm', 'gzip, deflate, br, zstd'], ['wasm', 'gzip, deflate'], ['wasm', 'gzip, deflate, br'], ['pck', 'gzip, deflate, br, zstd'], ['pck', 'gzip'], ['js', 'gzip, deflate, br, zstd'], ['js', 'identity'], ['audio.worklet.js', 'gzip, deflate, br']])
     try { L.push(f + ' [' + ae + '] ' + await get(new URL('ss-' + id + '.' + f, base), ae)); } catch (e) { L.push(f + ' ERR ' + e); }
+  for (const f of ['wasm','pck','js']) try { L.push('LIVE ' + f + ' ' + await get('https://ebontidestudios.com/play/solar-surfer/build/ss-5b8826e06d.' + f, 'gzip, deflate, br, zstd')); L.push('PLAIN ' + f + ' ' + await get(new URL('ss-' + id + '.' + f + '?plain=1', base), 'gzip, deflate, br, zstd')); } catch (e) { L.push('ERR ' + e); }
   return new Response(L.join('\n') + '\nDONE', { headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } }); };
 export const config = { path: '/play/solar-surfer/netcheck' };
