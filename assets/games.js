@@ -211,6 +211,7 @@ window.ETS_GAMES = [
     theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     logo: { stacked: [900, 530], line: [700, 155] },
     cover: '/assets/img/covers/stop-the-spuds-2.webp',
+    wide: '/assets/img/covers/stop-the-spuds-wide.webp',
     poster: '/assets/img/shots/stop-the-spuds-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/stop-the-spuds-' + n + '.webp'; }),
     text: {
