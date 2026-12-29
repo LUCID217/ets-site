@@ -80,7 +80,6 @@ em{color:#f1cf96;font-weight:500}
 .game:after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #fbe6b936;border-radius:inherit}
 .poster{inset:0 0 auto;position:absolute;z-index:-1;overflow:hidden;aspect-ratio:1.12;width:100%;mask-image:linear-gradient(black 47%,#0005 73%,transparent 96%)}
 .poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
-.poster img.trio{position:absolute;width:91%;height:auto;left:4.5%;top:15%;filter:drop-shadow(0 7px 7px #111b224d)}
 .game:hover .poster img{transform:scale(1.045)}
 .game .tag{margin-top:68%;color:var(--brass);font-size:.75rem;letter-spacing:.13em}
 .game h3{font-size:clamp(1.85rem,2.55vw,3.1rem);line-height:1.04;margin:10px 0 13px;letter-spacing:-.025em;text-wrap:balance;font-weight:600}
@@ -141,7 +140,6 @@ em{color:#f1cf96;font-weight:500}
  .game .tag{margin:0}
  .game .actions{margin-top:0}
  .game .poster{width:47%;height:100%;mask-image:linear-gradient(90deg,black 65%,transparent)}
- .poster img.trio{top:25%}
  .split{gap:5vw}
  .contact,.base{flex-direction:column;text-align:center}
  .contact .actions{justify-content:center}
@@ -173,7 +171,6 @@ em{color:#f1cf96;font-weight:500}
  .game{padding:24px}
  .game .tag{margin-top:67%}
  .game .poster{width:100%;height:auto;mask-image:linear-gradient(black 47%,#0005 73%,transparent 96%)}
- .poster img.trio{top:13%}
  .game h3{font-size:2.1rem}
  .game .actions{justify-content:start}
 }
@@ -275,7 +272,9 @@ em{color:#f1cf96;font-weight:500}
 .hero .wrap{width:min(86%,1680px)}
 .poster.cyber-dolls img{object-position:52% 40%}
 .poster.stop-the-spuds img{object-position:100% 50%}
-.poster.solar-surfer img{object-position:50% 53%}
+.poster.solar-surfer img{object-position:50% 40%}
+.poster.monster-fusion-tycoon img{object-position:42% 40%}
+.poster.orbit-rush img{object-position:50% 30%}
 @media(min-width:701px) and (max-width:1080px){
  .hero{min-height:max(500px,calc(45vw + 86px))}
  .intro p{max-width:38vw}
