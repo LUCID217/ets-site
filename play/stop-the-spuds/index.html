@@ -119,9 +119,7 @@ function installOpening() {
         } catch { return false; }
     }
     const eligible = g && g.roundRect && window.PointerEvent && fresh();
-    let ready;
     function observe(stream) {
-        if (ready) return stream;
         const prefix = new Uint8Array(Math.max(...Object.values(spans).map(a => a[1])));
         let used = 0;
         return stream.pipeThrough(new TransformStream({
@@ -131,7 +129,7 @@ function installOpening() {
                 const part = chunk.subarray(0, prefix.length - used);
                 prefix.set(part, used);
                 used += part.length;
-                if (used === prefix.length && !ready) ready = show(prefix).catch(close);
+                if (used === prefix.length) show(prefix).catch(close);
             }
         }));
     }
@@ -231,27 +229,9 @@ function installOpening() {
         advance();
         active = false;
         const flags = Number(fast) + 2*paused + 4*queued + 8*tea;
-        const snapshot = orders.slice();
-        if (cursor >= 0) snapshot.push([tick,'cursor',cursor,choice]);
-        snapshot.push([tick,'finish',selected,flags]);
-        return JSON.stringify(snapshot);
-    }
-    function restore(pending) {
-        if (stopped) return;
-        board.style.pointerEvents = '';
-        active = true;
-        // If the worker failed between requesting the snapshot and
-        // accepting it, these newer inputs still belong to this board.
-        const noop = () => {};
-        for (const {event,fields,pads:controllers} of pending) {
-            if (controllers) pads(controllers);
-            if (event==='keydown') key({...fields,preventDefault:noop,stopImmediatePropagation:noop});
-            if (event==='mousedown' || event==='touchstart') {
-                const point = event==='mousedown' ? fields : fields.changedTouches[0];
-                tap({isPrimary:true,button:0,preventDefault:noop,...point});
-            }
-        }
-        frame = requestAnimationFrame(animate);
+        if (cursor >= 0) orders.push([tick,'cursor',cursor,choice]);
+        orders.push([tick,'finish',selected,flags]);
+        return JSON.stringify(orders);
     }
     function clamp(v, a, b) { return Math.min(b,Math.max(a,v)); }
     function advance() {
@@ -323,8 +303,9 @@ function installOpening() {
         e.stopImmediatePropagation();
         if (!e.repeat) command(keys[e.code]);
     }
-    function pads(controllers) {
-        try { controllers ??= navigator.getGamepads?.(); } catch { return; }
+    function pads() {
+        let controllers;
+        try { controllers = navigator.getGamepads?.(); } catch { return; }
         if (!controllers) return;
         const down = new Set();
         for (const pad of controllers) {
@@ -714,7 +695,7 @@ function installOpening() {
             }));
         });
     }
-    return {observe,close,settle,restore,eligible,get ready(){return ready;},progress:()=>{dirty=true;}};
+    return {observe,close,settle,progress:()=>{dirty=true;}};
 }
 
 	var opening, openingAudio;
@@ -723,7 +704,7 @@ function installOpening() {
 // are in *decoded* bytes. A range request into a gzip or Brotli stream is
 // not interchangeable with one into the unpacked file.
 function installDownloads(config) {
-    const hashes = {"pck": ["d3Adp+ihuMTe6tCqmskaZeTFSGcZJwYwvORmQyxyCLw=", "1zFtwLu7X/GXd3WJBad7UarP58lAk9JAJkZAfmp+oNw=", "Gv+Yv72FZ0DPzybx34de2r1U/0PwRpVXCkuCMa7dAic=", "R3oR7t5PbwmFz1FYNgulfSelCLzVNWH1wPtWlYKidUk=", "b0YSCgR4hXNbMSy44dWqlvuSBwa5CCd479igXmkZ1fw=", "HEs0i9qT4TYAm6ZuN5zNCmSymb0GfLHpvsqqiI6cc6M=", "d5pIFrzwkmz/xBOmP2J2q9za3DpSJueXQDXljeuRI8A=", "+J44Nhj2MXDdhmQ/fj5hTfZk1VXJDSRIZlFE6MX7NL8=", "syFguJk455W5RF/+83bHLdE/2qDYkLdVp4RtBWhnodQ=", "RRarWpYAmXS4p4kIl9vV87Wx8biFVSObif2npvX154I=", "Wh+yrLNvwyoohRvyK6crWibw61Wkl/32VI80DZNmBdw=", "Jo/vqZAxk1ik2Ysd3E+VY6YmghPyXB6q0VCMVPd2bas=", "FtHuxGUOoyJE8ddx17YJSKH8YbaRPGzaZBarF/GfHWA=", "9wlOvOQIpXIbi2FvBjHo9i1nmstHxNtfih/Ctcqo8Rk=", "Ah/T+At3Ms8Izewf07ti1xRWsOxLnV7n8Nd1g/EcahM=", "TU/Uiz3K5zl/H9iNNMTBGcY1Jaj4fhVXjfKsKYwgNsA=", "YPvGsENkNQPmWGQxUJirD3bQPbrYFHU9gDfPrVUMKow="], "wasm": ["xnrIFtkHoPfpS7ecU/Oa4OuPzbYKe14g8A1ZWnMiw8g=", "vA/9taRWS+i5ulN4OyME/m296jBZ3cIuxM6OXP7OWaY=", "85lh3BbvMfIVnLy4hgeLjqDRaFLVWY57mHG7Tniiavg=", "Wht8NupN7WkfmZXX87qA5cipWe9mTwQCRt4XxwiGUnY=", "3B3IuWQTwu01NFyZPByN2VFMNFYqNawpt8qaG9IrwcI=", "09W99XsxYzPuxMciQYGq1gAzD8/peBMDKDoMgAlo1zg=", "EeWJqFvT7HBeL4EcsRBVya9CRi1YLRTg4ttBgeaOrik=", "KP8IEHhauhDdDTUq/XAOC4ozpgZvxvYF2vTiujmWWAs=", "wW4ELdHOu9VEp6XLRCmjpm0G0kOyE93m0rUgXJ8sEV4=", "rjXl+LD7vUzkFj0VVrkLqNIxirn90U/OlSEgL96+wFc=", "bNExURvSvj629ngTBnHKSefcgtW0JogyEOouUgAnkPM=", "h88/o3tAwK0XlBu7su+lu44MH6PKa7hdO3b9k3MfU10=", "N2bqObo+c2pVRQFSTkkmQCbGE+Ok858/oQuwqmwcKYQ=", "yIbdLEfjL5kcgMye57BS/z38/nPGpHriYXijZTTq5gU=", "fsXqMevUxBwL/F6+Heugi0w5hHMj55Yy/MWnQQ3d0E8=", "ZJt7QS13iJdHdlDBwRUPbZdsNzDdHhWk1FFgGPEtw9w=", "gszS3sc4c1W/VJscmVGjuc7mRvBz35SVR3B0troYzQg=", "AUWS2aeHQHAZMZ3Kz/JLyToKt5lVPPnOqKfcT99MeDw=", "PyKDJsn59z/KZDIJwxon1mMJmZEv0boyueWtYW2biMI=", "SBufwtlLSP5x55psMQbBxIBGU2wOA2NRwtDl1mMqudE=", "eVOiAj1wUlbISAucOwsjMsavDfRr+d1NhO2dps9FI28=", "DghcrTKj72N4J5OXOT1Cw83M90v98HTlItPChG+yRkc=", "y2hBzxavSTd83KKr23nfpvlpb9XezPE2MJfh9lCZE4U=", "wOhLmIUFHW8wK3FAdm7delySaAIBkHleKJr2eC5kHFs=", "MRwbJ9EGJY70dNY9G0I6i0vwp9dLldRL1T/fULoMArs=", "RHdqkB6hl/ZKBaY/6oeVsXQjFsPrGvrRrOc5l+GFxvs=", "lArBCDiNMuP5A83MuvR6w2ZbA5ca2k8rUK3OF+TtpXg=", "MT2KobxeP1LqYOLgUUkNNsMGnaY/xD4hOl1OOfdBh8U=", "767wRjeUMPPUL0qRdLXIVbrcvHugAXAWqoX30Uq8Lew=", "wEoDhmaAMzpHr3Q5Dr9HZLS8Lpz8UX1r8fUHfKULF5k=", "4aljZ9lb0DLpVyNukV1MI+XScmGxFh8R09vR0C/Qi6M=", "SvClkq2OvDvIwh86O/uSWqhlj14b/F1fc4JeYsT1VoE=", "3sPdkNCIAm8ZE3eyX9qGaSxBVT5JTMIFBHTEuVV8A5w=", "FTHSdx5VxupF3vkFcZOatRhnkvRxfxuHyrdjSgw0MvI=", "6CI/uFLTf1kQ8Q6+rKQMz0BpNCf3mmDpmwxGFBDa8QA=", "1GKjSzpjyBt3ycUxtarVVLkpD2RdZ9vP947YjfUi35I=", "gMO1eerC2tWT06IAvWpm3FOCDFeyEF3LM0LtHhKfOoo=", "/vabD7l2xA7eFWOOxva/2IAA/sWUI8EdfYvFtzawcL8=", "f/g8fKToLBfPmDAEsoFC7FChJd+Qn8MZ1RNxWjLMqQ8=", "VIe8FMhiSv5VHKxUwxY2nZs6+2LOLbQiJwZWHOv7hC4=", "DB3QV1x1zY8Crb7MA/toE8KGxR5CJVHMyOm0mQ0X4Eo=", "J6OX1r+OdcuWSZ0CtYyUUdvdp5Gdi0ryglWEllCnZi8=", "c7UfbXnV5Qo4WmPTnwfYoGUH6Vf4wW/OLfleMWTGT6E=", "WRyXoeg0V+VS8S6YcK9b0Pkbf3baVPH2GXOUL1jaEuc=", "4hToC1BUhNw1jUzzBYYVjXLizFMoxJgTL8MDaB+CHHI=", "vulTqQKVPirya2yW925qty+uQYgscxVWUFVh7eyA2jA=", "nDwIe6kSzBVZV5VE9jFiqgzo65WfMYwrtCbcMMy+iUw=", "3RqMBTVH0v+192EdMVVm8NjCnCl7c6CsJ4HumhBqGv8=", "UN8yV90ZY7zcxcpVNEu+539KXyG3SaxIZGMjQlh0R8s=", "ICXl4zPNbZQdK+OnE1j8mw/06DM8ZxxGjSm4+A9dOho=", "xv1usMJM88KzdPDHpf90hs5ptULDkrXaXdzwrMH2gug=", "CtFzfKNcwr8dCJY+PabzcWBhh6CJNkUqBvA2ujphYlY=", "IYe3QIOtymc/ck3p/UpsUzYyKParZROmeTwx7NZ5PKg=", "KrsiCnoDtoqNhjfglWe39vp8NIRr+PVRRcroUHjac+s=", "bPiXlOupdorK232Ie5y7XJRV/RU2ufKjTC2ywwl8WpM=", "6u4h1JEvXIazLSTgPNDqxyUJ8ZyZcT+QTZSJdlpbx5M=", "KtRAVk9UdnT+xPzBhrhc38WtKW8hMHYKfWMNCq2NR/o=", "dtGasIuVc6aFYAFEw5VfRlpniERgu+ZW+QEUSnq2jzc=", "DASd6Qsrs01BYrqJ/gYJ3yOsWSrUx0jiw5j0dPzcIlk=", "mLkPxM5Rr9cehjodU0luEb0cVLd1bs3nb2jFI9mMYoI=", "A68P6RzHc+XKbEvy16CXgwEn2zXN4+CJnlDDDKvj0uA=", "ifqXRhnWBCQpEVlytSe5U0GMSKfTyodyv49uJ9mymts=", "GN7SMpcQ57LwganPa5BOyleaw34jgFeaS7XC/rEA+HY=", "9lXiLLUf+IDz1sUpWHLFbwcX6bQlqN2rIaJA7dAiHmg=", "+SZp7okjE6wFpY9ROIpBObx08Tq9uEQ6/2ttbSIWfhs=", "i/bwu9/cd/HhYJom+aIqNoPT+rjDv255fXbrGNZy0ik=", "wzueiv9V9PSFYwObD5NHGeC7GNMBJhJ2xbelw01gr7g=", "q9Eu4wng3TDEnRnrcz63XnErUWXdA9Uwc4UJY12PdXs=", "Q69Dj2HoKlv//7lqxgwt+AntPFznXGZG8+7bI9zQCio=", "nlNyIy15qe1L+JwFP7W12zOAu5bC2lvUGRdj3VXtJ68=", "ryN8V7VKL7zSU1td/dSN0wn8FehAnT6G28mJJkBet74=", "cRNgwy9xpLIOOPEzZIybp9SdDExhT7kl2Vuc40yRZA8=", "o2dMEjbksDqTcFNslElde59MhDgeh9SSEOpXYM4c5l0=", "TDG6BULEnKCOhHnGndggS+s6HkoVWdfOBaNH7BslLbc=", "0Vqw3//5aLYpUL5Wp/CPVZp4F6fVu3FYUPF7hOi3unk=", "Ukw/5hj4gAtE1Rrq6xKjJRczeE0BJab6oWH1I8C0J6I=", "R+y6YFadAqXDsk0YG5ArqCIsxG6VJPCYN2QjOrMzDyk=", "ET94LwEDq7yCLXM6ymvSwmwryK4lvoEKTKAnYnpwUAc=", "dk7cickQa3Q+r31QoROwwta9TUAwU7ijHM1cBvZObjg=", "dpZK87OnmSpxr0xQjcpJfj727/EYtevzdwT7OwDBans=", "iva109JXVqBKGbV1Ulkoux3tiVa7zanko9QtjyTVbTY=", "5WD3lXp7y/CWQu4UhoWOk9DHJONH0/HqL1G91gbLFU4=", "n2OC851gHga6LKLItXuJKgzYR/OWmp4F/1wWKvyBtzE=", "k0fOMR47QsN2mobBi8G0Dq+RP/JupU/aByobdLqnwpg=", "wQ44mvMVQxQzSZn3u8lC4xZ5W0ZJQ1JajlHw+ob/+wM=", "929uhJr5A5q5cZwULKvS38TKZBn03VijP3qM+3qK3TY=", "55zzL+RBAF+OtMii8JN8dRhUIaOgkPNhXHWutrecsfI=", "IkO9t8/eZp30IA1TK2glGKzcL4nqD6KWKPU6vWjzIm8=", "vDGf/ktyJSebVCPE5/VwSH4l2ua2rw5AtP8XJD4l3vE=", "EUGhWu0JEWxGoitm09EyvzGKusnk2vOGXTG1RGEP7ws=", "3eeFKqfovqUWlTNX9maYbivndMBGM5b/Xj5pPOUa4ps=", "zIkD+6W+xrPzC/T0IUqcpwoeA69KiVaPjQXi9BTzK+Q=", "tDWDe9BNaNSCgBBH9iyNQY9H162+O89bbQu0WJTFA/I=", "B3SkRD3hcZpmWrxRi0ImOxsZRapebo+eOLKMMGPy31Q=", "fU3oykmJ01+BxTFfPfB0fynZc2j8q0OaqQT1YBXGfiQ=", "FmYgByYBBFgTSHubwi+f12Vabq3ZNZgRTC6Lc3Xx4TA=", "XpWa1cNSGBVr7BU2+wM9yKoS4t4jYwreakwKKLv8eZQ=", "5xpXOiEaQHO1RrBx/d/yWSE8NvT3pCnimKQDGmv/qaY=", "WCSgfGurMOr2jQSQYrNWUxNXFdTb+QTmepL1G14H1sY=", "lBUUsg56w7TSEV9ofA7FjyWHCRdsPhsDrUDTUYg/9do=", "HSQtbjONiL6+2LcaTEjgrSxyPxjWKFERwFE+DgTQY7U=", "KQO0FQzf9F/5Kxx0RoN7CIlAlk/lj03pg45AiytauRI=", "/+hoyWnTw/BRyoiONWQ+cnIqUkoOeAIsCvTb2qpE7ng=", "HXIcXZ+22XE5Xfdt8fvuquVeZQb+Ml6XLMfRwa5Rzf4=", "jgL6gNvWUqUxJfLSFx8x6FPEC6DVgL1zIdS5xVnm4e8=", "tQ6cqGUWTuO29oD7W4hB+dT2XuJt46HFPdRPP1aVobo=", "MLmhARI/DOgPk88Y09QKPR+KQAS7/m/mC1MF4qwzMOY=", "3p2NrRxIRBAVB8LFofr1NANktVytTw8PqnUlmDT7Zd4=", "Fm/CTw9VUb2DSyi3qwN9Fa9ZHlJZR5KBL/SrxerVeUA=", "S+XiR1Vv5vAvTGPXyJbeaJvw9iqEjmg92FSqPFvil3U=", "sD3bBVfJ239ULzJy9pNyPzF66GS9DfsR2kyYRLZe8OA=", "o0gS+K/gKEXDzm+S+4eRn+/ZSF4EbWoe5CokahFB540=", "IhxSYLm/Ymc+mLS0nUrjD2nX9cLBUrUzrfru8qjwknQ=", "GCPDkLwhEE3zQFl15/3SpctucGFEVzSHwsr+g/+hkLk=", "nqLSPIgTcksVi/oD7r9CaZF3zSoJuEpFHUhuoud9Wk0=", "Cd2Mt1kj3G5nhrQic8Wpui0kRonLIQGRgrOuvlQd4A0=", "toWitIAzDK6+A1N5mXc85OFARXmVd11cktPRUansVMg=", "alkVVZdDcagXNhukPPI2Xz/JhmAaSk9a0VzWcjtjing=", "PXPkUiO7InYdRnhLQaFY8h+uFSsbKisML5w+CRtVXdc=", "VNOHnR6b1UOOLFMeHmicpw5ruhOLGJU3XVL/rwIxABQ=", "sx2UefEHzp4MZfSxndAbGJZq1nXpVVhMmrPo7h0vOjk=", "Hdxe09i8o6dw9d+VIq9rEzu8GykZBdfeLM0EE/ERT80=", "eHMxeGcol+0KR4n+JWqL0CXQBNfWjsOVbr9EMRUS/Oo="]};
+    const hashes = {"pck": ["ZXjuUjDQaZ/K2qTxrb0UfoannSCrLCUec3XPPA+vkyc=", "1zFtwLu7X/GXd3WJBad7UarP58lAk9JAJkZAfmp+oNw=", "Gv+Yv72FZ0DPzybx34de2r1U/0PwRpVXCkuCMa7dAic=", "R3oR7t5PbwmFz1FYNgulfSelCLzVNWH1wPtWlYKidUk=", "JWPrAPjMJeiRWxhOwZc+y3Wi5mn0+wGSURYi6pMz2A4=", "HEs0i9qT4TYAm6ZuN5zNCmSymb0GfLHpvsqqiI6cc6M=", "oVZGItPuXUutwTvERwn3heLWTZBUgTP2d2k1T2Ciilk=", "uX2mGh0b+TNx3MQv6P6f7tWs5EVQo2lTMiEXwCeGUM8=", "jn5Jp+C0zW1RDs7pteebDOAS1DwJkZdkC0gqs9HkaLo=", "mIvda3XZhKx8oOImhQi5+frwlKEx1uER69XwPDqXQqE=", "jhdTv3CgmBIerLfCbJETHFKPJZH5QYcvHW0Z2P7tsC8=", "/uP29GwHVcAhKUO7GvYkT6A7tzoqmNpwKOnYKL38Xmc=", "ieczWfh7NL0S7J51LDlWPyv2IFfjkZ2TyAv3r1bwyLg=", "XvldXWuFYUbjcoV3ew4WyI+Loq5U+4qbq9L3ndmAzm4=", "IPqXGk4SLIkHvl+VDL+MFRFKWuKstDNgPKTCXALSfHI=", "/5UIc5AedjBVuGXl6zKE1CtEcsMwMkCMBtvqW3okbRc=", "LUoRj/B4xY7sDeTvH8gUZsG1pr8jDCpPAGd02QyOgdc="], "wasm": ["xnrIFtkHoPfpS7ecU/Oa4OuPzbYKe14g8A1ZWnMiw8g=", "vA/9taRWS+i5ulN4OyME/m296jBZ3cIuxM6OXP7OWaY=", "85lh3BbvMfIVnLy4hgeLjqDRaFLVWY57mHG7Tniiavg=", "Wht8NupN7WkfmZXX87qA5cipWe9mTwQCRt4XxwiGUnY=", "3B3IuWQTwu01NFyZPByN2VFMNFYqNawpt8qaG9IrwcI=", "09W99XsxYzPuxMciQYGq1gAzD8/peBMDKDoMgAlo1zg=", "EeWJqFvT7HBeL4EcsRBVya9CRi1YLRTg4ttBgeaOrik=", "KP8IEHhauhDdDTUq/XAOC4ozpgZvxvYF2vTiujmWWAs=", "wW4ELdHOu9VEp6XLRCmjpm0G0kOyE93m0rUgXJ8sEV4=", "rjXl+LD7vUzkFj0VVrkLqNIxirn90U/OlSEgL96+wFc=", "bNExURvSvj629ngTBnHKSefcgtW0JogyEOouUgAnkPM=", "h88/o3tAwK0XlBu7su+lu44MH6PKa7hdO3b9k3MfU10=", "N2bqObo+c2pVRQFSTkkmQCbGE+Ok858/oQuwqmwcKYQ=", "yIbdLEfjL5kcgMye57BS/z38/nPGpHriYXijZTTq5gU=", "fsXqMevUxBwL/F6+Heugi0w5hHMj55Yy/MWnQQ3d0E8=", "ZJt7QS13iJdHdlDBwRUPbZdsNzDdHhWk1FFgGPEtw9w=", "gszS3sc4c1W/VJscmVGjuc7mRvBz35SVR3B0troYzQg=", "AUWS2aeHQHAZMZ3Kz/JLyToKt5lVPPnOqKfcT99MeDw=", "PyKDJsn59z/KZDIJwxon1mMJmZEv0boyueWtYW2biMI=", "SBufwtlLSP5x55psMQbBxIBGU2wOA2NRwtDl1mMqudE=", "eVOiAj1wUlbISAucOwsjMsavDfRr+d1NhO2dps9FI28=", "DghcrTKj72N4J5OXOT1Cw83M90v98HTlItPChG+yRkc=", "y2hBzxavSTd83KKr23nfpvlpb9XezPE2MJfh9lCZE4U=", "wOhLmIUFHW8wK3FAdm7delySaAIBkHleKJr2eC5kHFs=", "MRwbJ9EGJY70dNY9G0I6i0vwp9dLldRL1T/fULoMArs=", "RHdqkB6hl/ZKBaY/6oeVsXQjFsPrGvrRrOc5l+GFxvs=", "lArBCDiNMuP5A83MuvR6w2ZbA5ca2k8rUK3OF+TtpXg=", "MT2KobxeP1LqYOLgUUkNNsMGnaY/xD4hOl1OOfdBh8U=", "767wRjeUMPPUL0qRdLXIVbrcvHugAXAWqoX30Uq8Lew=", "wEoDhmaAMzpHr3Q5Dr9HZLS8Lpz8UX1r8fUHfKULF5k=", "4aljZ9lb0DLpVyNukV1MI+XScmGxFh8R09vR0C/Qi6M=", "SvClkq2OvDvIwh86O/uSWqhlj14b/F1fc4JeYsT1VoE=", "3sPdkNCIAm8ZE3eyX9qGaSxBVT5JTMIFBHTEuVV8A5w=", "FTHSdx5VxupF3vkFcZOatRhnkvRxfxuHyrdjSgw0MvI=", "6CI/uFLTf1kQ8Q6+rKQMz0BpNCf3mmDpmwxGFBDa8QA=", "1GKjSzpjyBt3ycUxtarVVLkpD2RdZ9vP947YjfUi35I=", "gMO1eerC2tWT06IAvWpm3FOCDFeyEF3LM0LtHhKfOoo=", "/vabD7l2xA7eFWOOxva/2IAA/sWUI8EdfYvFtzawcL8=", "f/g8fKToLBfPmDAEsoFC7FChJd+Qn8MZ1RNxWjLMqQ8=", "VIe8FMhiSv5VHKxUwxY2nZs6+2LOLbQiJwZWHOv7hC4=", "DB3QV1x1zY8Crb7MA/toE8KGxR5CJVHMyOm0mQ0X4Eo=", "J6OX1r+OdcuWSZ0CtYyUUdvdp5Gdi0ryglWEllCnZi8=", "c7UfbXnV5Qo4WmPTnwfYoGUH6Vf4wW/OLfleMWTGT6E=", "WRyXoeg0V+VS8S6YcK9b0Pkbf3baVPH2GXOUL1jaEuc=", "4hToC1BUhNw1jUzzBYYVjXLizFMoxJgTL8MDaB+CHHI=", "vulTqQKVPirya2yW925qty+uQYgscxVWUFVh7eyA2jA=", "nDwIe6kSzBVZV5VE9jFiqgzo65WfMYwrtCbcMMy+iUw=", "3RqMBTVH0v+192EdMVVm8NjCnCl7c6CsJ4HumhBqGv8=", "UN8yV90ZY7zcxcpVNEu+539KXyG3SaxIZGMjQlh0R8s=", "ICXl4zPNbZQdK+OnE1j8mw/06DM8ZxxGjSm4+A9dOho=", "xv1usMJM88KzdPDHpf90hs5ptULDkrXaXdzwrMH2gug=", "CtFzfKNcwr8dCJY+PabzcWBhh6CJNkUqBvA2ujphYlY=", "IYe3QIOtymc/ck3p/UpsUzYyKParZROmeTwx7NZ5PKg=", "KrsiCnoDtoqNhjfglWe39vp8NIRr+PVRRcroUHjac+s=", "bPiXlOupdorK232Ie5y7XJRV/RU2ufKjTC2ywwl8WpM=", "6u4h1JEvXIazLSTgPNDqxyUJ8ZyZcT+QTZSJdlpbx5M=", "KtRAVk9UdnT+xPzBhrhc38WtKW8hMHYKfWMNCq2NR/o=", "dtGasIuVc6aFYAFEw5VfRlpniERgu+ZW+QEUSnq2jzc=", "DASd6Qsrs01BYrqJ/gYJ3yOsWSrUx0jiw5j0dPzcIlk=", "mLkPxM5Rr9cehjodU0luEb0cVLd1bs3nb2jFI9mMYoI=", "A68P6RzHc+XKbEvy16CXgwEn2zXN4+CJnlDDDKvj0uA=", "ifqXRhnWBCQpEVlytSe5U0GMSKfTyodyv49uJ9mymts=", "GN7SMpcQ57LwganPa5BOyleaw34jgFeaS7XC/rEA+HY=", "9lXiLLUf+IDz1sUpWHLFbwcX6bQlqN2rIaJA7dAiHmg=", "+SZp7okjE6wFpY9ROIpBObx08Tq9uEQ6/2ttbSIWfhs=", "i/bwu9/cd/HhYJom+aIqNoPT+rjDv255fXbrGNZy0ik=", "wzueiv9V9PSFYwObD5NHGeC7GNMBJhJ2xbelw01gr7g=", "q9Eu4wng3TDEnRnrcz63XnErUWXdA9Uwc4UJY12PdXs=", "Q69Dj2HoKlv//7lqxgwt+AntPFznXGZG8+7bI9zQCio=", "nlNyIy15qe1L+JwFP7W12zOAu5bC2lvUGRdj3VXtJ68=", "ryN8V7VKL7zSU1td/dSN0wn8FehAnT6G28mJJkBet74=", "cRNgwy9xpLIOOPEzZIybp9SdDExhT7kl2Vuc40yRZA8=", "o2dMEjbksDqTcFNslElde59MhDgeh9SSEOpXYM4c5l0=", "TDG6BULEnKCOhHnGndggS+s6HkoVWdfOBaNH7BslLbc=", "0Vqw3//5aLYpUL5Wp/CPVZp4F6fVu3FYUPF7hOi3unk=", "Ukw/5hj4gAtE1Rrq6xKjJRczeE0BJab6oWH1I8C0J6I=", "R+y6YFadAqXDsk0YG5ArqCIsxG6VJPCYN2QjOrMzDyk=", "ET94LwEDq7yCLXM6ymvSwmwryK4lvoEKTKAnYnpwUAc=", "dk7cickQa3Q+r31QoROwwta9TUAwU7ijHM1cBvZObjg=", "dpZK87OnmSpxr0xQjcpJfj727/EYtevzdwT7OwDBans=", "iva109JXVqBKGbV1Ulkoux3tiVa7zanko9QtjyTVbTY=", "5WD3lXp7y/CWQu4UhoWOk9DHJONH0/HqL1G91gbLFU4=", "n2OC851gHga6LKLItXuJKgzYR/OWmp4F/1wWKvyBtzE=", "k0fOMR47QsN2mobBi8G0Dq+RP/JupU/aByobdLqnwpg=", "wQ44mvMVQxQzSZn3u8lC4xZ5W0ZJQ1JajlHw+ob/+wM=", "929uhJr5A5q5cZwULKvS38TKZBn03VijP3qM+3qK3TY=", "55zzL+RBAF+OtMii8JN8dRhUIaOgkPNhXHWutrecsfI=", "IkO9t8/eZp30IA1TK2glGKzcL4nqD6KWKPU6vWjzIm8=", "vDGf/ktyJSebVCPE5/VwSH4l2ua2rw5AtP8XJD4l3vE=", "EUGhWu0JEWxGoitm09EyvzGKusnk2vOGXTG1RGEP7ws=", "3eeFKqfovqUWlTNX9maYbivndMBGM5b/Xj5pPOUa4ps=", "zIkD+6W+xrPzC/T0IUqcpwoeA69KiVaPjQXi9BTzK+Q=", "tDWDe9BNaNSCgBBH9iyNQY9H162+O89bbQu0WJTFA/I=", "B3SkRD3hcZpmWrxRi0ImOxsZRapebo+eOLKMMGPy31Q=", "fU3oykmJ01+BxTFfPfB0fynZc2j8q0OaqQT1YBXGfiQ=", "FmYgByYBBFgTSHubwi+f12Vabq3ZNZgRTC6Lc3Xx4TA=", "XpWa1cNSGBVr7BU2+wM9yKoS4t4jYwreakwKKLv8eZQ=", "5xpXOiEaQHO1RrBx/d/yWSE8NvT3pCnimKQDGmv/qaY=", "WCSgfGurMOr2jQSQYrNWUxNXFdTb+QTmepL1G14H1sY=", "lBUUsg56w7TSEV9ofA7FjyWHCRdsPhsDrUDTUYg/9do=", "HSQtbjONiL6+2LcaTEjgrSxyPxjWKFERwFE+DgTQY7U=", "KQO0FQzf9F/5Kxx0RoN7CIlAlk/lj03pg45AiytauRI=", "/+hoyWnTw/BRyoiONWQ+cnIqUkoOeAIsCvTb2qpE7ng=", "HXIcXZ+22XE5Xfdt8fvuquVeZQb+Ml6XLMfRwa5Rzf4=", "jgL6gNvWUqUxJfLSFx8x6FPEC6DVgL1zIdS5xVnm4e8=", "tQ6cqGUWTuO29oD7W4hB+dT2XuJt46HFPdRPP1aVobo=", "MLmhARI/DOgPk88Y09QKPR+KQAS7/m/mC1MF4qwzMOY=", "3p2NrRxIRBAVB8LFofr1NANktVytTw8PqnUlmDT7Zd4=", "Fm/CTw9VUb2DSyi3qwN9Fa9ZHlJZR5KBL/SrxerVeUA=", "S+XiR1Vv5vAvTGPXyJbeaJvw9iqEjmg92FSqPFvil3U=", "sD3bBVfJ239ULzJy9pNyPzF66GS9DfsR2kyYRLZe8OA=", "o0gS+K/gKEXDzm+S+4eRn+/ZSF4EbWoe5CokahFB540=", "IhxSYLm/Ymc+mLS0nUrjD2nX9cLBUrUzrfru8qjwknQ=", "GCPDkLwhEE3zQFl15/3SpctucGFEVzSHwsr+g/+hkLk=", "nqLSPIgTcksVi/oD7r9CaZF3zSoJuEpFHUhuoud9Wk0=", "Cd2Mt1kj3G5nhrQic8Wpui0kRonLIQGRgrOuvlQd4A0=", "toWitIAzDK6+A1N5mXc85OFARXmVd11cktPRUansVMg=", "alkVVZdDcagXNhukPPI2Xz/JhmAaSk9a0VzWcjtjing=", "PXPkUiO7InYdRnhLQaFY8h+uFSsbKisML5w+CRtVXdc=", "VNOHnR6b1UOOLFMeHmicpw5ruhOLGJU3XVL/rwIxABQ=", "sx2UefEHzp4MZfSxndAbGJZq1nXpVVhMmrPo7h0vOjk=", "Hdxe09i8o6dw9d+VIq9rEzu8GykZBdfeLM0EE/ERT80=", "eHMxeGcol+0KR4n+JWqL0CXQBNfWjsOVbr9EMRUS/Oo="]};
     const size = 256 * 1024;
     const waiting = new Set(), problems = new Map();
     const banner = $('connection'), again = $('reconnect');
@@ -769,8 +750,6 @@ function installDownloads(config) {
 
     async function* chunks(url, init, retry) {
         const abort = new AbortController();
-        const stop = () => abort.abort();
-        init?.signal?.addEventListener('abort', stop);
         let timer, reader;
         function watch() {
             clearTimeout(timer);
@@ -808,7 +787,6 @@ function installDownloads(config) {
             }
         } finally {
             clearTimeout(timer);
-            init?.signal?.removeEventListener('abort', stop);
             document.removeEventListener('visibilitychange', watch);
             abort.abort();
             if (reader) reader.cancel().catch(() => {});
@@ -818,17 +796,9 @@ function installDownloads(config) {
     function receive(url, init, kind, length) {
         let sent = 0, failures = 0, round = generation;
         const checks = hashes[kind];
-        // A worker can fail after transfer. Retire its pending retry and
-        // notice before the standard engine starts new downloads.
-        const signal = init?.signal;
-        signal?.addEventListener('abort',()=>{
-            problems.delete(kind);
-            resume();
-            refresh();
-        },{once:true});
         return new ReadableStream({
             async start(controller) {
-                while (!signal?.aborted) {
+                for (;;) {
                     try {
                         let block = new Uint8Array(Math.min(size, length-sent));
                         let skip = sent, used = 0;
@@ -845,7 +815,6 @@ function installDownloads(config) {
                                 const digest = await crypto.subtle.digest('SHA-256',block);
                                 if (btoa(String.fromCharCode(...new Uint8Array(digest))) !== checks[sent/size])
                                     throw Error('Wrong block');
-                                if (signal?.aborted) return;
                                 sent += block.length;
                                 controller.enqueue(block);
                                 if (problems.delete(kind)) refresh();
@@ -855,15 +824,10 @@ function installDownloads(config) {
                             }
                             // All bytes, including the final partial block,
                             // are verified even if the last packet lacks a trailer.
-                            if (sent === length) {
-                                controller.close();
-                                init?.onVerified?.();
-                                return;
-                            }
+                            if (sent === length) { controller.close(); return; }
                         }
                         throw Error('Short download');
                     } catch (error) {
-                        if (signal?.aborted) return;
                         if (round !== generation) {
                             round = generation;
                             failures = 0;
@@ -996,7 +960,7 @@ function installDownloads(config) {
 	// the complete scene. Godot maps pointers using the canvas/client ratio.
 	function fitTouchCanvas() {
 		var canvas = $('canvas'), w = stage.clientWidth, h = stage.clientHeight;
-		if (!w || !h || canvas.dataset.worker) return;
+		if (!w || !h) return;
 		var scale = window.devicePixelRatio || 1;
 		if (w > h) scale = Math.max(scale, 2320 / w, 1080 / h);
 		var width = Math.round(w * scale), height = Math.round(h * scale);
@@ -1193,294 +1157,8 @@ function installPacks(engine) {
 		}
 	});
 
-	// A separate canvas lets us abandon a failed worker without transferring
-// or detaching the normal Godot canvas. The old path stays usable.
-async function tryWorker(config, engine) {
-    if (!window.ResizeObserver || !window.OffscreenCanvas || !HTMLCanvasElement.prototype.transferControlToOffscreen ||
-            !window.AudioWorkletNode || !window.Worker || !await opening.eligible) return false;
-    let worker, cancelled = false, taken = false, disconnect, audio, timer, observer;
-    const surface = document.createElement('canvas');
-    surface.tabIndex = 0;
-    surface.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;outline:0;touch-action:none';
-    const asset = $('sts-engine').src;
-    // The private standalone page carries the same engine inline.
-    let url = asset;
-    try {
-        if (asset.startsWith('data:')) url = URL.createObjectURL(await (await fetch(asset)).blob());
-        worker = new Worker(url);
-    } catch { return false; }
-    finally { if (url!==asset) URL.revokeObjectURL(url); }
-
-    // Only dispatch gameplay input after ownership changes. Hold events
-    // arriving during the round trip until the ordered replay is complete.
-    const events = new AbortController();
-    const pending = [];
-    let sending = false, lastPads, padFrame;
-    function send(message) {
-        if (sending) worker.postMessage(message);
-        else pending.push(message);
-    }
-    function dimensions() {
-        return {width:stage.clientWidth || innerWidth,height:stage.clientHeight || innerHeight,
-            touch,dpr:devicePixelRatio || 1,screen:{width:screen.width,height:screen.height}};
-    }
-    const resize = () => worker.postMessage({size:dimensions()});
-    const listen = (node,kind,fn) => node.addEventListener(kind,fn,{passive:false,signal:events.signal});
-    const globalEvents = ['mouseup','pointermove','blur'];
-    function forward(e) {
-        if (!taken) return;
-        const fields = {};
-        for (const key of ['altKey','shiftKey','metaKey','ctrlKey','code','key','repeat','button',
-            'clientX','clientY','movementX','movementY','pressure','deltaMode','deltaX','deltaY']) {
-            if (key in e) fields[key] = e[key];
-        }
-        if (e.changedTouches) fields.changedTouches = Array.from(e.changedTouches,
-            ({identifier,clientX,clientY})=>({identifier,clientX,clientY}));
-        if (e.cancelable && e.type!=='pointermove' && !e.metaKey && !e.ctrlKey) e.preventDefault();
-        send({event:e.type,global:globalEvents.includes(e.type),fields});
-    }
-    // Only suppress the specific controls that acted on the opening
-    // board. A held trigger on a second device must not disable the pad.
-    const held = new Map();
-    function readPad(p,index) {
-        if (!p) { held.delete(index); return null; }
-        const axes = Array.from(p.axes || []);
-        const buttons = Array.from(p.buttons,b=>({value:b.value,pressed:b.pressed}));
-        if (lastPads===undefined && p.mapping==='standard') {
-            held.set(index,{id:p.id,buttons:buttons.map(b=>b.pressed),
-                axes:axes.slice(0,2).map(v=>Math.abs(v)>.5)});
-        }
-        const mask = held.get(index);
-        if (mask && mask.id===p.id) {
-            buttons.forEach((b,i)=>{
-                if (!b.pressed) mask.buttons[i]=false;
-                if (mask.buttons[i]) { b.value=0; b.pressed=false; }
-            });
-            axes.forEach((v,i)=>{
-                if (Math.abs(v)<=.5) mask.axes[i]=false;
-                if (mask.axes[i]) axes[i]=0;
-            });
-        }
-        return {id:p.id,index,mapping:p.mapping,connected:p.connected,buttons,axes};
-    }
-    function watchPads() {
-        let values;
-        try { values = Array.from(navigator.getGamepads(),readPad); } catch { return; }
-        const key = JSON.stringify(values);
-        if (key!==lastPads) send({pads:values});
-        lastPads = key;
-        padFrame = requestAnimationFrame(watchPads);
-    }
-    function ownInput() {
-        taken = true;
-        const controls = ['mousedown','wheel','touchstart','touchend','touchcancel','touchmove'];
-        for (const kind of controls) listen(surface,kind,forward);
-        for (const kind of globalEvents) listen(window,kind,forward);
-        for (const kind of ['keydown','keyup']) listen(surface,kind,forward);
-        listen(surface,'contextmenu',e=>e.preventDefault());
-        $('planning').style.pointerEvents='none';
-        surface.focus({preventScroll:true});
-        watchPads();
-    }
-
-    // Reuse the first-gesture AudioContext. Godot's own Web sample driver
-    // still handles every loop, volume change, pitch change and completion.
-    const deferred = [];
-    async function connectAudio(ctx) {
-        const base = config.executable;
-        await ctx.audioWorklet.addModule(base+'.audio.worklet.js');
-        if (cancelled) return;
-        const mix = new AudioWorkletNode(ctx, 'godot-processor', {outputChannelCount:[2]});
-        mix.connect(ctx.destination);
-        const driver = stsSampleDriver({error:console.error,allocString:id=>id,free:()=>{}})(
-            ctx, base+'.audio.position.worklet.js');
-        const active = new Set();
-        driver.setFinishedCallback(ended => {
-            active.delete(ended);
-            driver.removePlayback(ended);
-            worker.postMessage({ended});
-        });
-        const clock = setInterval(()=>{
-            if (active.size) worker.postMessage({positions:Array.from(active,
-                id=>[id,driver.getPlayback(id)?.getPlaybackPosition() || 0])});
-        },100);
-        const changed = () => worker.postMessage({state:ctx.state});
-        ctx.addEventListener('statechange',changed);
-        disconnect = () => {
-            clearInterval(clock);
-            ctx.removeEventListener('statechange',changed);
-            mix.disconnect();
-            driver.clear();
-        };
-        audio = (op,args=[]) => {
-            const [id,value,right,opts] = args;
-            switch (op) {
-                case 'resume': sound(activated && !document.hidden); break;
-                case 'buffer': {
-                    const buffer = ctx.createBuffer(2,value.length,ctx.sampleRate);
-                    buffer.copyToChannel(value,0);
-                    buffer.copyToChannel(right,1);
-                    driver.createStream(id,buffer,opts);
-                    break;
-                }
-                case 'volume': driver.getBus(id)?.setVolumeDb(value); break;
-                case 'mute': driver.getBus(id)?.setMute(value); break;
-                case 'send': driver.getBus(id)?.setSend(driver.getBus(value)); break;
-                case 'start': case 'pause':
-                    // If fallback wins, only its music should ever start.
-                    if (!done) deferred.push([op,args]);
-                    else driver.getPlayback(id)?.[op](value);
-                    break;
-                case 'setPitchScale': case 'setVolumes':
-                    driver.getPlayback(id)?.[op](...args.slice(1));
-                    break;
-                case 'createPlayback': active.add(id); driver.createPlayback(id,value); break;
-                case 'removePlayback': active.delete(id); driver.removePlayback(id); break;
-                case 'removeStream': case 'setBusSolo': case 'setBusCount':
-                case 'moveBus': case 'addBusAt': case 'removeBus': case 'clear':
-                    driver[op](...args);
-                    break;
-            }
-        };
-        const {sampleRate,baseLatency,outputLatency,state} = ctx;
-        worker.postMessage({audio:{sampleRate,baseLatency,outputLatency,state},port:mix.port},[mix.port]);
-    }
-
-    function nextPack() {
-        if (cancelled) return;
-        const key = stsPacks.next();
-        if (key==='wait') setTimeout(nextPack, 40);
-        else if (!key || key==='failed') worker.postMessage({pack:{key}});
-        // With a ready key, next() already called copyToFS below.
-    }
-
-    const copy = engine.copyToFS;
-    const configForWorker = {...config};
-    delete configForWorker.onProgress;
-    const view = $('canvas');
-    return new Promise(resolve=>{
-        function fallback(reason) {
-            if (cancelled) return;
-            cancelled = true;
-            clearTimeout(timer);
-            events.abort();
-            observer?.disconnect();
-            cancelAnimationFrame(padFrame);
-            worker.terminate();
-            disconnect?.();
-            delete window.stsPause;
-            engine.copyToFS = copy;
-            surface.remove();
-            if (done) {
-                view.id='canvas';
-                fail('The game stopped. Reload to play again.');
-                return;
-            }
-            console.warn('Using the regular game canvas.',reason);
-            if (taken) opening.restore(pending);
-            resolve(false);
-        }
-        function armTimeout() {
-            clearTimeout(timer);
-            if (!document.hidden && !done && !cancelled)
-                timer = setTimeout(()=>fallback('Engine startup timed out'),45000);
-        }
-        worker.onerror = e => { e.preventDefault(); fallback(e.message); };
-        worker.onmessageerror = () => fallback('Message transfer failed');
-        timer = setTimeout(()=>fallback('Worker unavailable'),5000);
-        worker.onmessage = async ({data})=>{
-            if (cancelled) return;
-            try {
-                if (data.error) return fallback(data.error);
-                if (data.supported) {
-                    clearTimeout(timer);
-                    // Transfer empty pipes before requesting a byte. If this
-                    // browser cannot transfer them, only the fallback fetches.
-                    const files = {}, sinks = {};
-                    for (const file of Object.keys(config.fileSizes)) {
-                        const {readable,writable} = new TransformStream();
-                        files[file] = readable;
-                        sinks[file] = writable;
-                    }
-                    const canvas = surface.transferControlToOffscreen();
-                    stage.insertBefore(surface,view);
-                    worker.postMessage({...dimensions(),canvas,config:configForWorker,files,
-                        clipboard:!!navigator.clipboard?.writeText,
-                        page:{protocol:location.protocol, origin:location.origin, pathname:location.pathname}
-                    },[canvas,...Object.values(files)]);
-                    listen(window,'resize',resize);
-                    observer = new ResizeObserver(resize);
-                    observer.observe(stage);
-                    const {signal} = events;
-                    // Start the watchdog when the network is finished. A
-                    // silent worker can leave pipeTo waiting indefinitely.
-                    let remaining = Object.keys(sinks).length;
-                    function onVerified() {
-                        if (--remaining || cancelled || done) return;
-                        listen(document,'visibilitychange',armTimeout);
-                        armTimeout();
-                    }
-                    await Promise.all(Object.entries(sinks).map(async ([file,sink])=>{
-                        const response = await fetch(file,{signal,onVerified});
-                        await response.body.pipeTo(sink,{signal});
-                    }));
-                    return;
-                }
-                if (data.progress) config.onProgress(...data.progress);
-                if (data.loaded) {
-                    await opening.ready;
-                    if (cancelled) return;
-                    if (!openingAudio || !window.stsTakeOrders) return fallback('Opening unavailable');
-                    await connectAudio(openingAudio);
-                    return;
-                }
-                if (data.audio) return audio(data.audio,data.args);
-                if ('cursor' in data) surface.style.cursor = data.cursor;
-                if (data.take) {
-                    const orders = window.stsTakeOrders();
-                    if (!orders) return fallback('No orders');
-                    ownInput();
-                    window.stsPause = () => send({pause:true});
-                    worker.postMessage({orders});
-                }
-                if (data.ready) {
-                    if (!taken || !data.accepted) return fallback('Orders refused');
-                    clearTimeout(timer);
-                    engine.copyToFS = (path,bytes)=>{
-                        const key = path.slice(5,-4);
-                        worker.postMessage({pack:{key,bytes}},[bytes]);
-                    };
-                    window.stsAccepted = data.accepted;
-                    window.stsWorker = true;
-                    view.style.display='none';
-                    view.id='spare';
-                    surface.id='canvas';
-                    surface.dataset.worker='true';
-                    openingAudio = null;
-                    window.stsReady();
-                    document.removeEventListener('visibilitychange',armTimeout);
-                    for (const call of deferred) audio(...call);
-                    deferred.length = 0;
-                    sending = true;
-                    for (const evt of pending) send(evt);
-                    pending.length = 0;
-                    resolve(true);
-                }
-                if (data.route) stsPacks.need(data.route);
-                if (data.needPack) nextPack();
-                if (data.packError) window.stsPackError();
-                if (data.copy) {
-                    let copied = false;
-                    try { await navigator.clipboard.writeText(data.copy); copied = true; } catch {}
-                    worker.postMessage({copied});
-                }
-            } catch (error) { fallback(error); }
-        };
-    });
-}
-
-	async function startGame() {
-		var config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "build/sts-7673b4290c", "experimentalVK": false, "fileSizes": {"build/sts-7673b4290c.pck": 4440496, "build/sts-7673b4290c.wasm": 32012415}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+	function startGame() {
+		var config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "build/sts-3ae588943a", "experimentalVK": false, "fileSizes": {"build/sts-3ae588943a.pck": 4440272, "build/sts-3ae588943a.wasm": 32012415}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
 		if (typeof Engine !== 'function') return fail('The game didn’t download. Check your connection.');
 		var missing = Engine.getMissingFeatures({ threads: false });
 		if (missing.length || typeof DecompressionStream !== 'function') {
@@ -1510,7 +1188,6 @@ async function tryWorker(config, engine) {
 		var boot;
 		if (window.stsPacks && stsPacks.first() && window.TransformStream && Base) {
 			opening = installOpening();
-			if (await tryWorker(config, engine)) return;
 			// Same parallel downloads and arguments as Engine.startGame, with a
 			// chance to finish a purchase before starting the blocking main call.
 			var pack = config.mainPack || config.executable + '.pck';
@@ -1529,7 +1206,7 @@ async function tryWorker(config, engine) {
 	}
 }());
 </script>
-<script id="sts-engine" src="build/sts-7673b4290c.js" defer></script>
+<script src="build/sts-3ae588943a.js" defer></script>
 </body>
 </html>
 
