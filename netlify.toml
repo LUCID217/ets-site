@@ -24,3 +24,21 @@
   for = "/play/solar-surfer/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Stop the Spuds: the same rule. The page is always checked; every file in
+# build/ has a hash in its name. netlify/edge-functions/stop-the-spuds-br.mjs
+# sends the engine and first pack compressed.
+[[headers]]
+  for = "/play/stop-the-spuds/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/play/stop-the-spuds/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/play/stop-the-spuds/build/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

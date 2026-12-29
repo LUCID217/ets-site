@@ -23,9 +23,10 @@
   var GAMES = {
     'orbit-rush': 'https://ets-orbit-rush.netlify.app/',
     'monster-fusion-tycoon': 'https://monsterfusion.ebontidestudios.com/',
-    'solar-surfer': '/play/solar-surfer/'
+    'solar-surfer': '/play/solar-surfer/',
+    'stop-the-spuds': '/play/stop-the-spuds/'
   };
-  var NAMES = { orbit: 'orbit-rush', orbitrush: 'orbit-rush', monster: 'monster-fusion-tycoon', monsterfusion: 'monster-fusion-tycoon', solar: 'solar-surfer' };
+  var NAMES = { orbit: 'orbit-rush', orbitrush: 'orbit-rush', monster: 'monster-fusion-tycoon', monsterfusion: 'monster-fusion-tycoon', solar: 'solar-surfer', spuds: 'stop-the-spuds', stopthespuds: 'stop-the-spuds' };
   var CODES = { tt: 'tiktok', yt: 'youtube', ig: 'instagram', fb: 'facebook', x: 'x', th: 'threads', dc: 'discord', rd: 'reddit' };
   var part = location.pathname.toLowerCase().split('/').filter(Boolean);
   var id = NAMES[part[0]], q = new URLSearchParams(location.search), lang = q.get('lang') || '';
@@ -58,6 +59,7 @@
 <noscript>
   <a href="https://ets-orbit-rush.netlify.app/">Play Orbit Rush free</a>
   <a href="https://monsterfusion.ebontidestudios.com/">Play Monster Fusion Tycoon free</a>
+  <a href="/play/stop-the-spuds/">Play Stop the Spuds free</a>
 </noscript>
 </body>
 </html>
