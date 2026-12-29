@@ -15,8 +15,8 @@ function showPlate(step=0){
 $('.prev').onclick=()=>showPlate(-1);
 $('.next').onclick=()=>showPlate(1);
 $('.gallery').onkeydown=e=>{if(e.key==='ArrowLeft')showPlate(-1);if(e.key==='ArrowRight')showPlate(1)};
-const art={'monster-fusion-tycoon':'panel-0.webp','cinderwrought':'panel-2.webp'};
-const order=['solar-surfer','monster-fusion-tycoon','orbit-rush'];
+const art={'cinderwrought':'panel-2.webp'};
+const order=['stop-the-spuds','solar-surfer','monster-fusion-tycoon','orbit-rush'];
 let list='live';
 function games(){
  const cards=$('#cards');
@@ -29,10 +29,7 @@ function games(){
   const card=element(cards,'article','game '+g.status);
   const poster=element(card,'div','poster '+g.id);
   const picture=element(poster,'img','');
-  picture.alt='';picture.src=art[g.id]?'/assets/img/'+art[g.id]:g.cover;
-  if(g.id==='monster-fusion-tycoon'){
-   const trio=element(poster,'img','trio');trio.src=g.art;trio.alt='';
-  }
+  picture.alt=ETS_ALT(g,0);picture.src=art[g.id]?'/assets/img/'+art[g.id]:g.cover;
   const genre=I.pick(g.text,'genre').split(' · ')[0];
   element(card,'span','tag',playable?genre:t(g.status==='future'?'pill.future':'soon.eyebrow'));
   title(element(card,'h3',''),g,'line');

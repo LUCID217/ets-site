@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Rush: play free in your browser</title>
+<meta name="description" content="Let go at the right moment and land on the next planet. One tap, no download.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a1c2a">
+<meta property="og:title" content="Orbit Rush: play free in your browser">
+<meta property="og:description" content="Let go at the right moment and land on the next planet. One tap, no download.">
+<meta property="og:url" content="https://ebontidestudios.com/orbit">
+<meta property="og:image" content="https://ebontidestudios.com/assets/img/og-orbit-rush.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon-64.png" type="image/png">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; background: #0a1c2a; color: #f9f5e9; font: 700 20px/1.4 system-ui, sans-serif; }
+  a { color: #f1cf96; }
+</style>
+<!-- The short game addresses (/orbit, /monster, ...; see _redirects) all serve this page. It counts one visit
+     (per session) and one play, then opens the game. The games' own sites don't count arrivals, so a plain
+     redirect would lose them. -->
+<script>
+(function () {
+  // Keep each address the same as the game's playUrl in assets/games.js (tests/short-links.test.mjs checks).
+  var GAMES = {
+    'orbit-rush': 'https://ets-orbit-rush.netlify.app/',
+    'monster-fusion-tycoon': 'https://monsterfusion.ebontidestudios.com/',
+    'solar-surfer': '/play/solar-surfer/',
+    'stop-the-spuds': '/play/stop-the-spuds/'
+  };
+  var NAMES = { orbit: 'orbit-rush', orbitrush: 'orbit-rush', monster: 'monster-fusion-tycoon', monsterfusion: 'monster-fusion-tycoon', solar: 'solar-surfer', spuds: 'stop-the-spuds', stopthespuds: 'stop-the-spuds' };
+  var CODES = { tt: 'tiktok', yt: 'youtube', ig: 'instagram', fb: 'facebook', x: 'x', th: 'threads', dc: 'discord', rd: 'reddit' };
+  var part = location.pathname.toLowerCase().split('/').filter(Boolean);
+  var id = NAMES[part[0]], q = new URLSearchParams(location.search), lang = q.get('lang') || '';
+  if (!id) { location.replace('/links/' + location.search); return; }
+
+  // Where they came from: /orbit/ig or ?ref= says so. Typed in with neither means it was read off a clip.
+  var ref = q.get('ref') || q.get('utm_source') || CODES[part[1]] || part[1] || (document.referrer ? '' : 'clip');
+  if (ref) { q.set('ref', ref); history.replaceState(null, '', location.pathname + '?' + q); }
+
+  try { lang = lang || localStorage.getItem('ets.lang') || ''; } catch (e) {}
+  var l = (lang || navigator.language || '').toLowerCase().split('-')[0];
+  window.ETS_I18N = { lang: { es: 'es', pt: 'pt-BR', id: 'id', 'in': 'id', ms: 'id', fil: 'fil', tl: 'fil' }[l] || 'en' };
+
+  var gone = false;
+  window.ETS_GO = function () {
+    if (gone) return; gone = true;
+    if (window.ETS_HIT) window.ETS_HIT('play', { game: id });
+    var u = new URL(GAMES[id], location.origin);
+    if (lang) u.searchParams.set('lang', window.ETS_I18N.lang);
+    u.searchParams.set('ref', window.ETS_REF || ref || 'direct');
+    location.replace(u.toString());
+  };
+  setTimeout(window.ETS_GO, 1500);   // the counter must never hold a player up
+})();
+</script>
+<script src="/assets/track.js"></script>
+<script>if (window.ETS_GO) window.ETS_GO();</script>
+</head>
+<body>
+<noscript>
+  <a href="https://ets-orbit-rush.netlify.app/">Play Orbit Rush free</a>
+  <a href="https://monsterfusion.ebontidestudios.com/">Play Monster Fusion Tycoon free</a>
+  <a href="/play/stop-the-spuds/">Play Stop the Spuds free</a>
+</noscript>
+</body>
+</html>
