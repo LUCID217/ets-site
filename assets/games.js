@@ -9,10 +9,11 @@
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.
+ *   wide      2:1 card art for /links/ and More games: nothing important along the bottom, where the lettering goes.
+ *             wideAlt: which ETS_ALTS line describes it, when it isn't the first
  *   logo      optional: the game's own lettering, assets/img/logos/<id>-stacked.webp (game page) and <id>-line.webp
  *             (cards, /links/), with each file's [width, height]. Without it the name shows in the studio font.
  *   video     optional 16:9 gameplay .mp4 for the game page (muted, loops).   poster: its 16:9 still
- *   art       optional cut-out (transparent) laid over the card art
  *   shots     16:9 action stills for the game page (optional)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
@@ -32,6 +33,7 @@ window.ETS_GAMES = [
     theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
+    wide: '/assets/img/covers/orbit-rush-wide.webp',
     video: '/media/games/orbit-rush.mp4',
     poster: '/assets/img/shots/orbit-rush-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),
@@ -96,6 +98,7 @@ window.ETS_GAMES = [
     theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
     logo: { stacked: [900, 477], line: [700, 190] },
     cover: '/assets/img/covers/solar-surfer.webp',
+    wide: '/assets/img/covers/solar-surfer-wide.webp',
     video: '/media/games/solar-surfer.mp4',
     poster: '/assets/img/shots/solar-surfer-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
@@ -145,11 +148,11 @@ window.ETS_GAMES = [
     privacy: '/privacy/monster-fusion-tycoon.html',
     theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
-    cover: '/assets/img/panel-0.webp',
+    cover: '/assets/img/covers/monster-fusion-card.webp',
+    wide: '/assets/img/covers/monster-fusion-wide.webp', wideAlt: 1,
     video: '/media/games/monster-fusion-tycoon.mp4',
     poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/monster-fusion-tycoon-' + n + '.webp'; }),
-    art: '/assets/img/mft-trio-2.webp',
     text: {
       en:      {
         name: "Monster Fusion Tycoon",
@@ -278,3 +281,54 @@ window.ETS_GAMES = [
     }
   }
 ];
+
+/* What each picture shows, for people who can't see it: [cover, poster, still 2, still 3, still 4, still 5].
+ * Change these whenever the pictures change. A missing language shows English. Read with ETS_ALT(game, number). */
+window.ETS_ALTS = {
+  'orbit-rush': {
+    en: ['A ball trails light as it flies from a big ringed red planet to a smaller green one', 'A ball in flight between two ringed planets, trailing light', 'RUSH: a planet bursts with gold light after a perfect landing', 'Two golden planets in front of a green and violet nebula', 'A landing in the Asteroid Belt, with a ringed gas giant behind', 'Two cherry blossom planets in a pink and violet sky'],
+    es: ['Una bola deja una estela de luz al volar de un gran planeta rojo con anillos a otro verde más pequeño', 'Una bola en vuelo entre dos planetas con anillos, dejando una estela de luz', 'RUSH: un planeta estalla en luz dorada tras un aterrizaje perfecto', 'Dos planetas dorados ante una nebulosa verde y violeta', 'Un aterrizaje en el Cinturón de Asteroides, con un gigante gaseoso con anillos detrás', 'Dos planetas de flor de cerezo en un cielo rosa y violeta'],
+    'pt-BR': ['Uma bola deixa um rastro de luz ao voar de um grande planeta vermelho com anéis para um verde menor', 'Uma bola voando entre dois planetas com anéis, deixando um rastro de luz', 'RUSH: um planeta explode em luz dourada depois de um pouso perfeito', 'Dois planetas dourados diante de uma nebulosa verde e violeta', 'Um pouso no Cinturão de Asteroides, com um gigante gasoso com anéis ao fundo', 'Dois planetas de flor de cerejeira em um céu rosa e violeta'],
+    id: ['Bola meninggalkan jejak cahaya saat terbang dari planet merah besar bercincin ke planet hijau yang lebih kecil', 'Bola melayang di antara dua planet bercincin dengan jejak cahaya', 'RUSH: planet memancarkan cahaya emas setelah pendaratan sempurna', 'Dua planet emas di depan nebula hijau dan ungu', 'Pendaratan di Sabuk Asteroid dengan planet gas bercincin di belakang', 'Dua planet bunga sakura di langit merah muda dan ungu'],
+    fil: ['Bolang may bakas ng liwanag na lumilipad mula sa malaking pulang planeta patungo sa mas maliit na berdeng planeta', 'Bolang lumilipad sa pagitan ng dalawang planetang may singsing', 'RUSH: sumabog sa gintong liwanag ang planeta matapos ang perfect na paglapag', 'Dalawang gintong planeta sa harap ng berde at lilang nebula', 'Paglapag sa Asteroid Belt, may higanteng planetang may singsing sa likod', 'Dalawang cherry blossom na planeta sa rosas at lilang langit']
+  },
+  'solar-surfer': {
+    en: ['A captain rides a solar-powered board under a golden sail, with the burning world Vox Ignis behind', 'The road turns gold in the Light zone, with pink clouds behind', 'A rider surfs a blue road of light towards the broken, burning world Vox Ignis', 'The Super Light zone: white lanes and a bright blue sky', 'The Shadow zone: a magnet and a line of coins ahead', 'The rider weaves between asteroids'],
+    es: ['Un capitán sobre una tabla solar bajo una vela dorada, con el mundo en llamas Vox Ignis detrás', 'El camino se vuelve dorado en la zona de Luz, con nubes rosas detrás', 'Un surfista recorre un camino azul de luz hacia Vox Ignis, un mundo roto y en llamas', 'La zona de Superluz: carriles blancos y un cielo azul brillante', 'La zona de Sombra: un imán y una fila de monedas por delante', 'El surfista esquiva asteroides'],
+    'pt-BR': ['Um capitão em uma prancha solar sob uma vela dourada, com o mundo em chamas Vox Ignis ao fundo', 'A estrada fica dourada na zona de Luz, com nuvens rosadas ao fundo', 'Um surfista percorre uma estrada azul de luz rumo a Vox Ignis, um mundo partido e em chamas', 'A zona de Superluz: faixas brancas e um céu azul brilhante', 'A zona de Sombra: um ímã e uma fila de moedas à frente', 'O surfista desvia de asteroides'],
+    id: ['Seorang kapten menaiki papan bertenaga surya di bawah layar emas, dengan dunia terbakar Vox Ignis di belakang', 'Jalan berubah emas di zona Terang, dengan awan merah muda di belakang', 'Peselancar melaju di jalan cahaya biru menuju Vox Ignis, dunia yang retak dan terbakar', 'Zona Super Terang: jalur putih dan langit biru cerah', 'Zona Bayangan: magnet dan deretan koin di depan', 'Peselancar menghindari asteroid'],
+    fil: ['Isang kapitan sa solar na board sa ilalim ng gintong layag, nasa likod ang nagliliyab na mundong Vox Ignis', 'Nagiging ginto ang daan sa Light zone, may rosas na ulap sa likod', 'Surfer sa asul na daan ng liwanag patungo sa basag at nagliliyab na Vox Ignis', 'Super Light zone: puting mga lane at maliwanag na asul na langit', 'Shadow zone: magnet at hanay ng mga barya sa unahan', 'Umiiwas ang surfer sa mga asteroid']
+  },
+  'monster-fusion-tycoon': {
+    en: ['A smiling teal water monster with big fin ears on the Fusion Chamber floor, bubbles all around', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'Fire, ice and water monsters together on the Meadow island', 'The Fusion Chamber: a fire parent and an ice parent, ready to fuse', 'The Sparring Ring: a water monster faces a flower lion', 'The Sparring Ring: a fire bird faces a snowy bull'],
+    es: ['Un monstruo de agua turquesa y sonriente, con grandes orejas de aleta, en la Cámara de Fusión, rodeado de burbujas', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Monstruos de fuego, hielo y agua juntos en la isla Pradera', 'La Cámara de Fusión: un padre de fuego y otro de hielo, listos para fusionarse', 'El Ring: un monstruo de agua frente a un león de flores', 'El Ring: un pájaro de fuego frente a un toro nevado'],
+    'pt-BR': ['Um monstro de água azul-turquesa sorridente, com grandes orelhas de barbatana, na Câmara de Fusão, cercado de bolhas', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Monstros de fogo, gelo e água juntos na ilha da Campina', 'A Câmara de Fusão: um pai de fogo e um de gelo, prontos para se fundir', 'O Ringue: um monstro de água encara um leão de flores', 'O Ringue: um pássaro de fogo encara um touro nevado'],
+    id: ['Monster air biru kehijauan yang tersenyum dengan telinga sirip besar di Ruang Fusi, dikelilingi gelembung', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Monster api, es, dan air bersama di pulau Padang Rumput', 'Ruang Fusi: induk api dan induk es siap digabungkan', 'Ring: monster air melawan singa bunga', 'Ring: burung api melawan banteng salju'],
+    fil: ['Nakangiting halimaw ng tubig na may malalaking palikpik na tainga sa Fusion Chamber, napapaligiran ng mga bula', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Mga halimaw ng apoy, yelo at tubig na magkakasama sa isla ng Meadow', 'Fusion Chamber: magulang na apoy at magulang na yelo, handa nang pagsamahin', 'Ring: halimaw ng tubig laban sa leon ng mga bulaklak', 'Ring: ibong apoy laban sa torong niyebe']
+  },
+  'stop-the-spuds': {
+    en: ['Dave in hi-vis flips a snag at the barbie while a potato boss waves a rubber stamp and a clerk runs with paperwork', 'Potatoes in suits march through the backyard past barbies, chip fryers and a Hills Hoist', 'The beach map: two boardwalks, a bus and a sandcastle', 'The showground map at dusk, with string lights and a Ferris wheel', 'The red dirt map, with an old petrol pump', 'The caravan park map at sunset, with a giant thong'],
+    es: ['Dave, con chaleco reflectante, voltea una salchicha en la barbacoa mientras un jefe patata agita un sello y un oficinista corre con papeles', 'Patatas con traje marchan por el patio entre barbacoas, freidoras y un tendedero', 'El mapa de la playa: dos pasarelas, un autobús y un castillo de arena', 'El mapa de la feria al anochecer, con luces y una noria', 'El mapa de tierra roja, con un viejo surtidor de gasolina', 'El mapa del parque de caravanas al atardecer, con una chancla gigante'],
+    'pt-BR': ['Dave, de colete refletivo, vira uma linguiça na churrasqueira enquanto um chefe batata agita um carimbo e um funcionário corre com papéis', 'Batatas de terno marcham pelo quintal entre churrasqueiras, fritadeiras e um varal', 'O mapa da praia: dois calçadões, um ônibus e um castelo de areia', 'O mapa da feira ao anoitecer, com luzes e uma roda-gigante', 'O mapa de terra vermelha, com uma velha bomba de gasolina', 'O mapa do parque de trailers ao pôr do sol, com um chinelo gigante'],
+    id: ['Dave dengan rompi terang membalik sosis di panggangan, bos kentang mengacungkan stempel, dan pegawai kentang lari membawa berkas', 'Kentang berjas berbaris di halaman belakang melewati panggangan, penggoreng, dan jemuran putar', 'Peta pantai: dua jalan papan, bus, dan istana pasir', 'Peta pasar malam saat senja dengan lampu dan bianglala', 'Peta tanah merah dengan pompa bensin tua', 'Peta taman karavan saat matahari terbenam dengan sandal raksasa'],
+    fil: ['Si Dave na naka-hi-vis, nagbabaligtad ng sausage sa ihawan habang may hawak na selyo ang boss na patatas at tumatakbo ang klerk na may mga papeles', 'Mga patatas na naka-suit na nagmamartsa sa bakuran, dumaraan sa mga ihawan, fryer at sampayan', 'Mapa ng dalampasigan: dalawang boardwalk, bus at kastilyong buhangin', 'Mapa ng perya sa dapit-hapon, may mga ilaw at Ferris wheel', 'Mapa ng pulang lupa, may lumang gasolinahan', 'Mapa ng caravan park sa paglubog ng araw, may higanteng tsinelas']
+  },
+  'cyber-dolls': {
+    en: ['Close-up of Anya: short silver hair, one blue eye and one amber eye'],
+    es: ['Primer plano de Anya: pelo plateado corto, un ojo azul y otro ámbar'],
+    'pt-BR': ['Close de Anya: cabelo prateado curto, um olho azul e outro âmbar'],
+    id: ['Anya dari dekat: rambut perak pendek, satu mata biru dan satu kuning'],
+    fil: ['Malapitang kuha kay Anya: maikling pilak na buhok, isang matang asul at isang amber']
+  },
+  'cinderwrought': {
+    en: ['A dieselpunk palace of smokestacks and spires under an orange sky, with an airship overhead'],
+    es: ['Un palacio dieselpunk de chimeneas y agujas bajo un cielo naranja, con un dirigible en lo alto'],
+    'pt-BR': ['Um palácio dieselpunk de chaminés e torres sob um céu laranja, com um dirigível no alto'],
+    id: ['Istana dieselpunk dengan cerobong dan menara di bawah langit jingga, dengan kapal udara di atas'],
+    fil: ['Palasyong dieselpunk na may mga tsimenea at tore sa ilalim ng kahel na langit, may airship sa itaas']
+  }
+};
+window.ETS_ALT = function (g, n) {
+  var a = window.ETS_ALTS[g.id] || {}, l = a[(window.ETS_I18N || {}).lang] || a.en || [];
+  return l[n] || '';
+};

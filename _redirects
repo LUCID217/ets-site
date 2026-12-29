@@ -17,17 +17,17 @@
 /rd   /links/?ref=reddit     302
 
 # Short game addresses, made to be read off a clip: ebontidestudios.com/orbit opens Orbit Rush itself.
-# go.html counts the visit and the play, then opens the game. /orbit/ig, /orbit/tt etc. also name the source.
-/orbit            /go.html  200
-/orbit/*          /go.html  200
-/orbitrush        /go.html  200
-/orbitrush/*      /go.html  200
-/monster          /go.html  200
-/monster/*        /go.html  200
-/monsterfusion    /go.html  200
-/monsterfusion/*  /go.html  200
-/solar            /go.html  200
-/solar/*          /go.html  200
+# share/<game>.html is go.html with that game's share picture: it counts the visit and the play, then opens the game. /orbit/ig, /orbit/tt etc. also name the source.
+/orbit            /share/orbit-rush.html  200
+/orbit/*          /share/orbit-rush.html  200
+/orbitrush        /share/orbit-rush.html  200
+/orbitrush/*      /share/orbit-rush.html  200
+/monster          /share/monster-fusion-tycoon.html  200
+/monster/*        /share/monster-fusion-tycoon.html  200
+/monsterfusion    /share/monster-fusion-tycoon.html  200
+/monsterfusion/*  /share/monster-fusion-tycoon.html  200
+/solar            /share/solar-surfer.html  200
+/solar/*          /share/solar-surfer.html  200
 # Stop the Spuds uses spuds.html: go.html with the game's own share picture and words.
 /spuds            /spuds.html  200
 /spuds/*          /spuds.html  200

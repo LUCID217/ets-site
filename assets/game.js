@@ -13,7 +13,7 @@ let at=0,video;
 const viewer=$('.viewer');
 function show(step){
  at=(at+step+shots.length)%shots.length;
- $('.viewer img').src=shots[at];$('.viewer img').alt=I.pick(g.text,'name')+' '+(at+1)+'/'+shots.length;
+ $('.viewer img').src=shots[at];$('.viewer img').alt=ETS_ALT(g,at+2)||I.pick(g.text,'name')+' '+(at+1)+'/'+shots.length;
 }
 function playing(){
  const b=$('.pause');if(!b)return;
@@ -33,13 +33,13 @@ function build(){
   b.onclick=()=>video.paused?video.play():video.pause();
   video.onplay=video.onpause=playing;
   // A video that can't load leaves its poster in place.
-  video.onerror=()=>{const p=element(box,'img','');p.src=g.poster;p.alt='';video.remove();b.remove()};
+  video.onerror=()=>{const p=element(box,'img','');p.src=g.poster;p.alt=ETS_ALT(g,1);video.remove();b.remove()};
   // Only runs while it's on screen: no battery spent on a video nobody sees.
   let held=still.matches;
   b.addEventListener('click',()=>{held=!video.paused});
   new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!held)video.play().catch(()=>{})}else video.pause()},{threshold:.15}).observe(video);
  }else{
-  const p=element(box,'img','');p.src=g.poster||g.cover;p.alt='';
+  const p=element(box,'img','');p.src=g.poster||g.cover;p.alt=ETS_ALT(g,g.poster?1:0);
  }
  const reel=$('[data-g-shots]');
  shots.forEach((src,i)=>{
@@ -66,17 +66,17 @@ function draw(){
  put('notifyTitle',I.t('game.notifyTitle',{name}));
  put('notifyText',I.t(live?'game.notifyText':'game.soonText',{name}));
  if(live)$('[data-g-play]').href=I.withLang(g.playUrl);
- $$('[data-g-shots] button').forEach((b,i)=>b.setAttribute('aria-label',t('game.shots')+' '+(i+1)));
+ $$('[data-g-shots] button').forEach((b,i)=>b.setAttribute('aria-label',t('game.shots')+' '+(i+1)+(ETS_ALT(g,i+2)?': '+ETS_ALT(g,i+2):'')));
  const how=I.pick(g.text,'how')||[], list=$('[data-g-how]');
  $('[data-g-how-wrap]').hidden=!how.length;list.replaceChildren();
  how.forEach(([a,b])=>{const li=element(list,'li','');element(li,'b','',a);element(li,'span','',b)});
  const more=$('[data-g-more]');more.replaceChildren();
  G.filter(x=>x!==g&&x.status==='live').forEach(x=>{
   const a=element(more,'a','');a.href=page(x);
-  const img=element(a,'img','');img.src=x.poster||x.cover;img.alt='';img.loading='lazy';
+  const img=element(a,'img','');img.src=x.wide||x.poster||x.cover;img.alt=ETS_ALT(x,x.wide?x.wideAlt||0:x.poster?1:0);img.loading='lazy';
   title(element(a,'span',''),x,'line');
  });
- if(video)playing();
+ if(video){playing();video.setAttribute('aria-label',ETS_ALT(g,1))}
 }
 $('[data-g-only]').hidden=!g;$('[data-g-missing]').hidden=!!g;
 if(g){build();onRender(draw)}
