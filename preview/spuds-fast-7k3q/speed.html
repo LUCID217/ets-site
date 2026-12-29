@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spuds download test</title>
+<body style="font:18px/1.5 sans-serif;padding:16px;background:#202638;color:#fff"><h1 style="font-size:22px">Download test</h1><p id="d"></p><pre id="o" style="font:16px/1.5 monospace;white-space:pre-wrap"></pre>
+<script>
+var o=document.getElementById('o'),n=navigator,out={};
+document.getElementById('d').textContent='touch check: '+matchMedia('(pointer: coarse)').matches+', touch points: '+n.maxTouchPoints+', '+(n.connection?n.connection.downlink+' Mbps guess':'');
+function show(){o.textContent=Object.keys(out).map(function(k){return out[k]}).join('\n\n')}
+function get(k,u,bust){var t=performance.now(),m=[],got=0,s=function(){return ((performance.now()-t)/1000).toFixed(1)+'s'};
+ return fetch(u,{cache:'no-store'}).then(function(r){var h=['cache-status','content-encoding','content-length','age'].map(function(x){return x+': '+r.headers.get(x)}).join(', ');m.push('answered '+s());var rd=r.body.getReader(),next=1;
+ return (function go(){return rd.read().then(function(x){if(x.done){m.push('all '+(got/1e6).toFixed(1)+' MB '+s());out[k]=k+': '+m.join(', ')+'\n'+h;show();return}
+  got+=x.value.length;if(m.length===1)m.push('first bytes '+s());while(got>=next*1024*1024&&next<=4){m.push(next+' MB '+s());next++}out[k]=k+': '+m.join(', ')+' ...\n'+h;show();return go()})})()})}
+var b='build/sts-b7e1e785d6.';
+Promise.all([get('Together: art',b+'pck.bin'),get('Together: engine',b+'wasm.bin')]).then(function(){return get('Alone: art',b+'pck.bin')}).then(function(){return get('Alone: engine',b+'wasm.bin')}).then(function(){out.z='FINISHED';show()});
+</script>
