@@ -51,6 +51,12 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
 
 To move a game from "coming soon" to playable, change its `status` to `'live'` and add its `playUrl`.
 
+## Stop the Spuds
+
+- The game is `play/stop-the-spuds/`, copied unchanged from its own repo: `BROTLI=1 bash tools/build_web.sh builds/web`. `GAME_COMMIT` says which commit. The `.br` files beside the engine and first pack must come with it.
+- **Swap the build:** delete `play/stop-the-spuds/`, copy the new `builds/web/` in its place, write the commit into `GAME_COMMIT`, run the tests. Nothing else names the build.
+- `spuds.html` is `go.html`, and `games/stop-the-spuds/index.html` is `games/game.html`, with the game's own share picture and words. Change the originals and these together (`tests/stop-the-spuds.test.mjs` checks).
+
 ## Add a new language
 
 1. Add it to `LANGS` at the top of `assets/i18n.js`, and teach `norm()` its browser codes.
@@ -80,8 +86,8 @@ Last deploy test: 2026-11-22.
 
 ## Social links and traffic counting
 
-- **Link-in-bio page:** `/links/` opens with a big picture button each for Monster Fusion Tycoon, Orbit Rush and Solar Surfer, so a viewer of any game's clip sees that game straight away. One tap starts the game. Any other live game gets a smaller button below, then the studio site, the email list and the social accounts. The three big buttons are written in `links/index.html` (`data-links-game`), their pictures are `assets/img/covers/*-wide.webp` (2:1). Every Play button counts as a play for its own game. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
-- **Short game addresses (for clips):** `ebontidestudios.com/orbit` opens Orbit Rush, `/monster` Monster Fusion Tycoon and `/solar` Solar Surfer (`/orbitrush` and `/monsterfusion` work too). They are short enough to read off a video. `go.html` counts one visit and one play, then opens the game. Typed in with no source, they count as `clip`. Add a platform code to name the source, e.g. `/orbit/ig` or `/orbit/tt`; `?ref=` works as well. To add a game: a pair of lines in `_redirects` and a line in each list in `go.html`.
+- **Link-in-bio page:** `/links/` opens with a big picture button each for Stop the Spuds, Monster Fusion Tycoon, Orbit Rush and Solar Surfer, so a viewer of any game's clip sees that game straight away. One tap starts the game. Any other live game gets a smaller button below, then the studio site, the email list and the social accounts. The four big buttons are written in `links/index.html` (`data-links-game`), their pictures are `assets/img/covers/*-wide.webp` (2:1). Every Play button counts as a play for its own game. Turn an account on in `assets/socials.js` (`on: true`) once it exists.
+- **Short game addresses (for clips):** `ebontidestudios.com/orbit` opens Orbit Rush, `/monster` Monster Fusion Tycoon, `/solar` Solar Surfer and `/spuds` Stop the Spuds (`/orbitrush`, `/monsterfusion` and `/stopthespuds` work too). They are short enough to read off a video. `go.html` counts one visit and one play, then opens the game. Typed in with no source, they count as `clip`. Add a platform code to name the source, e.g. `/orbit/ig` or `/orbit/tt`; `?ref=` works as well. To add a game: a pair of lines in `_redirects` and a line in each list in `go.html`.
 - **Tracked short links:** put these in each platform's bio so the site knows where people came from. They're set in `_redirects`.
 
   | Platform | Bio link |
