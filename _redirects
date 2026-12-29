@@ -28,3 +28,8 @@
 /monsterfusion/*  /go.html  200
 /solar            /go.html  200
 /solar/*          /go.html  200
+# Stop the Spuds uses spuds.html: go.html with the game's own share picture and words.
+/spuds            /spuds.html  200
+/spuds/*          /spuds.html  200
+/stopthespuds     /spuds.html  200
+/stopthespuds/*   /spuds.html  200
