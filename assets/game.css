@@ -32,7 +32,7 @@
 .how span{color:var(--silver)}
 .more{padding-top:clamp(56px,6vw,110px)}
 .more div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(14px,2vw,38px)}
-.more a{position:relative;border-radius:5px;overflow:hidden;aspect-ratio:16/7;box-shadow:0 0 0 1px #fbe6b92e}
+.more a{position:relative;border-radius:5px;overflow:hidden;aspect-ratio:2/1;box-shadow:0 0 0 1px #fbe6b92e}
 .more img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s}
 .more a:hover img{transform:scale(1.04)}
 .more a:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,#04101da8)}
