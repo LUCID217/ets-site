@@ -9,6 +9,8 @@
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.
+ *   wide      2:1 card art for /links/ and More games: nothing important along the bottom, where the lettering goes.
+ *             wideAlt: which ETS_ALTS line describes it, when it isn't the first
  *   logo      optional: the game's own lettering, assets/img/logos/<id>-stacked.webp (game page) and <id>-line.webp
  *             (cards, /links/), with each file's [width, height]. Without it the name shows in the studio font.
  *   video     optional 16:9 gameplay .mp4 for the game page (muted, loops).   poster: its 16:9 still
@@ -31,6 +33,7 @@ window.ETS_GAMES = [
     theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
+    wide: '/assets/img/covers/orbit-rush-wide.webp',
     video: '/media/games/orbit-rush.mp4',
     poster: '/assets/img/shots/orbit-rush-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),
@@ -95,6 +98,7 @@ window.ETS_GAMES = [
     theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
     logo: { stacked: [900, 477], line: [700, 190] },
     cover: '/assets/img/covers/solar-surfer.webp',
+    wide: '/assets/img/covers/solar-surfer-wide.webp',
     video: '/media/games/solar-surfer.mp4',
     poster: '/assets/img/shots/solar-surfer-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
@@ -145,6 +149,7 @@ window.ETS_GAMES = [
     theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
     cover: '/assets/img/covers/monster-fusion-card.webp',
+    wide: '/assets/img/covers/monster-fusion-wide.webp', wideAlt: 1,
     video: '/media/games/monster-fusion-tycoon.mp4',
     poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/monster-fusion-tycoon-' + n + '.webp'; }),
