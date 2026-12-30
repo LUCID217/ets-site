@@ -29,7 +29,8 @@ export default async (request) => {
 };
 
 export const config = {
-  path: ['/play/solar-surfer/build/ss-:build([0-9a-f]+).wasm', '/play/solar-surfer/build/ss-:build([0-9a-f]+).pck', '/play/solar-surfer/build/ss-:build([0-9a-f]+).js'],
+  path: ['/play/solar-surfer/build/ss-:build([0-9a-f]+).wasm', '/play/solar-surfer/build/ss-:build([0-9a-f]+).pck', '/play/solar-surfer/build/ss-:build([0-9a-f]+).js',
+    '/play/solar-surfer/build/engine-:build([0-9a-f]+).wasm'],
   method: 'GET',
   cache: 'manual',
   onError: 'bypass',
