@@ -1,0 +1,8 @@
+<!doctype html><meta name="robots" content="noindex"><title>Solar check</title><body style="margin:0;background:#333;color:#eee;font:11px/1.25 monospace"><div id="b" style="overflow:hidden;position:relative"></div><pre id="l" style="margin:4px;white-space:pre-wrap;word-break:break-all"></pre><script>
+const q=new URLSearchParams(location.search),foot=+q.get('foot')||0,f=document.createElement('iframe');
+function size(w,h){const s=Math.min(1,innerWidth/w,(innerHeight-foot)/h);f.style.cssText=`border:0;width:${w}px;height:${h}px;transform:scale(${s});transform-origin:0 0`;b.style.height=h*s+'px';}
+size(+q.get('w')||915,+q.get('h')||412);f.src=(q.get('page')||'ss-check')+'.html'+location.search;b.append(f);
+// turn=2.5:412x915,4:915x412 seconds after the page opens
+for(const p of (q.get('turn')||'').split(',').filter(Boolean)){const [t,z]=p.split(':');setTimeout(()=>size(...z.split('x').map(Number)),t*1000);}
+addEventListener('message',e=>{if(e.data.log)l.textContent=e.data.log.slice(-(+q.get('n')||60)).join('\n')});
+</script>
