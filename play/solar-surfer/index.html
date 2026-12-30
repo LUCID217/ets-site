@@ -1142,6 +1142,7 @@ window.ssPrograms = (function () {
 			real.linkProgram(p);
 			stats.own += 1;
 		}
+		gl.createShader = (type) => { const s = real.createShader(type); if (s) s.ssType = type; return s; };
 		gl.shaderSource = (s, text) => {
 			s.ssText = text;
 			s.ssNumber = known.get(text);
@@ -1154,7 +1155,9 @@ window.ssPrograms = (function () {
 		gl.attachShader = (p, s) => { (p.ssParts = p.ssParts || []).push(s); real.attachShader(p, s); };
 		gl.transformFeedbackVaryings = (p, names, mode) => { p.ssOutputs = [names, mode]; real.transformFeedbackVaryings(p, names, mode); };
 		gl.linkProgram = (p) => {
-			const [a, b] = p.ssParts || [];
+			// Godot hands over the fragment half first
+			const half = (type) => (p.ssParts || []).find((s) => s.ssType === type);
+			const a = half(gl.VERTEX_SHADER), b = half(gl.FRAGMENT_SHADER);
 			const entry = a && b && byParts.get(a.ssNumber + ',' + b.ssNumber + ',' + JSON.stringify(p.ssOutputs || null));
 			if (!entry || entry.taken) { ownBuild(p); return; }
 			if (entry.spare) {
@@ -1467,7 +1470,7 @@ const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
 const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-170a84f8926da0e2.wasm", 7905859], ["build/engine-b194818fbe5af42b.wasm", 7938158], ["build/engine-783eca615d5ce468.wasm", 4765412]]};
-const PROGRAMS = "build/programs-07c530ba0f9e305d.json";
+const PROGRAMS = "build/programs-ce3503d57d9c289b.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
 // A connection that breaks or goes silent is opened again and carries on from
