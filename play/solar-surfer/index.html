@@ -807,8 +807,11 @@ window.ssEngine = (function () {
 	async function bring(k) {
 		const [url] = info.parts[k - 1];
 		for (let tries = 0; !isIn(k); tries++) {
+			// A connection that goes quiet for good is let go and opened again
+			const abort = new AbortController();
+			const timer = setTimeout(() => abort.abort(), 90000 * (tries + 1));
 			try {
-				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default' });
+				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default', signal: abort.signal });
 				if (!answer.ok) throw new Error(url + ': ' + answer.status);
 				const part = await WebAssembly.compileStreaming(answer);
 				if (isIn(k)) return;
@@ -817,6 +820,8 @@ window.ssEngine = (function () {
 			} catch (e) {
 				console.warn(String(e));
 				await new Promise((r) => setTimeout(r, Math.min(15000, 1000 * 2 ** tries)));
+			} finally {
+				clearTimeout(timer);
 			}
 		}
 	}
