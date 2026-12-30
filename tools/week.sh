@@ -57,11 +57,11 @@ send)
   if git rev-parse -q --verify "origin/$BRANCH" >/dev/null && ! git merge-base --is-ancestor "origin/$BRANCH" origin/main; then
     git merge -q --no-edit "origin/$BRANCH" || stop "someone else changed the same lines this week. Sort out the files above, commit, then send again."; fi
   tests
-  git push -q --force-with-lease="$BRANCH" origin "$BRANCH" 2>/dev/null || git push -q origin "$BRANCH"
+  git push -q -u origin "$BRANCH"
   R=$(git remote get-url origin | sed -E 's#.*[:/]([^/]+/[^/]+)$#\1#; s#\.git$##')
-  n=$(gh api "repos/$R/pulls?state=open&head=${R%%/*}:$BRANCH" --jq '.[0].number // empty' 2>/dev/null || true)
+  n=$(gh api "repos/$R/pulls?state=open&head=${R%%/*}:$BRANCH" --jq '.[0].number // empty' 2>/dev/null | grep -E '^[0-9]+$' || true)
   [ -n "$n" ] || n=$(gh api "repos/$R/pulls" -f title="This week: games and website" -f head="$BRANCH" -f base=main -F draft=true \
-    -f body="Everything for this week's one merge. WEEKLY.md says how work gets in. Eugene merges when he is happy with the preview." --jq .number 2>/dev/null || true)
+    -f body="Everything for this week's one merge. WEEKLY.md says how work gets in. Eugene merges when he is happy with the preview." --jq .number 2>/dev/null | grep -E '^[0-9]+$' || true)
   if [ -n "$n" ]; then say "Preview, in a minute or two: https://deploy-preview-$n--ets-games.netlify.app/"; say "The merge: https://github.com/$R/pull/$n"
   else say "Pushed. Open the merge here: https://github.com/$R/compare/main...$BRANCH?expand=1"; fi ;;
 *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
