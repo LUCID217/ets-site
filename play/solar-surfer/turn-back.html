@@ -5,7 +5,7 @@ localStorage.clear(); indexedDB.deleteDatabase('/userfs');
 (() => { const m = window.matchMedia.bind(window); window.matchMedia = (q) => m(q.replace(/ and \(pointer: coarse\)/, '').replace('(pointer: coarse)', 'all')); })();
 </script><style>@media (orientation: portrait) { #ss-load-turn { display: block !important; } }</style><script>
 (() => {
-const opt = () => false, GPU = 200, realNow = () => performance.now(), moment = '';
+const opt = () => false, GPU = 20, realNow = () => performance.now(), moment = '';
 const hash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; return h || 1; };
 const seen = { programs: [], drawn: new Set(), settings: {}, builds: 0, buildsAt: [], errors: [] };
 const uniformsOf = (texts) => {
