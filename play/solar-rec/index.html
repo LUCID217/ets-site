@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head><script>
+if (/fresh=1/.test(location.search)) { localStorage.clear(); indexedDB.deleteDatabase('/userfs'); }
+</script>
+<script>
 (() => {
 const opt = () => false, GPU = 0, realNow = () => performance.now(), moment = '';
 const hash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; return h || 1; };
@@ -88,6 +91,29 @@ setInterval(() => {
 	const f = performance.getEntriesByType('resource').filter((r) => /build\/|story\/|music/.test(r.name)).map((r) => [r.name.split('/').pop().slice(0, 34), 'sent ' + r.encodedBodySize, 'full ' + r.decodedBodySize, Math.round(r.startTime) + '-' + Math.round(r.responseEnd), r.responseStatus].join(' '));
 	d.textContent = 'LOADCHECK cores ' + cores + ' enc ' + JSON.stringify(enc) + ' ' + JSON.stringify(T) + JSON.stringify(window.ssLoadTimes) + ' frames ' + frames + '\nprograms ' + JSON.stringify(window.ssPrograms?.stats) + '\nengine ' + JSON.stringify(window.ssEngine?.stats) + ' failure ' + window.ssLoad?.failureReason?.() + '\n' + f.join('\n') + '\nbuilds ' + seen.builds + ' glerrors ' + seen.errors.slice(0, 4).join('|') + '\nbad ' + bad.slice(0, 8).join('\n');
 }, 500);
+})();
+</script>
+<script>
+(() => {
+const r = WebAssembly.instantiateStreaming; let ex = null;
+const grab = (m) => { if (m.instance?.exports.$0) ex = m.instance.exports; return m; };
+WebAssembly.instantiateStreaming = (...a) => r.apply(WebAssembly, a).then(grab);
+const r2 = WebAssembly.instantiate; WebAssembly.instantiate = (...a) => r2.apply(WebAssembly, a).then(grab);
+const press = (code) => { for (const t of ['keydown', 'keyup']) (document.getElementById('canvas')).dispatchEvent(new KeyboardEvent(t, { code, key: code, bubbles: true, cancelable: true })); };
+const tap = (x, y, x2 = x, y2 = y) => { const c = document.getElementById('canvas'), o = (X, Y, b) => ({ clientX: X, clientY: Y, bubbles: true, cancelable: true, button: 0, buttons: b, pointerId: 1 }); c.dispatchEvent(new MouseEvent('mousemove', o(x, y, 0))); c.dispatchEvent(new MouseEvent('mousedown', o(x, y, 1))); window.dispatchEvent(new MouseEvent('mousemove', o(x2, y2, 1))); window.dispatchEvent(new MouseEvent('mouseup', o(x2, y2, 0))); };
+let n = 0; const keys = ['ArrowLeft', 'ArrowRight', 'Space', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Space', 'ShiftLeft'];
+setInterval(() => { if (!window.T?.done) return; n++;
+	if (n < 60) press(keys[n % keys.length]);
+	else if (n === 60 || n === 66) press('Escape');
+	else if (n < 130) { if (n % 3 === 0) tap(innerWidth * (0.1 + 0.8 * ((n * 7) % 10) / 10), innerHeight * (0.3 + 0.6 * ((n * 3) % 10) / 10)); if (n % 10 === 0) press('Enter'); if (n % 23 === 0) press('Escape'); }
+	else if (n < 200) press(keys[n % keys.length]);
+	if (n === 40) window.dispatchEvent(new Event('resize'));
+	if (n % 5) return;
+	let d = document.getElementById('rec'); if (!d) { d = document.createElement('pre'); d.id = 'rec'; d.style.cssText = 'position:fixed;bottom:0;right:0;z-index:99999;font:4px monospace;width:300px;word-break:break-all;white-space:pre-wrap'; document.body.appendChild(d); }
+	let bits = [], N = 0; for (; ex['$' + N]; N++) if (ex['$' + N].value) bits[N >> 3] = (bits[N >> 3] || 0) | (1 << (N & 7));
+	const b = new Uint8Array(Math.ceil(N / 8)); let c = 0; bits.forEach((v, k) => { b[k] = v; while (v) { c += v & 1; v >>= 1; } });
+	if (n >= 200) d.textContent = 'REC ' + N + ' ' + c + ' ' + btoa(String.fromCharCode(...b)) + ' END'; else d.textContent = 'recording ' + n + ' ' + c;
+}, 250);
 })();
 </script>
 
@@ -410,25 +436,11 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-95dbb34f35.js" defer></script>
+		<script src="build/ss-45ef03e0b4.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
 window.ssLoadTimes = {};  // for the ?perf=1 readout (web/ss-web.js)
-// Previews only, never the live site: how long the first load took, in the corner
-// for half a minute. "Files kept" means this browser had the engine already.
-function showLoadTime() {
-	if (!/^(deploy-preview-\d+--.*|localhost)$/.test(window.location.hostname || '')) return;
-	const t = window.ssLoadTimes, s = (ms) => (ms / 1000).toFixed(1) + ' s';
-	const engine = performance.getEntriesByType?.('resource').find((r) => /\/ss-\w+\.wasm$/.test(r.name));
-	const tag = document.createElement('div');
-	tag.textContent = 'Loaded in ' + s(t.ready) + (t.downloaded ? ' · download ' + s(t.downloaded) : '')
-		+ (engine ? (engine.transferSize ? ' · new files' : ' · files kept') : '');
-	tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:6px 10px;border-radius:6px;pointer-events:none;'
-		+ 'background:rgba(0,0,0,.7);color:#fff;font:14px/1.3 system-ui,sans-serif';
-	document.body.appendChild(tag);
-	setTimeout(() => tag.remove(), 30000);
-}
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
@@ -785,10 +797,7 @@ window.ssLoad = (function () {
 			try { sessionStorage.removeItem(RETRY_KEY); } catch (e) {}
 			bootPending = false;
 			ready = true;
-			if (!window.ssLoadTimes.ready) {
-				window.ssLoadTimes.ready = performance.now();
-				showLoadTime();
-			}
+			window.ssLoadTimes.ready = window.ssLoadTimes.ready || performance.now();
 			this.progress(1, 'Ready');
 			if (window.ssFirstRun) {
 				window.ssFirstRun = false;
@@ -914,11 +923,8 @@ window.ssEngine = (function () {
 	async function bring(k) {
 		const [url] = info.parts[k - 1];
 		for (let tries = 0; !isIn(k); tries++) {
-			// A connection that goes quiet for good is let go and opened again
-			const abort = new AbortController();
-			const timer = setTimeout(() => abort.abort(), 90000 * (tries + 1));
 			try {
-				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default', signal: abort.signal });
+				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default' });
 				if (!answer.ok) throw new Error(url + ': ' + answer.status);
 				const part = await WebAssembly.compileStreaming(answer);
 				if (isIn(k)) return;
@@ -927,8 +933,6 @@ window.ssEngine = (function () {
 			} catch (e) {
 				console.warn(String(e));
 				await new Promise((r) => setTimeout(r, Math.min(15000, 1000 * 2 ** tries)));
-			} finally {
-				clearTimeout(timer);
 			}
 		}
 	}
@@ -961,7 +965,7 @@ window.ssEngine = (function () {
 			const wrap = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 2, 7, 1, 1, 103, 1, 103, 0, 0, 7, 5, 1, 1, 103, 0, 0]);
 			const { g } = new WebAssembly.Instance(new WebAssembly.Module(wrap), { g: { g: gate } }).exports;
 			instance.exports.sstable.set(info.gate, g);
-			const w = setInterval(() => { if (window.ssLoadTimes.ready) { clearInterval(w); setTimeout(go, 1000); } }, 100);
+			go();
 		},
 	};
 }());
@@ -1199,8 +1203,7 @@ window.ssPrograms = (function () {
 				};
 			}
 		}
-		// A still screen (menu, pause, results): what the other screens need,
-		// while the player looks round. Never in a run.
+		// The menu is up: the run's own programs next, while the player looks round.
 		api.rest = () => { add(later); later = []; };
 	}
 	const api = { start, rest() {}, stats };
@@ -1312,9 +1315,6 @@ function installChambers(engine) {
             request(key, true);
         },
         next() {
-            // Asked for on still screens only (pause, results, menu), never in a run:
-            // the moment to build the graphics the other screens need.
-            if (window.ssLoadTimes?.ready) window.ssPrograms?.rest();
             const key = buffers.keys().next().value;
             if (!key) return '';
             engine.copyToFS('/tmp/' + key + '.pck', buffers.get(key));
@@ -1409,12 +1409,12 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-95dbb34f35","experimentalVK":false,"fileSizes":{"build/ss-95dbb34f35.pck":5395284,"build/ss-95dbb34f35.wasm":21852025},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-45ef03e0b4","experimentalVK":false,"fileSizes":{"build/ss-45ef03e0b4.pck":3116132,"build/ss-45ef03e0b4.wasm":41033647},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-2ac6eceaa6308c4a.wasm", 7905949], ["build/engine-501043a8c42f7887.wasm", 7942802], ["build/engine-3d4cc0f014ff3480.wasm", 4884479]]};
-const PROGRAMS = "build/programs-377f831746d97a37.json";
+const ENGINE_PARTS = null;
+const PROGRAMS = null;
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
 // A connection that breaks or goes silent is opened again and carries on from

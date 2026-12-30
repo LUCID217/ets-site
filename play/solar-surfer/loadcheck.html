@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head><script>
+if (/fresh=1/.test(location.search)) { localStorage.clear(); indexedDB.deleteDatabase('/userfs'); }
+</script>
+<script>
 (() => {
 const opt = () => false, GPU = 0, realNow = () => performance.now(), moment = '';
 const hash = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0; return h || 1; };
