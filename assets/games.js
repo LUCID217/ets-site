@@ -20,7 +20,8 @@
  *   music     optional: the track that plays quietly on the game's page (README: Game music)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
- *             hot (badge colour), glow (light behind the video), font (display font name; must be loaded in site.css)
+ *             hot (badge colour), glow (light behind the video), sky (four soft lights behind the game page: top left, top right,
+ *             bottom right, bottom left), font (display font name; must be loaded in site.css)
  *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
@@ -33,7 +34,7 @@ window.ETS_GAMES = [
     id: 'orbit-rush',
     status: 'live',
     playUrl: 'https://ets-orbit-rush.netlify.app/',
-    theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
+    theme: { glow: '#8a4bff', sky: ['#7d4df0', '#4f7dff', '#d65bd0', '#2a6fd0'], bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
     wide: '/assets/img/covers/orbit-rush-wide.webp',
@@ -100,7 +101,7 @@ window.ETS_GAMES = [
     id: 'solar-surfer',
     status: 'live',
     playUrl: '/play/solar-surfer/',
-    theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
+    theme: { glow: '#ff8a2a', sky: ['#6a44d8', '#d8507e', '#f08a3c', '#1f6fd6'], bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
     logo: { stacked: [900, 477], line: [700, 190] },
     cover: '/assets/img/covers/solar-surfer.webp',
     wide: '/assets/img/covers/solar-surfer-wide.webp',
@@ -153,10 +154,10 @@ window.ETS_GAMES = [
     featured: true,
     playUrl: MFT_URL,
     privacy: '/privacy/monster-fusion-tycoon.html',
-    theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
+    theme: { glow: '#1fd39a', sky: ['#9a68e0', '#f08fae', '#2fb8ac', '#4f7de0'], bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
     cover: '/assets/img/covers/monster-fusion-card.webp',
-    wide: '/assets/img/covers/monster-fusion-wide.webp', wideAlt: 1,
+    wide: '/assets/img/covers/monster-fusion-wide.webp',
     video: '/media/games/monster-fusion-tycoon.mp4',
     poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
     hd: [1920, 2560, 2560, 2560, 2560],
@@ -220,7 +221,7 @@ window.ETS_GAMES = [
     id: 'stop-the-spuds',
     status: 'live',
     playUrl: '/play/stop-the-spuds/',
-    theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    theme: { glow: '#8fbf3a', sky: ['#35a08a', '#d8ae45', '#84b83a', '#3a8fc4'], bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     logo: { stacked: [900, 530], line: [700, 155] },
     cover: '/assets/img/covers/stop-the-spuds-2.webp',
     wide: '/assets/img/covers/stop-the-spuds-wide.webp',
@@ -271,7 +272,7 @@ window.ETS_GAMES = [
     status: 'soon',
     cover: '/assets/img/covers/cyber-dolls-anya.webp',
     poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
-    theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    theme: { glow: '#ff2d6f', sky: ['#7a2fb8', '#d83a78', '#ff5f8f', '#3a3fb0'], bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
       en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
       es:      { genre: 'Shooter en tercera persona · Adultos', short: 'Un shooter en tercera persona para jugadores adultos. Lánzate desde la órbita, elige cómo aterrizas y lucha cuerpo a cuerpo contra monstruos y alienígenas.' },
@@ -311,11 +312,11 @@ window.ETS_ALTS = {
     fil: ['Isang kapitan sa solar na board sa ilalim ng gintong layag, nasa likod ang nagliliyab na mundong Vox Ignis', 'Tatlong kapitan na magkakatabi sa maliwanag na mga daan: William Kane, the Emissary at Jubari Quell', 'Tatlong kapitan na magkakatabi: Vol Kresh, Mary Korr at Silas ThorneVeil sa kanilang mga board', 'Tatlong kapitan na lumalayo sa maliwanag na mga daan, sinusundan ang mga gintong barya', 'Ang Black Market: mga kapitang ibinebenta sa tabi ng gulong ng kapalaran', 'Ang Exchange: ang gintong Dominion Sovereign, ang mga bit nito at ang tansong Marks']
   },
   'monster-fusion-tycoon': {
-    en: ['A smiling teal water monster with big fin ears on the Fusion Chamber floor, bubbles all around', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'A fire pegasus and an ice pegasus face each other on a snowy island', 'A rainbow-winged griffin meets a winged lion with a crystal mane on the beach', 'A crystal dragon spreads its wings over red rock', 'A clockwork phoenix faces a pegasus covered in flowers on a green island'],
-    es: ['Un monstruo de agua turquesa y sonriente, con grandes orejas de aleta, en la Cámara de Fusión, rodeado de burbujas', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Un pegaso de fuego y otro de hielo, cara a cara en una isla nevada', 'Un grifo de alas arcoíris frente a un león alado de melena de cristal en la playa', 'Un dragón de cristal extiende las alas sobre roca roja', 'Un fénix de relojería frente a un pegaso cubierto de flores en una isla verde'],
-    'pt-BR': ['Um monstro de água azul-turquesa sorridente, com grandes orelhas de barbatana, na Câmara de Fusão, cercado de bolhas', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Um pégaso de fogo e um de gelo, frente a frente em uma ilha nevada', 'Um grifo de asas arco-íris encontra um leão alado de juba de cristal na praia', 'Um dragão de cristal abre as asas sobre a rocha vermelha', 'Uma fênix mecânica encara um pégaso coberto de flores em uma ilha verde'],
-    id: ['Monster air biru kehijauan yang tersenyum dengan telinga sirip besar di Ruang Fusi, dikelilingi gelembung', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Pegasus api dan pegasus es berhadapan di pulau bersalju', 'Griffin bersayap pelangi bertemu singa bersayap dengan surai kristal di pantai', 'Naga kristal membentangkan sayap di atas batu merah', 'Phoenix mekanis berhadapan dengan pegasus penuh bunga di pulau hijau'],
-    fil: ['Nakangiting halimaw ng tubig na may malalaking palikpik na tainga sa Fusion Chamber, napapaligiran ng mga bula', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Pegasus ng apoy at pegasus ng yelo na magkaharap sa isla ng niyebe', 'Griffin na may pakpak na bahaghari, kaharap ang may pakpak na leon na kristal ang kiling sa dalampasigan', 'Dragong kristal na nakabuka ang mga pakpak sa ibabaw ng pulang bato', 'Mekanikal na phoenix, kaharap ang pegasus na puno ng bulaklak sa berdeng isla']
+    en: ['A white and blue ice pegasus with frosted wings stands on the glowing Fusion Chamber floor at sunset', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'A fire pegasus and an ice pegasus face each other on a snowy island', 'A rainbow-winged griffin meets a winged lion with a crystal mane on the beach', 'A crystal dragon spreads its wings over red rock', 'A clockwork phoenix faces a pegasus covered in flowers on a green island'],
+    es: ['Un pegaso de hielo blanco y azul, con alas escarchadas, sobre el suelo brillante de la Cámara de Fusión al atardecer', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Un pegaso de fuego y otro de hielo, cara a cara en una isla nevada', 'Un grifo de alas arcoíris frente a un león alado de melena de cristal en la playa', 'Un dragón de cristal extiende las alas sobre roca roja', 'Un fénix de relojería frente a un pegaso cubierto de flores en una isla verde'],
+    'pt-BR': ['Um pégaso de gelo branco e azul, com asas geladas, no piso brilhante da Câmara de Fusão ao pôr do sol', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Um pégaso de fogo e um de gelo, frente a frente em uma ilha nevada', 'Um grifo de asas arco-íris encontra um leão alado de juba de cristal na praia', 'Um dragão de cristal abre as asas sobre a rocha vermelha', 'Uma fênix mecânica encara um pégaso coberto de flores em uma ilha verde'],
+    id: ['Pegasus es putih dan biru dengan sayap berembun beku di lantai Ruang Fusi yang bercahaya saat senja', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Pegasus api dan pegasus es berhadapan di pulau bersalju', 'Griffin bersayap pelangi bertemu singa bersayap dengan surai kristal di pantai', 'Naga kristal membentangkan sayap di atas batu merah', 'Phoenix mekanis berhadapan dengan pegasus penuh bunga di pulau hijau'],
+    fil: ['Puti at asul na pegasus ng yelo na may nagyeyelong mga pakpak sa kumikinang na sahig ng Fusion Chamber sa takipsilim', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Pegasus ng apoy at pegasus ng yelo na magkaharap sa isla ng niyebe', 'Griffin na may pakpak na bahaghari, kaharap ang may pakpak na leon na kristal ang kiling sa dalampasigan', 'Dragong kristal na nakabuka ang mga pakpak sa ibabaw ng pulang bato', 'Mekanikal na phoenix, kaharap ang pegasus na puno ng bulaklak sa berdeng isla']
   },
   'stop-the-spuds': {
     en: ['Dave in hi-vis flips a snag at the barbie while a potato boss waves a rubber stamp and a clerk runs with paperwork', 'Potatoes in suits march through the backyard past barbies, chip fryers and a Hills Hoist', 'The beach map: two boardwalks, a bus and a sandcastle', 'The showground map at dusk, with string lights and a Ferris wheel', 'The red dirt map, with an old petrol pump', 'The caravan park map at sunset, with a giant thong'],

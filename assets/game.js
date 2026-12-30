@@ -30,25 +30,33 @@ function playing(){
 }
 function build(){
  document.body.style.setProperty('--glow',g.theme&&g.theme.glow||'#2b6d8a');
- $('.backdrop').style.setProperty('--still','url("'+(g.hd?named(g.poster,'-640'):g.poster||g.cover)+'")');
+ // Drawn light, not a blurred picture: a small picture stretched over a wide monitor shows its compression blocks.
+ (g.theme&&g.theme.sky||[]).forEach((c,i)=>$('.backdrop').style.setProperty('--sky'+(i+1),c));
  const box=$('[data-g-screen]');
- const big=g.hd&&innerWidth>900&&box.clientWidth*devicePixelRatio>1000;
+ // Every computer gets the big film: the small one is for phones and tablets.
+ const big=g.hd&&innerWidth>900;
  if(g.video){
   video=element(box,'video','');
   Object.assign(video,{muted:true,loop:true,playsInline:true,poster:big?named(g.poster,'-hd'):g.poster,preload:'none'});
   video.setAttribute('muted','');video.setAttribute('playsinline','');
-  video.src=big?named(g.video,'-hd'):g.video;
   const b=element(box,'button','pause');b.type='button';
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M8 5v14M16 5v14"/><path class="go" d="M7 4 20 12 7 20Z"/></svg>';
   b.onclick=()=>video.paused?video.play():video.pause();
   video.onplay=video.onpause=playing;
   // A video that can't load leaves its poster in place.
-  video.onerror=()=>{const p=element(box,'img','');p.src=g.poster;p.alt=ETS_ALT(g,1);video.remove();b.remove()};
+  video.onerror=()=>{if(video.src.includes('-av1.')){video.src=film;if(!held)video.play().catch(()=>{});return}const p=element(box,'img','');p.src=g.poster;p.alt=ETS_ALT(g,1);video.remove();b.remove()};
   // Only runs while it's on screen: no battery spent on a video nobody sees.
   let held=still.matches;
   b.addEventListener('click',()=>{held=!video.paused});
   // It loads after the rest of the page.
-  const watch=()=>new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!held)video.play().catch(()=>{})}else video.pause()},{threshold:.15}).observe(video);
+  // The big film also comes in AV1, cleaner in dark colours and fast scenes. A browser that can't play it smoothly gets the H.264 one; phones always do.
+  const film=big?named(g.video,'-hd'):g.video;
+  const pick=async()=>{
+   let good=false;
+   if(big)try{const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.12M.10"',width:2560,height:1440,bitrate:14e6,framerate:60}});good=i.supported&&i.smooth}catch(e){}
+   video.src=good?named(film,'-av1'):film;
+  };
+  const watch=async()=>{await pick();new IntersectionObserver(([e])=>{if(e.isIntersecting){if(!held)video.play().catch(()=>{})}else video.pause()},{threshold:.15}).observe(video)};
   document.readyState==='complete'?watch():addEventListener('load',watch);
  }else{
   const p=element(box,'img','');if(g.hd)sizes(p,0,'(max-width:1080px) 100vw,60vw');else p.src=g.poster||g.cover;p.alt=ETS_ALT(g,g.poster?1:0);

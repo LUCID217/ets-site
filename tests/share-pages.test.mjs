@@ -18,7 +18,7 @@ test('the share pages are up to date (node tools/share-pages.mjs) and their pict
 
 test('every picture named in the game list exists, with alt text in all five languages', () => {
   for (const g of ETS_GAMES) {
-    const list = [g.cover, g.wide, g.poster, ...(g.shots || []), g.video, g.music, ...(g.hd ? [g.poster, ...g.shots].flatMap(s => ['-640', '-hd'].map(e => s.replace('.webp', e + '.webp'))) : []), ...(g.hd && g.video ? [g.video.replace('.mp4', '-hd.mp4')] : []), ...(g.logo ? ['stacked', 'line'].map(k => `/assets/img/logos/${g.id}-${k}.webp`) : [])].filter(Boolean);
+    const list = [g.cover, g.wide, g.poster, ...(g.shots || []), g.video, g.music, ...(g.hd ? [g.poster, ...g.shots].flatMap(s => ['-640', '-hd'].map(e => s.replace('.webp', e + '.webp'))) : []), ...(g.hd && g.video ? ['-hd', '-hd-av1'].map(e => g.video.replace('.mp4', e + '.mp4')) : []), ...(g.logo ? ['stacked', 'line'].map(k => `/assets/img/logos/${g.id}-${k}.webp`) : [])].filter(Boolean);
     for (const p of list) assert.ok(fs.existsSync(root + p.slice(1)), p);
     const need = g.shots ? 2 + g.shots.length : 1;
     for (const l of ['en', 'es', 'pt-BR', 'id', 'fil']) {

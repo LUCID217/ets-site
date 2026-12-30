@@ -3,7 +3,7 @@
 .gamepage .mast{background:linear-gradient(#071d30e6,transparent)}
 .gamepage .mast.docked,.gamepage .mast.open{background:#081c2bf7}
 .backdrop{position:absolute;z-index:-1;inset:0 0 auto;height:min(1100px,130vh);overflow:hidden;mask-image:linear-gradient(#000 35%,transparent)}
-.backdrop:before{content:"";position:absolute;inset:-60px;background:var(--still) center 30%/cover no-repeat;filter:blur(38px) saturate(1.2);opacity:.54}
+.backdrop:before{content:"";position:absolute;inset:0;opacity:.5;background:radial-gradient(ellipse 62% 78% at 6% 4%,var(--sky1),transparent),radial-gradient(ellipse 60% 74% at 96% 2%,var(--sky2),transparent),radial-gradient(ellipse 66% 70% at 86% 74%,var(--sky3),transparent),radial-gradient(ellipse 60% 66% at 14% 82%,var(--sky4),transparent)}
 .stage>*{min-width:0}
 .stage{padding-top:calc(var(--bar) + clamp(24px,3.4vw,62px));display:grid;grid-template-columns:minmax(300px,.82fr) 2fr;gap:clamp(18px,1.6vw,28px) clamp(26px,3.2vw,60px);align-items:center}
 .pitch .eyebrow{color:#ffe0a6;text-shadow:0 1px 4px #061420cc}
