@@ -1,4 +1,5 @@
 /* Ebon Tide Studios: a game's own page. Loads after tide.css. */
+.gamepage{overflow-x:clip}
 .gamepage .mast{background:linear-gradient(#071d30e6,transparent)}
 .gamepage .mast.docked,.gamepage .mast.open{background:#081c2bf7}
 .backdrop{position:absolute;z-index:-1;inset:0 0 auto;height:min(1100px,130vh);overflow:hidden;mask-image:linear-gradient(#000 35%,transparent)}
