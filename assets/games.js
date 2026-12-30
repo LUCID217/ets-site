@@ -106,7 +106,7 @@ window.ETS_GAMES = [
     wide: '/assets/img/covers/solar-surfer-wide.webp',
     video: '/media/games/solar-surfer.mp4',
     poster: '/assets/img/shots/solar-surfer-1.webp',
-    hd: [2560, 2560, 2560, 2560, 2560],
+    hd: [2560, 2560, 2560, 1772, 2228],
     music: '/media/music/solar-surfer.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
     text: {
