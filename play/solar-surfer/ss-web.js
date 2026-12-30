@@ -297,6 +297,17 @@
     window.addEventListener('click', go, true);
   }
 
+  // ?perf=1: when each step of the first load was over, in seconds from the tap
+  // that opened the page. Taken once each, so a photo of the readout is enough.
+  function loading() {
+    var t = window.ssLoadTimes || {}, p = window.ssPrograms && window.ssPrograms.stats, e = window.ssEngine && window.ssEngine.stats;
+    function s(ms) { return ms ? (ms / 1000).toFixed(1) : '…'; }
+    return 'load: downloaded ' + s(t.downloaded) + ' · engine on ' + s(t.engine) + ' · ready ' + s(t.ready) +
+      (e ? ' · rest of engine ' + s(e.inAt) + (e.early.length ? ' (waited ' + e.early.length + 'x)' : '') : '') +
+      (p && p.known ? '\nprograms: ' + p.given + ' ready-made, ' + p.promised + ' skipped, ' + p.kept + ' needed after all, ' + p.own + ' by Godot' +
+        (p.failed ? ', ' + p.failed + ' FAILED' : '') : '');
+  }
+
   function gpuName() {
     try {
       var c = document.getElementById('canvas');
@@ -359,7 +370,7 @@
         'frame ' + med.toFixed(1) + ' ms (90%: ' + p90.toFixed(1) + ' ms)\n' +
         'refresh ~' + Math.round(window.ssHz || (fast > 0 ? 1000 / fast : 0)) + ' Hz (screen; frame line = game frames)\n' +
         'canvas ' + (c ? c.width + 'x' + c.height : '?') + ' @' + (window.devicePixelRatio || 1).toFixed(2) + 'x\n' +
-        (window.ssPerfGodot || 'game: starting') + '\n' +
+        loading() + '\n' + (window.ssPerfGodot || 'game: starting') + '\n' +
         'gpu ' + gpu;
     }, 500);
   }

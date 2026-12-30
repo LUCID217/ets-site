@@ -53,3 +53,22 @@ test('Brotli copies go only to browsers that ask for them; anything odd gets the
     assert.equal(await ask('br'), undefined);
   } finally { globalThis.fetch = real; }
 });
+
+test('the rest of the engine: every part the page names is there, whole, and has its Brotli copy', async () => {
+  const { brotliDecompressSync } = await import('node:zlib');
+  const { config } = await import('../netlify/edge-functions/solar-surfer-br.mjs');
+  const html = fs.readFileSync(dir + 'index.html', 'utf8');
+  const info = JSON.parse(html.match(/const ENGINE_PARTS = (.*);/)[1]);
+  const programs = JSON.parse(html.match(/const PROGRAMS = (.*);/)[1]);
+  assert.ok(info.parts.length > 0);
+  for (const [file, bytes] of info.parts) {
+    const part = fs.readFileSync(dir + file);
+    assert.equal(part.length, bytes, file);
+    assert.ok(bytes < 8 * 1024 * 1024, 'Chrome will not build a bigger part at once');
+    assert.ok(brotliDecompressSync(fs.readFileSync(dir + file + '.br')).equals(part), file + '.br');
+    assert.ok(config.path.some((p) => new RegExp('^' + p.replace(/\./g, '\\.').replace(/:build\((.*?)\)/, '$1') + '$').test('/play/solar-surfer/' + file)), 'sent compressed');
+  }
+  const named = info.parts.map(([file]) => file.replace('build/', '')).sort();
+  assert.deepEqual(fs.readdirSync(dir + 'build').filter((f) => /^engine-.*wasm$/.test(f)).sort(), named, 'no part left over from an old build');
+  assert.ok(JSON.parse(fs.readFileSync(dir + programs, 'utf8')).programs.length > 60);
+});

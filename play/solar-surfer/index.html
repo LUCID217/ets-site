@@ -320,10 +320,11 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-45ef03e0b4.js" defer></script>
+		<script src="build/ss-95dbb34f35.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
+window.ssLoadTimes = {};  // for the ?perf=1 readout (web/ss-web.js)
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
@@ -680,6 +681,7 @@ window.ssLoad = (function () {
 			try { sessionStorage.removeItem(RETRY_KEY); } catch (e) {}
 			bootPending = false;
 			ready = true;
+			window.ssLoadTimes.ready = window.ssLoadTimes.ready || performance.now();
 			this.progress(1, 'Ready');
 			if (window.ssFirstRun) {
 				window.ssFirstRun = false;
@@ -687,6 +689,7 @@ window.ssLoad = (function () {
 				finishHide();
 				return;
 			}
+			window.ssPrograms?.rest();
 			advance.hidden = false;
 			loader.classList.add('ready');
 			hideTimer = setTimeout(beginHide, READY_GRACE_MS);
@@ -754,6 +757,343 @@ window.ssLoad = (function () {
 }());
 		</script>
 		<script>
+// The engine in parts. A start uses about a fifth of Godot's code, so the export
+// (tools/start/) puts that fifth and the engine's data in the first file, and the
+// rest in later ones that come in while the game is already starting. Nothing is
+// left out: a call into a later part is a jump through the engine's own table.
+//
+// If such a jump comes before its part has arrived, the engine stops at the gate
+// below, which fetches that part there and then. The test player never needs it;
+// it is the safety net for a browser that does something the test player doesn't.
+window.ssEngine = (function () {
+	const stats = { inAt: 0, early: [] };
+	let info = null, options = {}, engine = null, going = false;
+
+	function shared() {
+		const e = engine.instance.exports;
+		const ss = { memory: e.ssmemory, table: e.sstable };
+		for (const name in e) if (/^(ssg\d+|sstag|ready\d+|wanted)$/.test(name)) ss[name] = e[name];
+		return { ...engine.imports, ss };
+	}
+	const isIn = (k) => engine.instance.exports['ready' + k].value === 1;
+	function settle(k) {
+		engine.instance.exports['ready' + k].value = 1;
+		if (info.parts.every((_, i) => isIn(i + 1))) stats.inAt = Math.round(performance.now());
+	}
+	// Bytes, now, on the page's own thread. The only way a browser allows it is as text.
+	function readNow(url) {
+		for (let tries = 0; ; tries++) {
+			try {
+				const ask = new XMLHttpRequest();
+				ask.open('GET', url, false);
+				ask.overrideMimeType('text/plain; charset=x-user-defined');
+				ask.send();
+				if (ask.status === 200) return Uint8Array.from(ask.responseText, (c) => c.charCodeAt(0) & 255);
+			} catch (e) { /* no connection: once more */ }
+			if (tries === 3) throw new WebAssembly.RuntimeError('A part of the engine could not be fetched');
+		}
+	}
+	function gate() {
+		const k = engine.instance.exports.wanted.value;
+		const began = performance.now();
+		const [url, size] = info.parts[k - 1];
+		const bytes = (options.read || readNow)(url);
+		if (bytes.length !== size) throw new WebAssembly.RuntimeError('A part of the engine is damaged');
+		new WebAssembly.Instance(new WebAssembly.Module(bytes), shared());
+		settle(k);
+		stats.early.push([k, Math.round(began), Math.round(performance.now() - began)]);
+		if (options.early) options.early(k);
+	}
+	async function bring(k) {
+		const [url] = info.parts[k - 1];
+		for (let tries = 0; !isIn(k); tries++) {
+			try {
+				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default' });
+				if (!answer.ok) throw new Error(url + ': ' + answer.status);
+				const part = await WebAssembly.compileStreaming(answer);
+				if (isIn(k)) return;
+				await WebAssembly.instantiate(part, shared());
+				settle(k);
+			} catch (e) {
+				console.warn(String(e));
+				await new Promise((r) => setTimeout(r, Math.min(15000, 1000 * 2 ** tries)));
+			}
+		}
+	}
+	function go() {
+		if (going || !engine || options.hold) return;
+		going = true;
+		info.parts.forEach((_, i) => bring(i + 1));
+	}
+	return {
+		stats,
+		// Before the engine is asked for. info: { gate, parts: [[file, bytes], ...] }
+		start(parts, more) {
+			info = parts;
+			options = more || {};
+			for (const name of ['instantiateStreaming', 'instantiate']) {
+				const real = WebAssembly[name];
+				if (!real) continue;
+				WebAssembly[name] = async function (source, imports) {
+					const made = await real.call(WebAssembly, source, imports);
+					if (made.instance && made.instance.exports.sstable) this.attach(made.instance, imports);
+					return made;
+				}.bind(this);
+			}
+		},
+		attach(instance, imports) {
+			if (engine || !info) return;
+			engine = { instance, imports };
+			// A table only takes the engine's kind of function, so the gate is handed
+			// in through the smallest module there is: one import, exported again.
+			const wrap = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 2, 7, 1, 1, 103, 1, 103, 0, 0, 7, 5, 1, 1, 103, 0, 0]);
+			const { g } = new WebAssembly.Instance(new WebAssembly.Module(wrap), { g: { g: gate } }).exports;
+			instance.exports.sstable.set(info.gate, g);
+			go();
+		},
+	};
+}());
+
+// The game's graphics programs, built while the engine is still downloading.
+//
+// Godot builds each program the first time it is drawn: hand over the vertex
+// half, wait, the fragment half, wait, join them, wait, then the next. A first
+// run needs almost 200 of them, so on a fresh browser that was most of the
+// loading time. The browser can build many at once, off the page's own thread,
+// if nobody waits in between. So: the export writes down every program the
+// first run and the menu need (tools/programs.cjs), this hands them all to the
+// browser as soon as the page opens, and when Godot asks for one it gets the
+// one that is already built (or on its way).
+//
+// Two in three of them are never drawn: Godot also builds the general form of
+// every material, with every kind of light in it, and then draws a leaner one.
+// Those are the heaviest of all. The export knows which they are, and here they
+// are only promised: Godot's settings for them are written down, and the
+// program is built if a draw ever really uses it.
+//
+// Anything that doesn't match, or fails, goes the ordinary way: Godot's own
+// calls, one at a time. ?programs=0 switches all of it off.
+window.ssPrograms = (function () {
+	const stats = { known: 0, early: 0, given: 0, promised: 0, kept: 0, own: 0, failed: 0, listMs: 0, sentMs: 0 };
+	const SLICE_MS = 6;  // of the page's time per go, so the loading bar keeps moving
+
+	function start(canvas, url, attributes, list) {
+		if (/[?&]programs=0(&|$)/.test(location.search)) return;
+		let gl = null;
+		try { gl = canvas.getContext('webgl2', attributes); } catch (e) { /* the engine's own check speaks */ }
+		if (!gl) return;
+		const real = {};
+		for (const name of ['createProgram', 'createShader', 'shaderSource', 'compileShader', 'getShaderParameter',
+			'getShaderInfoLog', 'getShaderSource', 'attachShader', 'transformFeedbackVaryings', 'linkProgram', 'useProgram',
+			'getProgramParameter', 'getProgramInfoLog', 'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding',
+			'getActiveUniform', 'getActiveUniforms', 'getActiveUniformBlockName', 'getActiveUniformBlockParameter',
+			'getUniformIndices', 'getActiveAttrib', 'getAttribLocation', 'getFragDataLocation', 'getTransformFeedbackVarying',
+			'validateProgram', 'deleteProgram']) real[name] = gl[name].bind(gl);
+
+		// Several at once only where the browser can do that off the page's thread.
+		// Elsewhere only what this visit needs next is asked for, in Godot's order.
+		const together = !!gl.getExtension('KHR_parallel_shader_compile');
+		const known = new Map();     // source text -> shader number
+		const byParts = new Map();   // "vertex,fragment,outputs" -> entry
+		let queue = [], later = [], sending = false;
+
+		function send(entry) {
+			if (entry.program) return;
+			const make = (type, text) => {
+				const shader = real.createShader(type);
+				real.shaderSource(shader, text);
+				real.compileShader(shader);
+				return shader;
+			};
+			entry.shaders = [make(gl.VERTEX_SHADER, entry.vertex), make(gl.FRAGMENT_SHADER, entry.fragment)];
+			entry.program = real.createProgram();
+			entry.shaders.forEach((s) => real.attachShader(entry.program, s));
+			if (entry.outputs) real.transformFeedbackVaryings(entry.program, entry.outputs[0], entry.outputs[1]);
+			real.linkProgram(entry.program);
+			entry.shaders.forEach((s) => gl.deleteShader(s));  // kept by the program until it goes
+			entry.shaders = null;
+			stats.early += 1;
+		}
+		function pump() {
+			const until = performance.now() + SLICE_MS;
+			while (queue.length && performance.now() < until) send(queue.shift());
+			gl.flush();
+			sending = queue.length > 0;
+			if (sending) setTimeout(pump, 0);
+			else if (!stats.sentMs) stats.sentMs = Math.round(performance.now());
+		}
+		function add(entries) {
+			queue.push(...entries);
+			if (!sending && queue.length) { sending = true; pump(); }
+		}
+
+		fetch(url).then((r) => { if (!r.ok) throw new Error(url + ': ' + r.status); return r.json(); }).then((data) => {
+			stats.listMs = Math.round(performance.now());
+			const texts = data.shaders.map((parts) => parts.map((i) => data.parts[i]).join('\n\n'));
+			texts.forEach((t, i) => known.set(t, i));
+			const entries = data.programs.map(([v, f, o, u]) => {
+				const e = { vertex: texts[v], fragment: texts[f], outputs: o || null, spare: u >= 0 ? data.uniforms[u] : null };
+				byParts.set(v + ',' + f + ',' + JSON.stringify(e.outputs), e);
+				return e;
+			});
+			stats.known = entries.length;
+			const first = data.lists[list].map((i) => entries[i]).filter((e) => !e.spare);
+			if (together) later = entries.filter((e) => !e.spare && !first.includes(e));
+			add(first);
+		}).catch((e) => console.warn(String(e)));
+
+		// --- Godot's side -----------------------------------------------------
+		// A promised program that is needed after all: built now, then given the
+		// settings Godot made meanwhile, in order.
+		let current = null;  // the promised program in use, if it is one
+		function keep(p) {
+			const { calls, places } = p.ssPromise;
+			const entry = { ...p.ssPromise.entry, program: null };  // one each, if promised twice
+			p.ssPromise = null;
+			stats.kept += 1;
+			send(entry);
+			p.ssBuilt = entry.program;
+			if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return;
+			const q = of(p);
+			for (const place of places) place.ssPlace = real.getUniformLocation(q, place.ssName);
+			real.useProgram(q);
+			for (const call of calls) call(q);
+			if (current === p) current = null;
+			else real.useProgram(current ? null : of(inUse));
+		}
+		let inUse = null;
+		const of = (p) => {
+			if (p && p.ssPromise) keep(p);
+			return (p && p.ssBuilt) || p;
+		};
+		function ownBuild(p) {
+			for (const s of p.ssParts || []) {
+				if (s.ssWaiting) {
+					s.ssWaiting = false;
+					real.shaderSource(s, s.ssText);
+					real.compileShader(s);
+				}
+			}
+			real.linkProgram(p);
+			stats.own += 1;
+		}
+		gl.shaderSource = (s, text) => {
+			s.ssText = text;
+			s.ssNumber = known.get(text);
+			s.ssWaiting = s.ssNumber !== undefined;
+			if (!s.ssWaiting) real.shaderSource(s, text);
+		};
+		gl.compileShader = (s) => { if (!s.ssWaiting) real.compileShader(s); };
+		gl.getShaderParameter = (s, name) => (s.ssWaiting && name === gl.COMPILE_STATUS ? true : real.getShaderParameter(s, name));
+		gl.getShaderSource = (s) => (s.ssWaiting ? s.ssText : real.getShaderSource(s));
+		gl.attachShader = (p, s) => { (p.ssParts = p.ssParts || []).push(s); real.attachShader(p, s); };
+		gl.transformFeedbackVaryings = (p, names, mode) => { p.ssOutputs = [names, mode]; real.transformFeedbackVaryings(p, names, mode); };
+		gl.linkProgram = (p) => {
+			const [a, b] = p.ssParts || [];
+			const entry = a && b && byParts.get(a.ssNumber + ',' + b.ssNumber + ',' + JSON.stringify(p.ssOutputs || null));
+			if (!entry || entry.taken) { ownBuild(p); return; }
+			if (entry.spare) {
+				p.ssPromise = { entry, blocks: [], calls: [], places: [] };
+				stats.promised += 1;
+				return;
+			}
+			entry.taken = true;
+			send(entry);  // not sent yet: goes now, ahead of the rest
+			p.ssBuilt = entry.program;
+			entry.vertex = entry.fragment = null;
+			stats.given += 1;
+		};
+		gl.getProgramParameter = (p, name) => {
+			if (p.ssPromise) {
+				if (name === gl.LINK_STATUS) return true;
+				if (name === gl.ACTIVE_UNIFORMS) return p.ssPromise.entry.spare.length;
+			}
+			const answer = real.getProgramParameter(of(p), name);
+			if (name === gl.LINK_STATUS && !answer && p.ssBuilt && !gl.isContextLost()) {
+				stats.failed += 1;
+				real.deleteProgram(p.ssBuilt);
+				p.ssBuilt = null;
+				ownBuild(p);
+				return real.getProgramParameter(p, name);
+			}
+			return answer;
+		};
+		for (const name of ['useProgram', 'getProgramInfoLog', 'getUniformLocation', 'getUniformBlockIndex', 'uniformBlockBinding',
+			'getActiveUniform', 'getActiveUniforms', 'getActiveUniformBlockName', 'getActiveUniformBlockParameter', 'getUniformIndices',
+			'getActiveAttrib', 'getAttribLocation', 'getFragDataLocation', 'getTransformFeedbackVarying', 'validateProgram']) {
+			const call = real[name];
+			gl[name] = (p, a, b) => call(of(p), a, b);
+		}
+		gl.useProgram = (p) => {
+			inUse = p;
+			if (p && p.ssPromise) { current = p; return; }
+			current = null;
+			real.useProgram(p ? p.ssBuilt || p : null);
+		};
+		gl.deleteProgram = (p) => {
+			if (!p) return;
+			if (current === p) { current = null; real.useProgram(null); }
+			p.ssPromise = null;
+			if (p.ssBuilt) real.deleteProgram(p.ssBuilt);
+			real.deleteProgram(p);
+		};
+		// What Godot asks and sets right after building one
+		const { getActiveUniform, getUniformLocation, getUniformBlockIndex, uniformBlockBinding } = gl;
+		gl.getActiveUniform = (p, i) => {
+			if (!p.ssPromise) return getActiveUniform(p, i);
+			const [name, size] = p.ssPromise.entry.spare[i];
+			return { name, size, type: gl.FLOAT };
+		};
+		gl.getUniformLocation = (p, name) => {
+			if (!p.ssPromise) return getUniformLocation(p, name);
+			const place = { ssName: name, ssPlace: null, ssOwner: p };
+			p.ssPromise.places.push(place);
+			return place;
+		};
+		gl.getUniformBlockIndex = (p, name) => {
+			if (!p.ssPromise) return getUniformBlockIndex(p, name);
+			return p.ssPromise.blocks.push(name) - 1;
+		};
+		gl.uniformBlockBinding = (p, index, binding) => {
+			if (!p.ssPromise) { uniformBlockBinding(p, index, binding); return; }
+			const name = p.ssPromise.blocks[index];
+			p.ssPromise.calls.push((q) => {
+				const at = real.getUniformBlockIndex(q, name);
+				if (at !== gl.INVALID_INDEX) real.uniformBlockBinding(q, at, binding);
+			});
+		};
+		for (const name in gl) {
+			if (/^uniform(Matrix)?[1-4]/.test(name)) {
+				const call = gl[name].bind(gl);
+				gl[name] = (place, a, b, c, d) => {
+					if (!place || place.ssName === undefined) { call(place, a, b, c, d); return; }
+					if (!place.ssOwner.ssPromise) { call(place.ssPlace, a, b, c, d); return; }
+					// Values are read later, so they are copied: just the part meant,
+					// not the whole of the engine's memory it lies in.
+					const kept = [a, b, c, d];
+					const at = kept.findIndex(ArrayBuffer.isView);
+					if (at >= 0) {
+						const from = kept[at + 1] || 0;
+						kept[at] = kept[at].slice(from, kept[at + 2] ? from + kept[at + 2] : undefined);
+						kept[at + 1] = kept[at + 2] = undefined;
+					}
+					place.ssOwner.ssPromise.calls.push(() => call(place.ssPlace, ...kept));
+				};
+			} else if (/^(draw(Arrays|Elements|RangeElements)|beginTransformFeedback)/.test(name)) {
+				const call = gl[name].bind(gl);
+				gl[name] = (a, b, c, d, e, f) => {
+					if (current) keep(current);
+					call(a, b, c, d, e, f);
+				};
+			}
+		}
+		// The menu is up: the run's own programs next, while the player looks round.
+		api.rest = () => { add(later); later = []; };
+	}
+	const api = { start, rest() {}, stats };
+	return api;
+}());
+
 // Inlined with a build-specific manifest by tools/chambers.py.
 function installChambers(engine) {
     const packs = {"menu": ["build/menu-7c0afa2e879a95b8.pck", 79880, "7c0afa2e879a95b83292a5a96bd8a3b5b0dc59f7a6b5451679a41fc722ed5987"], "coin": ["build/coin-ac1847ec1d0f06e9.pck", 527840, "ac1847ec1d0f06e9f84059ebced1d362bbd3a14f4ddb50b0bccd3f5a6533fb1a"], "coin4k": ["build/coin4k-75686869c05b2911.pck", 708144, "75686869c05b291115a8fddc338b6ead36e3213943fcb19ca59955d431656eb8"], "mark": ["build/mark-6d01ac351e03e429.pck", 607224, "6d01ac351e03e4293d27a93811fe030c8374896ab36333c0268bdf5d43536812"], "mark4k": ["build/mark4k-c724398fdd6de1f2.pck", 604736, "c724398fdd6de1f27f59c086c704a3d53e375a0a5f2e1817d9887e97ef0447af"], "vessel_dominion_cutter": ["build/vessel_dominion_cutter-b3e8836d4222dab2.pck", 158300, "b3e8836d4222dab23e7a1d4cfc3a70dd9bc81e1eca3e9a98277d1853c5120d99"], "vessel_harrowed_blessing": ["build/vessel_harrowed_blessing-e165ffd924b37b95.pck", 209920, "e165ffd924b37b95f7705b94de2d1e79d1df3187daf3b65ae9f5beb4c6db45fa"], "vessel_light_catcher": ["build/vessel_light_catcher-062eedfee86c13d5.pck", 204168, "062eedfee86c13d562b52b513ad775a641ef05eb2d010af922729eec739ac0d1"], "vessel_tidebreaker": ["build/vessel_tidebreaker-2ee8b6abd854d576.pck", 218244, "2ee8b6abd854d576c6a4907f2783d58e73b4e52daebc445cc26948b2b1e1f0d6"], "vessel_void_runner": ["build/vessel_void_runner-e305b3709e5867b3.pck", 162836, "e305b3709e5867b3025813ed384ae79f8f5ed073f91d28f212c6b7627e913d6d"], "market": ["build/market-4fdc1092b1839ca9.pck", 730796, "4fdc1092b1839ca977b54761865988209015fb22a8fdd8cfb3d3008be538e7ed"], "crew_emissary": ["build/crew_emissary-8bbb40cb2fe5f291.pck", 541912, "8bbb40cb2fe5f2913e8618903ba6a6d06b18f2af55e2233dd592702825e4a012"], "crew_jubari": ["build/crew_jubari-bd8de6855fb03b47.pck", 508168, "bd8de6855fb03b47ecb2d6eaa11575e0f823484732f26ad7f5ac52392d782f32"], "crew_korr": ["build/crew_korr-189c0f845e944cdf.pck", 497872, "189c0f845e944cdf328bef029da988da3723fcf0980a9d089d505b026ff11e3c"], "crew_kresh": ["build/crew_kresh-273092f95cc590e4.pck", 340724, "273092f95cc590e42711fcb1c2002ba4d27e4365aa59fbbb9499e46a9c16ba1d"], "crew_thornveil": ["build/crew_thornveil-a86bc2760c18c117.pck", 420764, "a86bc2760c18c117c87333e9fd1d947d8da2e11628c8c4fcb363daf02d484c58"], "title": ["build/title-59cb7af921d1f112.pck", 283508, "59cb7af921d1f11242b0fb4593a65755009c3f4b4db07e849231c73c14ebe3a3"]};
@@ -953,8 +1293,12 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-45ef03e0b4","experimentalVK":false,"fileSizes":{"build/ss-45ef03e0b4.pck":3099000,"build/ss-45ef03e0b4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-95dbb34f35","experimentalVK":false,"fileSizes":{"build/ss-95dbb34f35.pck":5395284,"build/ss-95dbb34f35.wasm":21852025},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+// Filled in by tools/start/build.py. null: the engine comes whole, and Godot
+// builds its graphics programs itself.
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-2ac6eceaa6308c4a.wasm", 7905949], ["build/engine-501043a8c42f7887.wasm", 7942802], ["build/engine-3d4cc0f014ff3480.wasm", 4884479]]};
+const PROGRAMS = "build/programs-377f831746d97a37.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
 // A connection that breaks or goes silent is opened again and carries on from
@@ -1034,15 +1378,40 @@ function steadyDownloads(sizes, on) {
 				}
 			},
 			cancel() { if (abort) abort.abort(); },
-		}), { headers: { 'content-type': file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+		}, { highWaterMark: 4096 }), { headers: { 'content-type': file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
 	}
-	window.fetch = (input, init) => (typeof input === 'string' && Object.prototype.hasOwnProperty.call(sizes, input)
-		? Promise.resolve(open(input, sizes[input])) : plainFetch(input, init));
+	// All of them start now, not when the engine's script gets round to asking.
+	const opened = {};
+	for (const file in sizes) opened[file] = open(file, sizes[file]);
+	window.fetch = (input, init) => {
+		if (typeof input !== 'string' || !Object.prototype.hasOwnProperty.call(sizes, input)) return plainFetch(input, init);
+		const early = opened[input];
+		delete opened[input];
+		return Promise.resolve(early || open(input, sizes[input]));
+	};
 	return () => { window.fetch = plainFetch; };
+}
+
+const startDownloads = () => steadyDownloads(GODOT_CONFIG.fileSizes, {
+	waiting() { document.getElementById('ss-load-text').textContent = 'Connection dropped. Carrying on from where it was.'; },
+	moving() { window.ssLoad.recover(); },
+	stuck(error) { window.ssLoad.fail('engine_start_failed', error, true); },
+	gone(error) { window.ssLoad.fail('engine_start_failed', error); },
+});
+let downloadsOver = startDownloads();
+window.ssLoad.prepareStory();
+if (ENGINE_PARTS) window.ssEngine.start(ENGINE_PARTS);
+if (PROGRAMS) {
+	let back = false;
+	try { back = localStorage.getItem('ss.played') === '1'; } catch (e) { /* a first visit, then */ }
+	// The settings are the ones Godot asks for itself: a canvas has only one set.
+	window.ssPrograms.start(document.getElementById('canvas'), PROGRAMS, { alpha: false, depth: true, stencil: false,
+		antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true, failIfMajorPerformanceCaveat: false }, back ? 'menu' : 'run');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
 	const loader = window.ssLoad;
+	const took = window.ssLoadTimes;
 	const loadBar = document.getElementById('ss-load-bar');
 	const loadText = document.getElementById('ss-load-text');
 
@@ -1087,13 +1456,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 			return;
 		}
 
-		loader.prepareStory();
-		const plain = steadyDownloads(GODOT_CONFIG.fileSizes, {
-			waiting() { loadText.textContent = 'Connection dropped. Carrying on from where it was.'; },
-			moving() { loader.recover(); },
-			stuck(error) { loader.fail('engine_start_failed', error, true); },
-			gone(error) { loader.fail('engine_start_failed', error); },
-		});
 		// A crash inside the engine is the one thing that never gets better by
 		// waiting. The engine doesn't pass it on, so it is caught here.
 		const crash = (event) => {
@@ -1107,7 +1469,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 		window.addEventListener('error', crash);
 		await engine.startGame({
 			onProgress(current, total) {
-				if (total > 0 && current >= total) loader.downloaded();
+				if (total > 0 && current >= total) { took.downloaded = took.downloaded || performance.now(); loader.downloaded(); }
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
 					const downloaded = Math.round(current / 1048576);
@@ -1119,7 +1481,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 				}
 			},
 		});
-		plain();
+		downloadsOver();
+		took.engine = performance.now();
 		loader.downloaded();
 		if (loader.bootPending()) {
 			loader.progress(0.95, 'Starting');
@@ -1144,4 +1507,3 @@ document.addEventListener('DOMContentLoaded', async () => {
 		</script>
 	</body>
 </html>
-
