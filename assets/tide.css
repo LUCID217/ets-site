@@ -283,6 +283,12 @@ em{color:#f1cf96;font-weight:500}
 @media(min-width:1900px){
  .hero .wrap{width:86%}
 }
+/* Wide monitors: the hero lines up with the menu and the games, and the painting stops near its real size instead of stretching across the whole screen. */
+@media(min-width:2560px){
+ .hero{min-height:1210px}
+ .hero .wrap{width:1450px}
+ .sloop{width:1700px;right:calc(50% - 1365px);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 86%,transparent)}
+}
 @media(max-width:700px){
  .hero{min-height:0;padding-top:calc(69vw + 77px)}
  .art{height:calc(73vw + 72px);bottom:auto}
