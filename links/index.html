@@ -17,7 +17,7 @@
   .lk { position: relative; isolation: isolate; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; padding: 14px 16px 40px; overflow: hidden; }
   .lk .bg { position: absolute; inset: 0; z-index: -2; background: url(/assets/img/tide/vessel-960.webp) 50% 30% / cover no-repeat; opacity: .8; }
   @media (min-width: 760px) { .lk .bg { background-image: url(/assets/img/hope-2304.webp); } }
-  @media (min-width: 2400px) { .lk .bg { background-image: url(/assets/img/hope-3840.webp); } }
+  @media (min-width: 2400px) { .lk .bg { background-image: url(/assets/img/hope-3840.webp); inset: 0 calc(50% - 1050px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); } }
   .lk::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,28,42,.35) 0%, rgba(10,28,42,.8) 38%, var(--tar) 70%); }
   .lk-col { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .lk-head { display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 12px; }
