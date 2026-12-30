@@ -15,9 +15,13 @@
  *             (cards, /links/), with each file's [width, height]. Without it the name shows in the studio font.
  *   video     optional 16:9 gameplay .mp4 for the game page (muted, loops).   poster: its 16:9 still
  *   shots     16:9 action stills for the game page (optional)
+ *   hd        the pixel width of the big copy (<name>-hd.webp) of the poster and each still, in order. With it, every
+ *             one also needs a <name>-640.webp for small phones, and the video a <id>-hd.mp4 for big screens
+ *   music     optional: the track that plays quietly on the game's page (README: Game music)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
- *             hot (badge colour), glow (light behind the video), font (display font name; must be loaded in site.css)
+ *             hot (badge colour), glow (light behind the video), sky (four soft lights behind the game page: top left, top right,
+ *             bottom right, bottom left), font (display font name; must be loaded in site.css)
  *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
@@ -30,12 +34,14 @@ window.ETS_GAMES = [
     id: 'orbit-rush',
     status: 'live',
     playUrl: 'https://ets-orbit-rush.netlify.app/',
-    theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
+    theme: { glow: '#8a4bff', sky: ['#7d4df0', '#4f7dff', '#d65bd0', '#2a6fd0'], bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
     wide: '/assets/img/covers/orbit-rush-wide.webp',
     video: '/media/games/orbit-rush.mp4',
     poster: '/assets/img/shots/orbit-rush-1.webp',
+    hd: [2560, 2560, 2560, 2560, 2560],
+    music: '/media/music/orbit-rush.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),
     text: {
       en: {
@@ -95,12 +101,14 @@ window.ETS_GAMES = [
     id: 'solar-surfer',
     status: 'live',
     playUrl: '/play/solar-surfer/',
-    theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
+    theme: { glow: '#ff8a2a', sky: ['#6a44d8', '#d8507e', '#f08a3c', '#1f6fd6'], bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
     logo: { stacked: [900, 477], line: [700, 190] },
     cover: '/assets/img/covers/solar-surfer.webp',
     wide: '/assets/img/covers/solar-surfer-wide.webp',
     video: '/media/games/solar-surfer.mp4',
     poster: '/assets/img/shots/solar-surfer-1.webp',
+    hd: [2560, 2560, 2560, 1772, 2228],
+    music: '/media/music/solar-surfer.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
     text: {
       en:      { name: 'Solar Surfer', genre: 'Endless runner · 3D · Free', short: 'An endless runner: surf the solar winds across the stars, dodge what comes at you and see how far you can go.',
@@ -146,12 +154,14 @@ window.ETS_GAMES = [
     featured: true,
     playUrl: MFT_URL,
     privacy: '/privacy/monster-fusion-tycoon.html',
-    theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
+    theme: { glow: '#1fd39a', sky: ['#9a68e0', '#f08fae', '#2fb8ac', '#4f7de0'], bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
     cover: '/assets/img/covers/monster-fusion-card.webp',
-    wide: '/assets/img/covers/monster-fusion-wide.webp', wideAlt: 1,
+    wide: '/assets/img/covers/monster-fusion-wide.webp',
     video: '/media/games/monster-fusion-tycoon.mp4',
     poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
+    hd: [1920, 2560, 2560, 2560, 2560],
+    music: '/media/music/monster-fusion-tycoon.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/monster-fusion-tycoon-' + n + '.webp'; }),
     text: {
       en:      {
@@ -211,11 +221,13 @@ window.ETS_GAMES = [
     id: 'stop-the-spuds',
     status: 'live',
     playUrl: '/play/stop-the-spuds/',
-    theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    theme: { glow: '#8fbf3a', sky: ['#35a08a', '#d8ae45', '#84b83a', '#3a8fc4'], bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
     logo: { stacked: [900, 530], line: [700, 155] },
     cover: '/assets/img/covers/stop-the-spuds-2.webp',
     wide: '/assets/img/covers/stop-the-spuds-wide.webp',
     poster: '/assets/img/shots/stop-the-spuds-1.webp',
+    hd: [1920, 1920, 1920, 1920, 1920],
+    music: '/media/music/stop-the-spuds.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/stop-the-spuds-' + n + '.webp'; }),
     text: {
       en:      { name: 'Stop the Spuds', genre: 'Tower defence · Aussie satire · Free', short: 'An Aussie tower defence game: hold the backyard against an army of potatoes in suits, armed with a barbie, a chip fryer and a Hills Hoist.',
@@ -260,7 +272,7 @@ window.ETS_GAMES = [
     status: 'soon',
     cover: '/assets/img/covers/cyber-dolls-anya.webp',
     poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
-    theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    theme: { glow: '#ff2d6f', sky: ['#7a2fb8', '#d83a78', '#ff5f8f', '#3a3fb0'], bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
       en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
       es:      { genre: 'Shooter en tercera persona · Adultos', short: 'Un shooter en tercera persona para jugadores adultos. Lánzate desde la órbita, elige cómo aterrizas y lucha cuerpo a cuerpo contra monstruos y alienígenas.' },
@@ -286,25 +298,25 @@ window.ETS_GAMES = [
  * Change these whenever the pictures change. A missing language shows English. Read with ETS_ALT(game, number). */
 window.ETS_ALTS = {
   'orbit-rush': {
-    en: ['A ball trails light as it flies from a big ringed red planet to a smaller green one', 'A ball in flight between two ringed planets, trailing light', 'RUSH: a planet bursts with gold light after a perfect landing', 'Two golden planets in front of a green and violet nebula', 'A landing in the Asteroid Belt, with a ringed gas giant behind', 'Two cherry blossom planets in a pink and violet sky'],
-    es: ['Una bola deja una estela de luz al volar de un gran planeta rojo con anillos a otro verde más pequeño', 'Una bola en vuelo entre dos planetas con anillos, dejando una estela de luz', 'RUSH: un planeta estalla en luz dorada tras un aterrizaje perfecto', 'Dos planetas dorados ante una nebulosa verde y violeta', 'Un aterrizaje en el Cinturón de Asteroides, con un gigante gaseoso con anillos detrás', 'Dos planetas de flor de cerezo en un cielo rosa y violeta'],
-    'pt-BR': ['Uma bola deixa um rastro de luz ao voar de um grande planeta vermelho com anéis para um verde menor', 'Uma bola voando entre dois planetas com anéis, deixando um rastro de luz', 'RUSH: um planeta explode em luz dourada depois de um pouso perfeito', 'Dois planetas dourados diante de uma nebulosa verde e violeta', 'Um pouso no Cinturão de Asteroides, com um gigante gasoso com anéis ao fundo', 'Dois planetas de flor de cerejeira em um céu rosa e violeta'],
-    id: ['Bola meninggalkan jejak cahaya saat terbang dari planet merah besar bercincin ke planet hijau yang lebih kecil', 'Bola melayang di antara dua planet bercincin dengan jejak cahaya', 'RUSH: planet memancarkan cahaya emas setelah pendaratan sempurna', 'Dua planet emas di depan nebula hijau dan ungu', 'Pendaratan di Sabuk Asteroid dengan planet gas bercincin di belakang', 'Dua planet bunga sakura di langit merah muda dan ungu'],
-    fil: ['Bolang may bakas ng liwanag na lumilipad mula sa malaking pulang planeta patungo sa mas maliit na berdeng planeta', 'Bolang lumilipad sa pagitan ng dalawang planetang may singsing', 'RUSH: sumabog sa gintong liwanag ang planeta matapos ang perfect na paglapag', 'Dalawang gintong planeta sa harap ng berde at lilang nebula', 'Paglapag sa Asteroid Belt, may higanteng planetang may singsing sa likod', 'Dalawang cherry blossom na planeta sa rosas at lilang langit']
+    en: ['A ball trails violet light as it leaps between two ringed red planets', 'RUSH: a red planet bursts with gold light after a perfect landing', 'RUSH: a violet planet flares white and gold in a pink and amber sky', 'A crystal ball flies between two golden planets, trailing blue light', 'RUSH: a green crystal planet flares in a teal and violet sky', 'PERFECT: a pearl leaves a red planet, trailing light in a violet sky'],
+    es: ['Una bola deja una estela violeta al saltar entre dos planetas rojos con anillos', 'RUSH: un planeta rojo estalla en luz dorada tras un aterrizaje perfecto', 'RUSH: un planeta violeta brilla en blanco y dorado en un cielo rosa y ámbar', 'Una bola de cristal vuela entre dos planetas dorados con una estela azul', 'RUSH: un planeta de cristal verde brilla en un cielo turquesa y violeta', 'PERFECT: una perla deja un planeta rojo con una estela de luz en un cielo violeta'],
+    'pt-BR': ['Uma bola deixa um rastro violeta ao saltar entre dois planetas vermelhos com anéis', 'RUSH: um planeta vermelho explode em luz dourada depois de um pouso perfeito', 'RUSH: um planeta violeta brilha em branco e dourado em um céu rosa e âmbar', 'Uma bola de cristal voa entre dois planetas dourados com um rastro azul', 'RUSH: um planeta de cristal verde brilha em um céu turquesa e violeta', 'PERFECT: uma pérola deixa um planeta vermelho com um rastro de luz em um céu violeta'],
+    id: ['Bola meninggalkan jejak ungu saat melompat di antara dua planet merah bercincin', 'RUSH: planet merah memancarkan cahaya emas setelah pendaratan sempurna', 'RUSH: planet ungu menyala putih dan emas di langit merah muda dan jingga', 'Bola kristal terbang di antara dua planet emas dengan jejak biru', 'RUSH: planet kristal hijau menyala di langit hijau kebiruan dan ungu', 'PERFECT: mutiara meninggalkan planet merah dengan jejak cahaya di langit ungu'],
+    fil: ['Bolang may bakas na lila habang tumatalon sa pagitan ng dalawang pulang planetang may singsing', 'RUSH: sumabog sa gintong liwanag ang pulang planeta matapos ang perfect na paglapag', 'RUSH: nagliliyab sa puti at ginto ang lilang planeta sa rosas at amber na langit', 'Bolang kristal na lumilipad sa pagitan ng dalawang gintong planeta, may asul na bakas', 'RUSH: nagliliwanag ang berdeng kristal na planeta sa teal at lilang langit', 'PERFECT: perlas na umaalis sa pulang planeta, may bakas ng liwanag sa lilang langit']
   },
   'solar-surfer': {
-    en: ['A captain rides a solar-powered board under a golden sail, with the burning world Vox Ignis behind', 'Three captains ride side by side on glowing roads: William Kane, the Emissary and Jubari Quell', 'William Kane, a bearded captain in a wide blue hat and gold shoulder braid', 'Vol Kresh rides a golden road under a wide brown sail, coins curving ahead', 'The Emissary, a captain in purple with a gold crown, against a violet sky', 'Silas ThorneVeil, a captain with a high red collar, holding up a playing card'],
-    es: ['Un capitán sobre una tabla solar bajo una vela dorada, con el mundo en llamas Vox Ignis detrás', 'Tres capitanes avanzan lado a lado por caminos luminosos: William Kane, the Emissary y Jubari Quell', 'William Kane, un capitán con barba, sombrero azul ancho y hombreras doradas', 'Vol Kresh recorre un camino dorado bajo una gran vela marrón, con una curva de monedas por delante', 'The Emissary, una capitana de morado con corona dorada, ante un cielo violeta', 'Silas ThorneVeil, un capitán de cuello rojo alto que muestra una carta'],
-    'pt-BR': ['Um capitão em uma prancha solar sob uma vela dourada, com o mundo em chamas Vox Ignis ao fundo', 'Três capitães avançam lado a lado por estradas luminosas: William Kane, the Emissary e Jubari Quell', 'William Kane, um capitão de barba, chapéu azul largo e ombreiras douradas', 'Vol Kresh percorre uma estrada dourada sob uma grande vela marrom, com uma curva de moedas à frente', 'The Emissary, uma capitã de roxo com coroa dourada, diante de um céu violeta', 'Silas ThorneVeil, um capitão de gola vermelha alta, mostrando uma carta de baralho'],
-    id: ['Seorang kapten menaiki papan bertenaga surya di bawah layar emas, dengan dunia terbakar Vox Ignis di belakang', 'Tiga kapten melaju berdampingan di jalan bercahaya: William Kane, the Emissary, dan Jubari Quell', 'William Kane, kapten berjanggut dengan topi biru lebar dan hiasan bahu emas', 'Vol Kresh melaju di jalan emas di bawah layar cokelat lebar, dengan deretan koin di depan', 'The Emissary, kapten berbaju ungu dengan mahkota emas, berlatar langit ungu', 'Silas ThorneVeil, kapten berkerah merah tinggi yang mengangkat selembar kartu'],
-    fil: ['Isang kapitan sa solar na board sa ilalim ng gintong layag, nasa likod ang nagliliyab na mundong Vox Ignis', 'Tatlong kapitan na magkakatabi sa maliwanag na mga daan: William Kane, the Emissary at Jubari Quell', 'William Kane, kapitang may balbas, malapad na asul na sombrero at gintong palamuti sa balikat', 'Vol Kresh sa gintong daan sa ilalim ng malapad na kayumangging layag, may mga barya sa unahan', 'The Emissary, kapitang nakalila na may gintong korona, sa harap ng lilang langit', 'Silas ThorneVeil, kapitang may mataas na pulang kuwelyo, may hawak na baraha']
+    en: ['A captain rides a solar-powered board under a golden sail, with the burning world Vox Ignis behind', 'Three captains ride side by side on glowing roads: William Kane, the Emissary and Jubari Quell', 'Three captains side by side: Vol Kresh, Mary Korr and Silas ThorneVeil on their boards', 'Three captains race away down glowing roads, following lines of gold coins', 'The Black Market: captains for sale beside the wheel of fortune', 'The Exchange: the gold Dominion Sovereign, its bits and the copper Marks'],
+    es: ['Un capitán sobre una tabla solar bajo una vela dorada, con el mundo en llamas Vox Ignis detrás', 'Tres capitanes avanzan lado a lado por caminos luminosos: William Kane, the Emissary y Jubari Quell', 'Tres capitanes lado a lado: Vol Kresh, Mary Korr y Silas ThorneVeil en sus tablas', 'Tres capitanes se alejan por caminos luminosos tras filas de monedas de oro', 'El Mercado Negro: capitanes a la venta junto a la rueda de la fortuna', 'La casa de cambio: el Soberano del Dominio de oro, sus fragmentos y los Marks de cobre'],
+    'pt-BR': ['Um capitão em uma prancha solar sob uma vela dourada, com o mundo em chamas Vox Ignis ao fundo', 'Três capitães avançam lado a lado por estradas luminosas: William Kane, the Emissary e Jubari Quell', 'Três capitães lado a lado: Vol Kresh, Mary Korr e Silas ThorneVeil em suas pranchas', 'Três capitães se afastam por estradas luminosas atrás de fileiras de moedas de ouro', 'O Mercado Negro: capitães à venda ao lado da roda da fortuna', 'A casa de câmbio: o Soberano do Domínio de ouro, seus fragmentos e os Marks de cobre'],
+    id: ['Seorang kapten menaiki papan bertenaga surya di bawah layar emas, dengan dunia terbakar Vox Ignis di belakang', 'Tiga kapten melaju berdampingan di jalan bercahaya: William Kane, the Emissary, dan Jubari Quell', 'Tiga kapten berdampingan: Vol Kresh, Mary Korr, dan Silas ThorneVeil di atas papan mereka', 'Tiga kapten melaju menjauh di jalan bercahaya mengikuti deretan koin emas', 'Pasar Gelap: para kapten dijual di samping roda keberuntungan', 'Penukaran: Sovereign Dominion emas, pecahannya, dan Marks tembaga'],
+    fil: ['Isang kapitan sa solar na board sa ilalim ng gintong layag, nasa likod ang nagliliyab na mundong Vox Ignis', 'Tatlong kapitan na magkakatabi sa maliwanag na mga daan: William Kane, the Emissary at Jubari Quell', 'Tatlong kapitan na magkakatabi: Vol Kresh, Mary Korr at Silas ThorneVeil sa kanilang mga board', 'Tatlong kapitan na lumalayo sa maliwanag na mga daan, sinusundan ang mga gintong barya', 'Ang Black Market: mga kapitang ibinebenta sa tabi ng gulong ng kapalaran', 'Ang Exchange: ang gintong Dominion Sovereign, ang mga bit nito at ang tansong Marks']
   },
   'monster-fusion-tycoon': {
-    en: ['A smiling teal water monster with big fin ears on the Fusion Chamber floor, bubbles all around', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'Fire, ice and water monsters together on the Meadow island', 'The Fusion Chamber: a fire parent and an ice parent, ready to fuse', 'The Sparring Ring: a water monster faces a flower lion', 'The Sparring Ring: a fire bird faces a snowy bull'],
-    es: ['Un monstruo de agua turquesa y sonriente, con grandes orejas de aleta, en la Cámara de Fusión, rodeado de burbujas', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Monstruos de fuego, hielo y agua juntos en la isla Pradera', 'La Cámara de Fusión: un padre de fuego y otro de hielo, listos para fusionarse', 'El Ring: un monstruo de agua frente a un león de flores', 'El Ring: un pájaro de fuego frente a un toro nevado'],
-    'pt-BR': ['Um monstro de água azul-turquesa sorridente, com grandes orelhas de barbatana, na Câmara de Fusão, cercado de bolhas', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Monstros de fogo, gelo e água juntos na ilha da Campina', 'A Câmara de Fusão: um pai de fogo e um de gelo, prontos para se fundir', 'O Ringue: um monstro de água encara um leão de flores', 'O Ringue: um pássaro de fogo encara um touro nevado'],
-    id: ['Monster air biru kehijauan yang tersenyum dengan telinga sirip besar di Ruang Fusi, dikelilingi gelembung', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Monster api, es, dan air bersama di pulau Padang Rumput', 'Ruang Fusi: induk api dan induk es siap digabungkan', 'Ring: monster air melawan singa bunga', 'Ring: burung api melawan banteng salju'],
-    fil: ['Nakangiting halimaw ng tubig na may malalaking palikpik na tainga sa Fusion Chamber, napapaligiran ng mga bula', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Mga halimaw ng apoy, yelo at tubig na magkakasama sa isla ng Meadow', 'Fusion Chamber: magulang na apoy at magulang na yelo, handa nang pagsamahin', 'Ring: halimaw ng tubig laban sa leon ng mga bulaklak', 'Ring: ibong apoy laban sa torong niyebe']
+    en: ['A white and blue ice pegasus with frosted wings stands on the glowing Fusion Chamber floor at sunset', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'A fire pegasus and an ice pegasus face each other on a snowy island', 'A rainbow-winged griffin meets a winged lion with a crystal mane on the beach', 'A crystal dragon spreads its wings over red rock', 'A clockwork phoenix faces a pegasus covered in flowers on a green island'],
+    es: ['Un pegaso de hielo blanco y azul, con alas escarchadas, sobre el suelo brillante de la Cámara de Fusión al atardecer', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Un pegaso de fuego y otro de hielo, cara a cara en una isla nevada', 'Un grifo de alas arcoíris frente a un león alado de melena de cristal en la playa', 'Un dragón de cristal extiende las alas sobre roca roja', 'Un fénix de relojería frente a un pegaso cubierto de flores en una isla verde'],
+    'pt-BR': ['Um pégaso de gelo branco e azul, com asas geladas, no piso brilhante da Câmara de Fusão ao pôr do sol', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Um pégaso de fogo e um de gelo, frente a frente em uma ilha nevada', 'Um grifo de asas arco-íris encontra um leão alado de juba de cristal na praia', 'Um dragão de cristal abre as asas sobre a rocha vermelha', 'Uma fênix mecânica encara um pégaso coberto de flores em uma ilha verde'],
+    id: ['Pegasus es putih dan biru dengan sayap berembun beku di lantai Ruang Fusi yang bercahaya saat senja', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Pegasus api dan pegasus es berhadapan di pulau bersalju', 'Griffin bersayap pelangi bertemu singa bersayap dengan surai kristal di pantai', 'Naga kristal membentangkan sayap di atas batu merah', 'Phoenix mekanis berhadapan dengan pegasus penuh bunga di pulau hijau'],
+    fil: ['Puti at asul na pegasus ng yelo na may nagyeyelong mga pakpak sa kumikinang na sahig ng Fusion Chamber sa takipsilim', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Pegasus ng apoy at pegasus ng yelo na magkaharap sa isla ng niyebe', 'Griffin na may pakpak na bahaghari, kaharap ang may pakpak na leon na kristal ang kiling sa dalampasigan', 'Dragong kristal na nakabuka ang mga pakpak sa ibabaw ng pulang bato', 'Mekanikal na phoenix, kaharap ang pegasus na puno ng bulaklak sa berdeng isla']
   },
   'stop-the-spuds': {
     en: ['Dave in hi-vis flips a snag at the barbie while a potato boss waves a rubber stamp and a clerk runs with paperwork', 'Potatoes in suits march through the backyard past barbies, chip fryers and a Hills Hoist', 'The beach map: two boardwalks, a bus and a sandcastle', 'The showground map at dusk, with string lights and a Ferris wheel', 'The red dirt map, with an old petrol pump', 'The caravan park map at sunset, with a giant thong'],
