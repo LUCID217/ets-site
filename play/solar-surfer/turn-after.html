@@ -418,7 +418,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-34b91eda67.js" defer></script>
+		<script src="build/ss-0c73439879.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -547,9 +547,9 @@ window.ssSplit = (function () {
 			if (over) return;
 			mark('settled');
 			over = true;
-			setTimeout(() => {  // the browser hands in its last measures a little later
-				const lines = text();
-				window.ssLoadSplit = lines;
+			const show = () => {  // the browser hands in its last measures a little later
+				const lines = window.ssLoadSplit = window.ssLoadSplit || text();
+				if (!window.ssLoad.gone()) { setTimeout(show, 200); return; }  // never over the picture
 				const tag = document.createElement('div');
 				tag.id = 'ss-split';
 				tag.style.cssText = 'position:fixed;left:6px;bottom:62px;z-index:9999;max-width:min(560px,88vw);padding:7px 10px;border-radius:6px;'
@@ -564,7 +564,8 @@ window.ssSplit = (function () {
 					tag.addEventListener(type, (e) => { e.stopPropagation(); if (type === 'click') tag.remove(); });
 				}
 				(document.getElementById('ss-stage') || document.body).appendChild(tag);
-			}, 600);
+			};
+			setTimeout(show, 600);
 		},
 	};
 }());
@@ -1651,11 +1652,11 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-34b91eda67","experimentalVK":false,"fileSizes":{"build/ss-34b91eda67.pck":5379452,"build/ss-34b91eda67.wasm":21966020},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-0c73439879","experimentalVK":false,"fileSizes":{"build/ss-0c73439879.pck":5379452,"build/ss-0c73439879.wasm":21966551},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-170a84f8926da0e2.wasm", 7905859], ["build/engine-b194818fbe5af42b.wasm", 7938158], ["build/engine-783eca615d5ce468.wasm", 4765412]]};
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-7b747ec115a6ef08.wasm", 7905989], ["build/engine-5d55d875f297ace2.wasm", 7940298], ["build/engine-24fff4dc7f6cc43f.wasm", 4762492]]};
 const PROGRAMS = "build/programs-f6581a210f8eb1f9.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
