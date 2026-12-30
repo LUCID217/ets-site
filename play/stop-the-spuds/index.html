@@ -142,7 +142,7 @@ function installOpening() {
     let spentAt = -1, receipt, lastTap = -Infinity, warming = false;
     let stopped = false, active = false, selected = -1, cash = economy.start_cash;
     let x = spec.start[0], y = spec.start[1], aimX = x, aimY = y;
-    let paused = false, fast = false, queued = false, tea = false, auto = true, clock = 0, tick = 0;
+    let paused = false, fast = false, queued = false, tea = false, auto = true, exiting = false, taken = false, leave = false, clock = 0, tick = 0;
     let buttons = [], ctx, cue, last, rail, dirty = true, frame;
     const board = document.createElement('canvas');
     board.id = 'planning';
@@ -325,11 +325,13 @@ function installOpening() {
             selected = choice = -1;
             queued = false;
             dirty = true;
+            if (taken) draw();
         }
     }
     function close() {
         stopped = true;
         active = false;
+        wake();
         cancelAnimationFrame(frame);
         $('connection').className = '';
         strip.remove();
@@ -354,6 +356,7 @@ function installOpening() {
         if (document.hidden || (touch && upright.matches)) hide(true);
         advance();
         active = false;
+        taken = true;
         const flags = Number(fast) + 2*paused + 4*queued + 8*tea + 16*!auto;
         const snapshot = orders.slice();
         if (cursor >= 0) snapshot.push([tick,'cursor',cursor,choice]);
@@ -364,6 +367,8 @@ function installOpening() {
         if (stopped) return;
         board.style.pointerEvents = '';
         active = true;
+        taken = false;
+        last = performance.now();
         // If the worker failed between requesting the snapshot and
         // accepting it, these newer inputs still belong to this board.
         const noop = () => {};
@@ -483,8 +488,43 @@ function installOpening() {
     }
     function togglePause() {
         paused = !paused;
+        leave = false;
         queued = false;
         selected = choice = -1;
+        if (!paused) wake();
+    }
+    // The book opens as soon as the engine can show it.
+    function mainMenu() { exiting = true; wake(); }
+    let waiting = [];
+    function wake() { waiting.splice(0).forEach(go=>go()); }
+    // Orders and the blocking engine start wait for a paused player, so
+    // Resume and Main menu always answer. Nobody waits on a hidden tab.
+    function resumed(evenHidden) {
+        if (stopped || !paused || exiting || (evenHidden && document.hidden)) return Promise.resolve();
+        return new Promise(go=>waiting.push(go));
+    }
+    // The picture of this board stays up while the game draws its first
+    // frame. Pause has to work then too. True means the board dealt with it.
+    function late({event,fields}) {
+        if (!taken || stopped) return false;
+        if (exiting) return true;
+        if (event==='keydown') {
+            const action = keys[fields.code];
+            if (!paused && action!=='pause') return false;
+            if (action && !fields.repeat) command(action);
+        } else if (event==='mousedown' || event==='touchstart') {
+            const {clientX,clientY} = fields.changedTouches?.[0] || fields;
+            const {a,b} = locate(clientX,clientY);
+            const hit = buttons.find(o => Math.abs(a-o.a)<=o.w/2 && Math.abs(b-o.b)<=o.h/2);
+            if (!paused && hit?.fn!==togglePause) return false;
+            hit?.fn();
+        } else return paused;
+        draw();
+        return true;
+    }
+    function locate(clientX,clientY) {
+        const rect = board.getBoundingClientRect();
+        return {a:(clientX-rect.left)*board.width/rect.width,b:(clientY-rect.top)*board.height/rect.height};
     }
     function toggleWave() { queued=!queued; selected=choice=-1; }
     function defaultChoice() {
@@ -496,7 +536,10 @@ function installOpening() {
         if (!$('reconnect').hidden && action==='choose') { $('reconnect').click(); return; }
         lastTap = performance.now();
         advance();
-        if (action==='pause' || (paused && ['choose','space','back'].includes(action))) togglePause();
+        if (exiting) return;
+        if (action==='pause' || (paused && action==='back')) togglePause();
+        else if (paused && dirs[action]) leave = !leave;
+        else if (paused && (action==='choose' || action==='space')) leave ? mainMenu() : togglePause();
         else if (paused) return;
         else if (action==='back') selected=choice=-1;
         else if (action==='speed') fast=!fast;
@@ -539,9 +582,7 @@ function installOpening() {
         cursor = choice = -1;
         e.preventDefault();
         lastTap = performance.now();
-        const rect = board.getBoundingClientRect();
-        const a = (e.clientX-rect.left)*board.width/rect.width;
-        const b = (e.clientY-rect.top)*board.height/rect.height;
+        const {a,b} = locate(e.clientX,e.clientY);
         advance();
         const hit = buttons.find(o => Math.abs(a-o.a)<=o.w/2 && Math.abs(b-o.b)<=o.h/2);
         if (hit) hit.fn?.();
@@ -871,13 +912,21 @@ function installOpening() {
             buttons = [];
             g.fillStyle = '#20263899';
             g.fillRect(0,0,board.width,1080);
-            text('TEA BREAK',960,touch?206:348,96,paper);
+            text('PAUSED',960,touch?206:348,96,paper);
             cutout('prop_esky',1290,touch?190:332,180);
             // Rect2(620,310,680,140) or Rect2(698,476,524,92) in Hud.
-            button(960,touch?380:522,touch?680:524,touch?140:92,'Resume',togglePause,gold,touch?60:46);
+            if (exiting) text('Opening the main menu…',960,touch?420:560,touch?60:46,paper);
+            else {
+                button(960,touch?380:522,touch?680:524,touch?140:92,'Resume',togglePause,gold,touch?60:46);
+                button(960,touch?549:637,touch?680:524,touch?130:80,'Main menu',mainMenu,paper,touch?50:35);
+                if (leave) focus(960,touch?549:637,touch?680:524,touch?130:80);
+                // A second tap on the same spot takes it straight back.
+                if (touch) button(1920+rail*.75,421,(rail-26)/2-8,128,'Resume',togglePause,gold);
+                else button(1831,49,120,60,'Resume',togglePause,gold,30);
+            }
         }
         if (warming) {
-            const message = paused ? 'Paused. Getting the road ready…' :
+            const message = exiting ? 'Opening the main menu…' : paused ? 'Paused. Getting the road ready…' :
                 queued ? 'Wave 1 queued. Heating the barbie…' : 'Heating the barbie…';
             if (status.textContent !== message) status.textContent = message;
         }
@@ -892,10 +941,12 @@ function installOpening() {
     async function settle() {
         if (!active || stopped) return;
         const deadline = performance.now() + 5500;
+        await resumed(true);
         while (active && !paused && performance.now() < deadline &&
                (selected !== -1 || performance.now()-lastTap < 700)) {
             await new Promise(resolve => setTimeout(resolve,50));
         }
+        await resumed(true);
         if (!active || document.hidden) return;
         warming = true;
         stage.appendChild(strip);
@@ -909,7 +960,7 @@ function installOpening() {
             }));
         });
     }
-    return {observe,close,settle,restore,eligible,get ready(){return ready;},progress:()=>{dirty=true;}};
+    return {observe,close,settle,restore,eligible,resumed,late,hold:()=>hide(true),wants:()=>({menu:exiting,pause:paused}),get ready(){return ready;},progress:()=>{dirty=true;}};
 }
 
 	var opening, openingAudio;
@@ -924,7 +975,7 @@ function installOpening() {
 // are in *decoded* bytes. A range request into a gzip or Brotli stream is
 // not interchangeable with one into the unpacked file.
 function installDownloads(config) {
-    const hashes = {"pck": ["VbAhAV/LuAgEgKsnTuqd2GIkbGlUdzY3LbJuj1y6Rw8=", "1zFtwLu7X/GXd3WJBad7UarP58lAk9JAJkZAfmp+oNw=", "Gv+Yv72FZ0DPzybx34de2r1U/0PwRpVXCkuCMa7dAic=", "R3oR7t5PbwmFz1FYNgulfSelCLzVNWH1wPtWlYKidUk=", "xNyUIroPb3/2S7qxKeGL+5T+QSS74dk0SZp9XnFLGAU=", "gZ4uldc1kr12oA/bUvOw3xu5AOoq0Qphfb8qBFaIwfs=", "aS42+qm2LXW3GvYWJXPfGem6ayl5Tyz71MutQUCMGnU=", "aiCOtT0nXyLmSN8HMJiARbHSmqzfwGuQOYOEIggQpes=", "J8Ttw9NiGcn1Tjgad46UOAcRMGFR0CYeeaZfWv94+2E=", "TvbfLE/Ti2jah/jetBzB6eCDAnpkH5HEad64LyYM8OU=", "CJKEdeA1zJTverepFHBTa2nhmuMId217J0PwDnBAxsM=", "nojBlDE7dvpwAYXhWL3yq1Or+UFrYvzXi9AxQ4lWl7I=", "wqmQbzuOhdYumoq0CsBmScvXgkW1Gfvnqccr+OQsDoY=", "SvaiZ6sRC5pOqP/5ofltbHiDZQn87s40wgO2xjDVOuw=", "BXQmLa0tYmhxaOJP0o6A+tmCN3XAmyGNUBrFQgKtSxY=", "/czZvW2IX9obYqHZHbn+wx9z+l1WpJJyHqnTNdII3yY=", "bCY4xC9IWmg71ojHLWtec98bjTw8xl+LVU5/IEUXc3o="], "wasm": ["xnrIFtkHoPfpS7ecU/Oa4OuPzbYKe14g8A1ZWnMiw8g=", "vA/9taRWS+i5ulN4OyME/m296jBZ3cIuxM6OXP7OWaY=", "85lh3BbvMfIVnLy4hgeLjqDRaFLVWY57mHG7Tniiavg=", "Wht8NupN7WkfmZXX87qA5cipWe9mTwQCRt4XxwiGUnY=", "3B3IuWQTwu01NFyZPByN2VFMNFYqNawpt8qaG9IrwcI=", "09W99XsxYzPuxMciQYGq1gAzD8/peBMDKDoMgAlo1zg=", "EeWJqFvT7HBeL4EcsRBVya9CRi1YLRTg4ttBgeaOrik=", "KP8IEHhauhDdDTUq/XAOC4ozpgZvxvYF2vTiujmWWAs=", "wW4ELdHOu9VEp6XLRCmjpm0G0kOyE93m0rUgXJ8sEV4=", "rjXl+LD7vUzkFj0VVrkLqNIxirn90U/OlSEgL96+wFc=", "bNExURvSvj629ngTBnHKSefcgtW0JogyEOouUgAnkPM=", "h88/o3tAwK0XlBu7su+lu44MH6PKa7hdO3b9k3MfU10=", "N2bqObo+c2pVRQFSTkkmQCbGE+Ok858/oQuwqmwcKYQ=", "yIbdLEfjL5kcgMye57BS/z38/nPGpHriYXijZTTq5gU=", "fsXqMevUxBwL/F6+Heugi0w5hHMj55Yy/MWnQQ3d0E8=", "ZJt7QS13iJdHdlDBwRUPbZdsNzDdHhWk1FFgGPEtw9w=", "gszS3sc4c1W/VJscmVGjuc7mRvBz35SVR3B0troYzQg=", "AUWS2aeHQHAZMZ3Kz/JLyToKt5lVPPnOqKfcT99MeDw=", "PyKDJsn59z/KZDIJwxon1mMJmZEv0boyueWtYW2biMI=", "SBufwtlLSP5x55psMQbBxIBGU2wOA2NRwtDl1mMqudE=", "eVOiAj1wUlbISAucOwsjMsavDfRr+d1NhO2dps9FI28=", "DghcrTKj72N4J5OXOT1Cw83M90v98HTlItPChG+yRkc=", "y2hBzxavSTd83KKr23nfpvlpb9XezPE2MJfh9lCZE4U=", "wOhLmIUFHW8wK3FAdm7delySaAIBkHleKJr2eC5kHFs=", "MRwbJ9EGJY70dNY9G0I6i0vwp9dLldRL1T/fULoMArs=", "RHdqkB6hl/ZKBaY/6oeVsXQjFsPrGvrRrOc5l+GFxvs=", "lArBCDiNMuP5A83MuvR6w2ZbA5ca2k8rUK3OF+TtpXg=", "MT2KobxeP1LqYOLgUUkNNsMGnaY/xD4hOl1OOfdBh8U=", "767wRjeUMPPUL0qRdLXIVbrcvHugAXAWqoX30Uq8Lew=", "wEoDhmaAMzpHr3Q5Dr9HZLS8Lpz8UX1r8fUHfKULF5k=", "4aljZ9lb0DLpVyNukV1MI+XScmGxFh8R09vR0C/Qi6M=", "SvClkq2OvDvIwh86O/uSWqhlj14b/F1fc4JeYsT1VoE=", "3sPdkNCIAm8ZE3eyX9qGaSxBVT5JTMIFBHTEuVV8A5w=", "FTHSdx5VxupF3vkFcZOatRhnkvRxfxuHyrdjSgw0MvI=", "6CI/uFLTf1kQ8Q6+rKQMz0BpNCf3mmDpmwxGFBDa8QA=", "1GKjSzpjyBt3ycUxtarVVLkpD2RdZ9vP947YjfUi35I=", "gMO1eerC2tWT06IAvWpm3FOCDFeyEF3LM0LtHhKfOoo=", "/vabD7l2xA7eFWOOxva/2IAA/sWUI8EdfYvFtzawcL8=", "f/g8fKToLBfPmDAEsoFC7FChJd+Qn8MZ1RNxWjLMqQ8=", "VIe8FMhiSv5VHKxUwxY2nZs6+2LOLbQiJwZWHOv7hC4=", "DB3QV1x1zY8Crb7MA/toE8KGxR5CJVHMyOm0mQ0X4Eo=", "J6OX1r+OdcuWSZ0CtYyUUdvdp5Gdi0ryglWEllCnZi8=", "c7UfbXnV5Qo4WmPTnwfYoGUH6Vf4wW/OLfleMWTGT6E=", "WRyXoeg0V+VS8S6YcK9b0Pkbf3baVPH2GXOUL1jaEuc=", "4hToC1BUhNw1jUzzBYYVjXLizFMoxJgTL8MDaB+CHHI=", "vulTqQKVPirya2yW925qty+uQYgscxVWUFVh7eyA2jA=", "nDwIe6kSzBVZV5VE9jFiqgzo65WfMYwrtCbcMMy+iUw=", "3RqMBTVH0v+192EdMVVm8NjCnCl7c6CsJ4HumhBqGv8=", "UN8yV90ZY7zcxcpVNEu+539KXyG3SaxIZGMjQlh0R8s=", "ICXl4zPNbZQdK+OnE1j8mw/06DM8ZxxGjSm4+A9dOho=", "xv1usMJM88KzdPDHpf90hs5ptULDkrXaXdzwrMH2gug=", "CtFzfKNcwr8dCJY+PabzcWBhh6CJNkUqBvA2ujphYlY=", "IYe3QIOtymc/ck3p/UpsUzYyKParZROmeTwx7NZ5PKg=", "KrsiCnoDtoqNhjfglWe39vp8NIRr+PVRRcroUHjac+s=", "bPiXlOupdorK232Ie5y7XJRV/RU2ufKjTC2ywwl8WpM=", "6u4h1JEvXIazLSTgPNDqxyUJ8ZyZcT+QTZSJdlpbx5M=", "KtRAVk9UdnT+xPzBhrhc38WtKW8hMHYKfWMNCq2NR/o=", "dtGasIuVc6aFYAFEw5VfRlpniERgu+ZW+QEUSnq2jzc=", "DASd6Qsrs01BYrqJ/gYJ3yOsWSrUx0jiw5j0dPzcIlk=", "mLkPxM5Rr9cehjodU0luEb0cVLd1bs3nb2jFI9mMYoI=", "A68P6RzHc+XKbEvy16CXgwEn2zXN4+CJnlDDDKvj0uA=", "ifqXRhnWBCQpEVlytSe5U0GMSKfTyodyv49uJ9mymts=", "GN7SMpcQ57LwganPa5BOyleaw34jgFeaS7XC/rEA+HY=", "9lXiLLUf+IDz1sUpWHLFbwcX6bQlqN2rIaJA7dAiHmg=", "+SZp7okjE6wFpY9ROIpBObx08Tq9uEQ6/2ttbSIWfhs=", "i/bwu9/cd/HhYJom+aIqNoPT+rjDv255fXbrGNZy0ik=", "wzueiv9V9PSFYwObD5NHGeC7GNMBJhJ2xbelw01gr7g=", "q9Eu4wng3TDEnRnrcz63XnErUWXdA9Uwc4UJY12PdXs=", "Q69Dj2HoKlv//7lqxgwt+AntPFznXGZG8+7bI9zQCio=", "nlNyIy15qe1L+JwFP7W12zOAu5bC2lvUGRdj3VXtJ68=", "ryN8V7VKL7zSU1td/dSN0wn8FehAnT6G28mJJkBet74=", "cRNgwy9xpLIOOPEzZIybp9SdDExhT7kl2Vuc40yRZA8=", "o2dMEjbksDqTcFNslElde59MhDgeh9SSEOpXYM4c5l0=", "TDG6BULEnKCOhHnGndggS+s6HkoVWdfOBaNH7BslLbc=", "0Vqw3//5aLYpUL5Wp/CPVZp4F6fVu3FYUPF7hOi3unk=", "Ukw/5hj4gAtE1Rrq6xKjJRczeE0BJab6oWH1I8C0J6I=", "R+y6YFadAqXDsk0YG5ArqCIsxG6VJPCYN2QjOrMzDyk=", "ET94LwEDq7yCLXM6ymvSwmwryK4lvoEKTKAnYnpwUAc=", "dk7cickQa3Q+r31QoROwwta9TUAwU7ijHM1cBvZObjg=", "dpZK87OnmSpxr0xQjcpJfj727/EYtevzdwT7OwDBans=", "iva109JXVqBKGbV1Ulkoux3tiVa7zanko9QtjyTVbTY=", "5WD3lXp7y/CWQu4UhoWOk9DHJONH0/HqL1G91gbLFU4=", "n2OC851gHga6LKLItXuJKgzYR/OWmp4F/1wWKvyBtzE=", "k0fOMR47QsN2mobBi8G0Dq+RP/JupU/aByobdLqnwpg=", "wQ44mvMVQxQzSZn3u8lC4xZ5W0ZJQ1JajlHw+ob/+wM=", "929uhJr5A5q5cZwULKvS38TKZBn03VijP3qM+3qK3TY=", "55zzL+RBAF+OtMii8JN8dRhUIaOgkPNhXHWutrecsfI=", "IkO9t8/eZp30IA1TK2glGKzcL4nqD6KWKPU6vWjzIm8=", "vDGf/ktyJSebVCPE5/VwSH4l2ua2rw5AtP8XJD4l3vE=", "EUGhWu0JEWxGoitm09EyvzGKusnk2vOGXTG1RGEP7ws=", "3eeFKqfovqUWlTNX9maYbivndMBGM5b/Xj5pPOUa4ps=", "zIkD+6W+xrPzC/T0IUqcpwoeA69KiVaPjQXi9BTzK+Q=", "tDWDe9BNaNSCgBBH9iyNQY9H162+O89bbQu0WJTFA/I=", "B3SkRD3hcZpmWrxRi0ImOxsZRapebo+eOLKMMGPy31Q=", "fU3oykmJ01+BxTFfPfB0fynZc2j8q0OaqQT1YBXGfiQ=", "FmYgByYBBFgTSHubwi+f12Vabq3ZNZgRTC6Lc3Xx4TA=", "XpWa1cNSGBVr7BU2+wM9yKoS4t4jYwreakwKKLv8eZQ=", "5xpXOiEaQHO1RrBx/d/yWSE8NvT3pCnimKQDGmv/qaY=", "WCSgfGurMOr2jQSQYrNWUxNXFdTb+QTmepL1G14H1sY=", "lBUUsg56w7TSEV9ofA7FjyWHCRdsPhsDrUDTUYg/9do=", "HSQtbjONiL6+2LcaTEjgrSxyPxjWKFERwFE+DgTQY7U=", "KQO0FQzf9F/5Kxx0RoN7CIlAlk/lj03pg45AiytauRI=", "/+hoyWnTw/BRyoiONWQ+cnIqUkoOeAIsCvTb2qpE7ng=", "HXIcXZ+22XE5Xfdt8fvuquVeZQb+Ml6XLMfRwa5Rzf4=", "jgL6gNvWUqUxJfLSFx8x6FPEC6DVgL1zIdS5xVnm4e8=", "tQ6cqGUWTuO29oD7W4hB+dT2XuJt46HFPdRPP1aVobo=", "MLmhARI/DOgPk88Y09QKPR+KQAS7/m/mC1MF4qwzMOY=", "3p2NrRxIRBAVB8LFofr1NANktVytTw8PqnUlmDT7Zd4=", "Fm/CTw9VUb2DSyi3qwN9Fa9ZHlJZR5KBL/SrxerVeUA=", "S+XiR1Vv5vAvTGPXyJbeaJvw9iqEjmg92FSqPFvil3U=", "sD3bBVfJ239ULzJy9pNyPzF66GS9DfsR2kyYRLZe8OA=", "o0gS+K/gKEXDzm+S+4eRn+/ZSF4EbWoe5CokahFB540=", "IhxSYLm/Ymc+mLS0nUrjD2nX9cLBUrUzrfru8qjwknQ=", "GCPDkLwhEE3zQFl15/3SpctucGFEVzSHwsr+g/+hkLk=", "nqLSPIgTcksVi/oD7r9CaZF3zSoJuEpFHUhuoud9Wk0=", "Cd2Mt1kj3G5nhrQic8Wpui0kRonLIQGRgrOuvlQd4A0=", "toWitIAzDK6+A1N5mXc85OFARXmVd11cktPRUansVMg=", "alkVVZdDcagXNhukPPI2Xz/JhmAaSk9a0VzWcjtjing=", "PXPkUiO7InYdRnhLQaFY8h+uFSsbKisML5w+CRtVXdc=", "VNOHnR6b1UOOLFMeHmicpw5ruhOLGJU3XVL/rwIxABQ=", "sx2UefEHzp4MZfSxndAbGJZq1nXpVVhMmrPo7h0vOjk=", "Hdxe09i8o6dw9d+VIq9rEzu8GykZBdfeLM0EE/ERT80=", "eHMxeGcol+0KR4n+JWqL0CXQBNfWjsOVbr9EMRUS/Oo="]};
+    const hashes = {"pck": ["v7aHCHLd+ftDzi5ufZ3l9Nqpokwm1+CveqGJhwF8qV4=", "1zFtwLu7X/GXd3WJBad7UarP58lAk9JAJkZAfmp+oNw=", "Gv+Yv72FZ0DPzybx34de2r1U/0PwRpVXCkuCMa7dAic=", "R3oR7t5PbwmFz1FYNgulfSelCLzVNWH1wPtWlYKidUk=", "PJ6/guRqKdUe96ht5zz3mpI2p6Fb4ajTvtSi+FHQY3E=", "OKAtlNb84yaagMUKHcq/SKCQhxjgKPCEQ6KWjJfpBbU=", "/1IPo9YPQgd2s3vN9rxOUJnGNZVXK031cJSZQci0TUs=", "aR7o26e+xOKQ36gLIcOUsZwbRFI0QheSW8fzPMPnbTs=", "Ro7bBdHLzZMja+8Lkc+9cv8dDNeN6r7wwRG8pk89gZc=", "hb6B+jBOg4idxeLshYM0U9mZJ39ofFH0uWi94Up+1pc=", "R3lmEM1ur489q8TyA19J6gS2mTsfOK1yFemxVWqpwZk=", "Y0RyTQfsZFuMvpIfcjNAV2RN2Oa3luNaxikJcdk25No=", "+iJFas3/EQ56smdRXyRBs3kjXXEys7N1jQYMI1dzecQ=", "8ug8OTMtiWbBxznkmGMGVlj+NCWT3iXzYShbucZi+rk=", "R+d0u+jntV651CSs0jzUmNY1AFz41/70bj06HovoyzA=", "gTF/gX35akKHhNQLIG4RcaJTI/7vKk/CJCSpUSFx3O8=", "G5oHP0JoSMVpwNB00dmJoAdA9GJ1jk9ciGHFkoPw40c="], "wasm": ["xnrIFtkHoPfpS7ecU/Oa4OuPzbYKe14g8A1ZWnMiw8g=", "vA/9taRWS+i5ulN4OyME/m296jBZ3cIuxM6OXP7OWaY=", "85lh3BbvMfIVnLy4hgeLjqDRaFLVWY57mHG7Tniiavg=", "Wht8NupN7WkfmZXX87qA5cipWe9mTwQCRt4XxwiGUnY=", "3B3IuWQTwu01NFyZPByN2VFMNFYqNawpt8qaG9IrwcI=", "09W99XsxYzPuxMciQYGq1gAzD8/peBMDKDoMgAlo1zg=", "EeWJqFvT7HBeL4EcsRBVya9CRi1YLRTg4ttBgeaOrik=", "KP8IEHhauhDdDTUq/XAOC4ozpgZvxvYF2vTiujmWWAs=", "wW4ELdHOu9VEp6XLRCmjpm0G0kOyE93m0rUgXJ8sEV4=", "rjXl+LD7vUzkFj0VVrkLqNIxirn90U/OlSEgL96+wFc=", "bNExURvSvj629ngTBnHKSefcgtW0JogyEOouUgAnkPM=", "h88/o3tAwK0XlBu7su+lu44MH6PKa7hdO3b9k3MfU10=", "N2bqObo+c2pVRQFSTkkmQCbGE+Ok858/oQuwqmwcKYQ=", "yIbdLEfjL5kcgMye57BS/z38/nPGpHriYXijZTTq5gU=", "fsXqMevUxBwL/F6+Heugi0w5hHMj55Yy/MWnQQ3d0E8=", "ZJt7QS13iJdHdlDBwRUPbZdsNzDdHhWk1FFgGPEtw9w=", "gszS3sc4c1W/VJscmVGjuc7mRvBz35SVR3B0troYzQg=", "AUWS2aeHQHAZMZ3Kz/JLyToKt5lVPPnOqKfcT99MeDw=", "PyKDJsn59z/KZDIJwxon1mMJmZEv0boyueWtYW2biMI=", "SBufwtlLSP5x55psMQbBxIBGU2wOA2NRwtDl1mMqudE=", "eVOiAj1wUlbISAucOwsjMsavDfRr+d1NhO2dps9FI28=", "DghcrTKj72N4J5OXOT1Cw83M90v98HTlItPChG+yRkc=", "y2hBzxavSTd83KKr23nfpvlpb9XezPE2MJfh9lCZE4U=", "wOhLmIUFHW8wK3FAdm7delySaAIBkHleKJr2eC5kHFs=", "MRwbJ9EGJY70dNY9G0I6i0vwp9dLldRL1T/fULoMArs=", "RHdqkB6hl/ZKBaY/6oeVsXQjFsPrGvrRrOc5l+GFxvs=", "lArBCDiNMuP5A83MuvR6w2ZbA5ca2k8rUK3OF+TtpXg=", "MT2KobxeP1LqYOLgUUkNNsMGnaY/xD4hOl1OOfdBh8U=", "767wRjeUMPPUL0qRdLXIVbrcvHugAXAWqoX30Uq8Lew=", "wEoDhmaAMzpHr3Q5Dr9HZLS8Lpz8UX1r8fUHfKULF5k=", "4aljZ9lb0DLpVyNukV1MI+XScmGxFh8R09vR0C/Qi6M=", "SvClkq2OvDvIwh86O/uSWqhlj14b/F1fc4JeYsT1VoE=", "3sPdkNCIAm8ZE3eyX9qGaSxBVT5JTMIFBHTEuVV8A5w=", "FTHSdx5VxupF3vkFcZOatRhnkvRxfxuHyrdjSgw0MvI=", "6CI/uFLTf1kQ8Q6+rKQMz0BpNCf3mmDpmwxGFBDa8QA=", "1GKjSzpjyBt3ycUxtarVVLkpD2RdZ9vP947YjfUi35I=", "gMO1eerC2tWT06IAvWpm3FOCDFeyEF3LM0LtHhKfOoo=", "/vabD7l2xA7eFWOOxva/2IAA/sWUI8EdfYvFtzawcL8=", "f/g8fKToLBfPmDAEsoFC7FChJd+Qn8MZ1RNxWjLMqQ8=", "VIe8FMhiSv5VHKxUwxY2nZs6+2LOLbQiJwZWHOv7hC4=", "DB3QV1x1zY8Crb7MA/toE8KGxR5CJVHMyOm0mQ0X4Eo=", "J6OX1r+OdcuWSZ0CtYyUUdvdp5Gdi0ryglWEllCnZi8=", "c7UfbXnV5Qo4WmPTnwfYoGUH6Vf4wW/OLfleMWTGT6E=", "WRyXoeg0V+VS8S6YcK9b0Pkbf3baVPH2GXOUL1jaEuc=", "4hToC1BUhNw1jUzzBYYVjXLizFMoxJgTL8MDaB+CHHI=", "vulTqQKVPirya2yW925qty+uQYgscxVWUFVh7eyA2jA=", "nDwIe6kSzBVZV5VE9jFiqgzo65WfMYwrtCbcMMy+iUw=", "3RqMBTVH0v+192EdMVVm8NjCnCl7c6CsJ4HumhBqGv8=", "UN8yV90ZY7zcxcpVNEu+539KXyG3SaxIZGMjQlh0R8s=", "ICXl4zPNbZQdK+OnE1j8mw/06DM8ZxxGjSm4+A9dOho=", "xv1usMJM88KzdPDHpf90hs5ptULDkrXaXdzwrMH2gug=", "CtFzfKNcwr8dCJY+PabzcWBhh6CJNkUqBvA2ujphYlY=", "IYe3QIOtymc/ck3p/UpsUzYyKParZROmeTwx7NZ5PKg=", "KrsiCnoDtoqNhjfglWe39vp8NIRr+PVRRcroUHjac+s=", "bPiXlOupdorK232Ie5y7XJRV/RU2ufKjTC2ywwl8WpM=", "6u4h1JEvXIazLSTgPNDqxyUJ8ZyZcT+QTZSJdlpbx5M=", "KtRAVk9UdnT+xPzBhrhc38WtKW8hMHYKfWMNCq2NR/o=", "dtGasIuVc6aFYAFEw5VfRlpniERgu+ZW+QEUSnq2jzc=", "DASd6Qsrs01BYrqJ/gYJ3yOsWSrUx0jiw5j0dPzcIlk=", "mLkPxM5Rr9cehjodU0luEb0cVLd1bs3nb2jFI9mMYoI=", "A68P6RzHc+XKbEvy16CXgwEn2zXN4+CJnlDDDKvj0uA=", "ifqXRhnWBCQpEVlytSe5U0GMSKfTyodyv49uJ9mymts=", "GN7SMpcQ57LwganPa5BOyleaw34jgFeaS7XC/rEA+HY=", "9lXiLLUf+IDz1sUpWHLFbwcX6bQlqN2rIaJA7dAiHmg=", "+SZp7okjE6wFpY9ROIpBObx08Tq9uEQ6/2ttbSIWfhs=", "i/bwu9/cd/HhYJom+aIqNoPT+rjDv255fXbrGNZy0ik=", "wzueiv9V9PSFYwObD5NHGeC7GNMBJhJ2xbelw01gr7g=", "q9Eu4wng3TDEnRnrcz63XnErUWXdA9Uwc4UJY12PdXs=", "Q69Dj2HoKlv//7lqxgwt+AntPFznXGZG8+7bI9zQCio=", "nlNyIy15qe1L+JwFP7W12zOAu5bC2lvUGRdj3VXtJ68=", "ryN8V7VKL7zSU1td/dSN0wn8FehAnT6G28mJJkBet74=", "cRNgwy9xpLIOOPEzZIybp9SdDExhT7kl2Vuc40yRZA8=", "o2dMEjbksDqTcFNslElde59MhDgeh9SSEOpXYM4c5l0=", "TDG6BULEnKCOhHnGndggS+s6HkoVWdfOBaNH7BslLbc=", "0Vqw3//5aLYpUL5Wp/CPVZp4F6fVu3FYUPF7hOi3unk=", "Ukw/5hj4gAtE1Rrq6xKjJRczeE0BJab6oWH1I8C0J6I=", "R+y6YFadAqXDsk0YG5ArqCIsxG6VJPCYN2QjOrMzDyk=", "ET94LwEDq7yCLXM6ymvSwmwryK4lvoEKTKAnYnpwUAc=", "dk7cickQa3Q+r31QoROwwta9TUAwU7ijHM1cBvZObjg=", "dpZK87OnmSpxr0xQjcpJfj727/EYtevzdwT7OwDBans=", "iva109JXVqBKGbV1Ulkoux3tiVa7zanko9QtjyTVbTY=", "5WD3lXp7y/CWQu4UhoWOk9DHJONH0/HqL1G91gbLFU4=", "n2OC851gHga6LKLItXuJKgzYR/OWmp4F/1wWKvyBtzE=", "k0fOMR47QsN2mobBi8G0Dq+RP/JupU/aByobdLqnwpg=", "wQ44mvMVQxQzSZn3u8lC4xZ5W0ZJQ1JajlHw+ob/+wM=", "929uhJr5A5q5cZwULKvS38TKZBn03VijP3qM+3qK3TY=", "55zzL+RBAF+OtMii8JN8dRhUIaOgkPNhXHWutrecsfI=", "IkO9t8/eZp30IA1TK2glGKzcL4nqD6KWKPU6vWjzIm8=", "vDGf/ktyJSebVCPE5/VwSH4l2ua2rw5AtP8XJD4l3vE=", "EUGhWu0JEWxGoitm09EyvzGKusnk2vOGXTG1RGEP7ws=", "3eeFKqfovqUWlTNX9maYbivndMBGM5b/Xj5pPOUa4ps=", "zIkD+6W+xrPzC/T0IUqcpwoeA69KiVaPjQXi9BTzK+Q=", "tDWDe9BNaNSCgBBH9iyNQY9H162+O89bbQu0WJTFA/I=", "B3SkRD3hcZpmWrxRi0ImOxsZRapebo+eOLKMMGPy31Q=", "fU3oykmJ01+BxTFfPfB0fynZc2j8q0OaqQT1YBXGfiQ=", "FmYgByYBBFgTSHubwi+f12Vabq3ZNZgRTC6Lc3Xx4TA=", "XpWa1cNSGBVr7BU2+wM9yKoS4t4jYwreakwKKLv8eZQ=", "5xpXOiEaQHO1RrBx/d/yWSE8NvT3pCnimKQDGmv/qaY=", "WCSgfGurMOr2jQSQYrNWUxNXFdTb+QTmepL1G14H1sY=", "lBUUsg56w7TSEV9ofA7FjyWHCRdsPhsDrUDTUYg/9do=", "HSQtbjONiL6+2LcaTEjgrSxyPxjWKFERwFE+DgTQY7U=", "KQO0FQzf9F/5Kxx0RoN7CIlAlk/lj03pg45AiytauRI=", "/+hoyWnTw/BRyoiONWQ+cnIqUkoOeAIsCvTb2qpE7ng=", "HXIcXZ+22XE5Xfdt8fvuquVeZQb+Ml6XLMfRwa5Rzf4=", "jgL6gNvWUqUxJfLSFx8x6FPEC6DVgL1zIdS5xVnm4e8=", "tQ6cqGUWTuO29oD7W4hB+dT2XuJt46HFPdRPP1aVobo=", "MLmhARI/DOgPk88Y09QKPR+KQAS7/m/mC1MF4qwzMOY=", "3p2NrRxIRBAVB8LFofr1NANktVytTw8PqnUlmDT7Zd4=", "Fm/CTw9VUb2DSyi3qwN9Fa9ZHlJZR5KBL/SrxerVeUA=", "S+XiR1Vv5vAvTGPXyJbeaJvw9iqEjmg92FSqPFvil3U=", "sD3bBVfJ239ULzJy9pNyPzF66GS9DfsR2kyYRLZe8OA=", "o0gS+K/gKEXDzm+S+4eRn+/ZSF4EbWoe5CokahFB540=", "IhxSYLm/Ymc+mLS0nUrjD2nX9cLBUrUzrfru8qjwknQ=", "GCPDkLwhEE3zQFl15/3SpctucGFEVzSHwsr+g/+hkLk=", "nqLSPIgTcksVi/oD7r9CaZF3zSoJuEpFHUhuoud9Wk0=", "Cd2Mt1kj3G5nhrQic8Wpui0kRonLIQGRgrOuvlQd4A0=", "toWitIAzDK6+A1N5mXc85OFARXmVd11cktPRUansVMg=", "alkVVZdDcagXNhukPPI2Xz/JhmAaSk9a0VzWcjtjing=", "PXPkUiO7InYdRnhLQaFY8h+uFSsbKisML5w+CRtVXdc=", "VNOHnR6b1UOOLFMeHmicpw5ruhOLGJU3XVL/rwIxABQ=", "sx2UefEHzp4MZfSxndAbGJZq1nXpVVhMmrPo7h0vOjk=", "Hdxe09i8o6dw9d+VIq9rEzu8GykZBdfeLM0EE/ERT80=", "eHMxeGcol+0KR4n+JWqL0CXQBNfWjsOVbr9EMRUS/Oo="]};
     const size = 256 * 1024;
     const waiting = new Set(), problems = new Map();
     const banner = $('connection'), again = $('reconnect');
@@ -1353,7 +1404,9 @@ function installPacks(engine) {
 	window.stsReady = function () {
 		if (done) return;
 		done = true;
+		var wish = opening && opening.wants();
 		if (opening) opening.close();
+		if (wish && wish.menu && window.stsMenu) window.stsMenu();
 		window.stsLoadMs = Math.round(performance.now());
 		load.classList.add('out');
 		requestAnimationFrame(function () { if (window.stsPacks) window.stsPacks.start(); });
@@ -1441,6 +1494,7 @@ async function tryWorker(config, engine) {
         if (e.changedTouches) fields.changedTouches = Array.from(e.changedTouches,
             ({identifier,clientX,clientY})=>({identifier,clientX,clientY}));
         if (e.cancelable && e.type!=='pointermove' && !e.metaKey && !e.ctrlKey) e.preventDefault();
+        if (!done && opening.late({event:e.type,fields})) return;
         send({event:e.type,global:globalEvents.includes(e.type),fields});
     }
     // Only suppress the specific controls that acted on the opening
@@ -1582,6 +1636,7 @@ async function tryWorker(config, engine) {
             worker.terminate();
             disconnect?.();
             delete window.stsPause;
+            delete window.stsMenu;
             engine.copyToFS = copy;
             surface.remove();
             if (done) {
@@ -1674,10 +1729,20 @@ async function tryWorker(config, engine) {
                 if (data.audio) return audio(data.audio,data.args);
                 if ('cursor' in data) surface.style.cursor = data.cursor;
                 if (data.take) {
+                    // The startup watchdog has no say while a player is paused.
+                    if (opening.wants().pause) {
+                        clearTimeout(timer);
+                        document.removeEventListener('visibilitychange',armTimeout);
+                        await opening.resumed();
+                        if (cancelled) return;
+                        listen(document,'visibilitychange',armTimeout);
+                        armTimeout();
+                    }
                     const orders = window.stsTakeOrders();
                     if (!orders) return fallback('No orders');
                     ownInput();
-                    window.stsPause = () => send({pause:true});
+                    window.stsPause = () => done ? send({pause:true}) : opening.hold();
+                    window.stsMenu = () => send({menu:true});
                     worker.postMessage({orders});
                 }
                 if (data.ready) {
@@ -1694,7 +1759,9 @@ async function tryWorker(config, engine) {
                     surface.id='canvas';
                     surface.dataset.worker='true';
                     openingAudio = null;
+                    const {pause:stay,menu} = opening.wants();
                     window.stsReady();
+                    if (stay && !menu) send({pause:true});
                     document.removeEventListener('visibilitychange',armTimeout);
                     for (const call of deferred) audio(...call);
                     deferred.length = 0;
@@ -1719,7 +1786,7 @@ async function tryWorker(config, engine) {
 }
 
 	async function startGame() {
-		var config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "build/sts-21ab76baec", "experimentalVK": false, "fileSizes": {"build/sts-21ab76baec.pck": 4454884, "build/sts-21ab76baec.wasm": 32012415}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
+		var config = {"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "build/sts-e4c96060da", "experimentalVK": false, "fileSizes": {"build/sts-e4c96060da.pck": 4455236, "build/sts-e4c96060da.wasm": 32012415}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4};
 		if (typeof Engine !== 'function') return fail('The game didn’t download. Check your connection.');
 		var missing = Engine.getMissingFeatures({ threads: false });
 		if (missing.length || typeof DecompressionStream !== 'function') {
@@ -1768,7 +1835,7 @@ async function tryWorker(config, engine) {
 	}
 }());
 </script>
-<script id="sts-engine" src="build/sts-21ab76baec.js" defer></script>
+<script id="sts-engine" src="build/sts-e4c96060da.js" defer></script>
 </body>
 </html>
 

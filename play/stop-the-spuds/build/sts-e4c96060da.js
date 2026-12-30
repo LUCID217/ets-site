@@ -1185,6 +1185,7 @@ function workerInputs(canvas) {
     return data => {
         if (data.size) sizeCanvas(canvas,data.size);
         if (data.pause) self.stsPause?.();
+        if (data.menu) self.stsMenu?.();
         if (data.event) emit(data.global ? self : canvas, data.event, data.fields);
         if (data.pads) {
             const previous = connected;
