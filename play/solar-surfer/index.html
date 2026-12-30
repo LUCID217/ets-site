@@ -320,7 +320,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-95dbb34f35.js" defer></script>
+		<script src="build/ss-c65a79109b.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -776,7 +776,7 @@ window.ssLoad = (function () {
 		<script>
 // The engine in parts. A start uses about a fifth of Godot's code, so the export
 // (tools/start/) puts that fifth and the engine's data in the first file, and the
-// rest in later ones that come in while the game is already starting. Nothing is
+// rest in later ones that come in once the game is up. Nothing is
 // left out: a call into a later part is a jump through the engine's own table.
 //
 // If such a jump comes before its part has arrived, the engine stops at the gate
@@ -821,31 +821,39 @@ window.ssEngine = (function () {
 		stats.early.push([k, Math.round(began), Math.round(performance.now() - began)]);
 		if (options.early) options.early(k);
 	}
-	async function bring(k) {
+	async function bring(k, tries) {
 		const [url] = info.parts[k - 1];
-		for (let tries = 0; !isIn(k); tries++) {
-			// A connection that goes quiet for good is let go and opened again
-			const abort = new AbortController();
-			const timer = setTimeout(() => abort.abort(), 90000 * (tries + 1));
-			try {
-				const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default', signal: abort.signal });
-				if (!answer.ok) throw new Error(url + ': ' + answer.status);
-				const part = await WebAssembly.compileStreaming(answer);
-				if (isIn(k)) return;
-				await WebAssembly.instantiate(part, shared());
-				settle(k);
-			} catch (e) {
-				console.warn(String(e));
-				await new Promise((r) => setTimeout(r, Math.min(15000, 1000 * 2 ** tries)));
-			} finally {
-				clearTimeout(timer);
-			}
+		// A connection that goes quiet for good is let go and opened again
+		const abort = new AbortController();
+		const timer = setTimeout(() => abort.abort(), 90000 * (tries + 1));
+		try {
+			const answer = await fetch(url, { priority: 'low', cache: tries > 1 ? 'reload' : 'default', signal: abort.signal });
+			if (!answer.ok) throw new Error(url + ': ' + answer.status);
+			const part = await WebAssembly.compileStreaming(answer);
+			if (isIn(k)) return;
+			await WebAssembly.instantiate(part, shared());
+			settle(k);
+		} finally {
+			clearTimeout(timer);
 		}
 	}
-	function go() {
+	const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+	// Once the game is up, and one at a time: a start has the line and the
+	// processor to itself (on a two-core machine that is half a second or more).
+	async function go() {
 		if (going || !engine || options.hold) return;
 		going = true;
-		info.parts.forEach((_, i) => bring(i + 1));
+		for (let s = 0; s < 45 && !(window.ssLoadTimes && window.ssLoadTimes.ready); s += 0.25) await wait(250);
+		await wait(1000);
+		for (let round = 0; ; round++) {
+			const missing = info.parts.map((_, i) => i + 1).filter((k) => !isIn(k));
+			if (!missing.length) return;
+			for (const k of missing) {
+				try { await bring(k, round); } catch (e) { console.warn(String(e)); }
+			}
+			if (missing.every(isIn)) return;
+			await wait(Math.min(15000, 1000 * 2 ** round));
+		}
 	}
 	return {
 		stats,
@@ -1319,11 +1327,11 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-95dbb34f35","experimentalVK":false,"fileSizes":{"build/ss-95dbb34f35.pck":5395284,"build/ss-95dbb34f35.wasm":21852025},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-c65a79109b","experimentalVK":false,"fileSizes":{"build/ss-c65a79109b.pck":5395268,"build/ss-c65a79109b.wasm":21868060},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-2ac6eceaa6308c4a.wasm", 7905949], ["build/engine-501043a8c42f7887.wasm", 7942802], ["build/engine-3d4cc0f014ff3480.wasm", 4884479]]};
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-f4a3c2dd6ba1844c.wasm", 7902572], ["build/engine-e057584c6f189e93.wasm", 7942780], ["build/engine-2af3b092f4e63227.wasm", 4869225]]};
 const PROGRAMS = "build/programs-377f831746d97a37.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
