@@ -15,14 +15,14 @@
   a { color: #f1cf96; }
 </style>
 <!-- The short game addresses (/orbit, /monster, ...; see _redirects) all serve this page. It counts one visit
-     (per session) and one play, then opens the game. The games' own sites don't count arrivals, so a plain
+     (per session) and one play, then opens the game. The games don't count arrivals, so a plain
      redirect would lose them. -->
 <script>
 (function () {
   // Keep each address the same as the game's playUrl in assets/games.js (tests/short-links.test.mjs checks).
   var GAMES = {
-    'orbit-rush': 'https://ets-orbit-rush.netlify.app/',
-    'monster-fusion-tycoon': 'https://monsterfusion.ebontidestudios.com/',
+    'orbit-rush': '/play/orbit-rush/',
+    'monster-fusion-tycoon': '/play/monster-fusion-tycoon/',
     'solar-surfer': '/play/solar-surfer/',
     'stop-the-spuds': '/play/stop-the-spuds/'
   };
@@ -57,8 +57,8 @@
 </head>
 <body>
 <noscript>
-  <a href="https://ets-orbit-rush.netlify.app/">Play Orbit Rush free</a>
-  <a href="https://monsterfusion.ebontidestudios.com/">Play Monster Fusion Tycoon free</a>
+  <a href="/play/orbit-rush/">Play Orbit Rush free</a>
+  <a href="/play/monster-fusion-tycoon/">Play Monster Fusion Tycoon free</a>
   <a href="/play/stop-the-spuds/">Play Stop the Spuds free</a>
 </noscript>
 </body>

@@ -66,7 +66,7 @@ test('Play matching requires the exact origin and path, including the trailing s
     'https://different.example/play/solar-surfer/',
     'http://ebontidestudios.com/play/solar-surfer/',
     'https://ebontidestudios.com:8080/play/solar-surfer/',
-    'https://ets-orbit-rush.netlify.app/help/',
+    '/play/orbit-rush/help/',
   ];
   for (const url of unrelated) assert.equal(page.click(url), url);
   assert.deepEqual(page.hits, []);
@@ -74,7 +74,7 @@ test('Play matching requires the exact origin and path, including the trailing s
 
 test('absolute game Play URLs still report their respective games', () => {
   const page = trackingPage();
-  assert.equal(page.click('https://ets-orbit-rush.netlify.app/?lang=en'), 'https://ets-orbit-rush.netlify.app/?lang=en&ref=playtest');
-  assert.equal(page.click('https://monsterfusion.ebontidestudios.com/'), 'https://monsterfusion.ebontidestudios.com/?ref=playtest');
+  assert.equal(page.click('/play/orbit-rush/?lang=en'), 'https://ebontidestudios.com/play/orbit-rush/?lang=en&ref=playtest');
+  assert.equal(page.click('https://ebontidestudios.com/play/monster-fusion-tycoon/'), 'https://ebontidestudios.com/play/monster-fusion-tycoon/?ref=playtest');
   assert.deepEqual(page.hits.map(hit => hit.game), ['orbit-rush', 'monster-fusion-tycoon']);
 });
