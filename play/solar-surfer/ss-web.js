@@ -207,13 +207,13 @@
       'border:1px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(10,10,20,.72);color:#fff;' +
       'font:600 15px/44px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.04em;cursor:pointer;' +
       'touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
-      '#ss-stage{position:fixed;inset:0;background:#0e0e14}' +
+      '#ss-stage{position:fixed;inset:0;background:#111b2d}#ss-stage::backdrop{background:#111b2d}' +
       '#ss-full{position:fixed;left:80px;bottom:12px;z-index:1000;min-width:44px;min-height:44px;padding:0 12px;' +
       'border:1px solid rgba(255,255,255,.55);border-radius:22px;background:rgba(10,10,20,.72);color:#fff;' +
       'font:600 15px/44px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer;touch-action:manipulation}' +
       '#ss-exit:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}' +
       '#ss-rotate{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;' +
-      'gap:18px;background:#0e0e14;color:#e8e2d0;font:600 20px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px}' +
+      'gap:18px;background:radial-gradient(ellipse at 50% 42%,#223a54,#111b2d 58%,#0b1120);color:#e8e2d0;font:600 20px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px}' +
       '#ss-rotate svg{width:72px;height:72px;animation:ss-turn 1.6s ease-in-out infinite}' +
       '@keyframes ss-turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}';
     document.head.appendChild(s);
@@ -266,6 +266,7 @@
       help.style.cssText = 'display:none;max-width:320px;font-weight:400;font-size:16px;color:#c9c2ae';
       help.textContent = 'Screen not turning? Swipe down from the top right corner of your iPhone and tap the lock with the arrow around it, then turn your phone again.';
       d.appendChild(help);
+      window.ssTurnHelp = help.textContent;  // the loading screen says it too (web/shell.html)
     }
     var portrait = window.matchMedia('(orientation: portrait)');
     function update() {
@@ -295,6 +296,17 @@
     }
     window.addEventListener('touchend', go, true);
     window.addEventListener('click', go, true);
+  }
+
+  // ?perf=1: when each step of the first load was over, in seconds from the tap
+  // that opened the page. Taken once each, so a photo of the readout is enough.
+  function loading() {
+    var t = window.ssLoadTimes || {}, p = window.ssPrograms && window.ssPrograms.stats, e = window.ssEngine && window.ssEngine.stats;
+    function s(ms) { return ms ? (ms / 1000).toFixed(1) : '…'; }
+    return 'load: downloaded ' + s(t.downloaded) + ' · engine on ' + s(t.engine) + ' · ready ' + s(t.ready) +
+      (e ? ' · rest of engine ' + s(e.inAt) + (e.early.length ? ' (waited ' + e.early.length + 'x)' : '') : '') +
+      (p && p.known ? '\nprograms: ' + p.given + ' ready-made, ' + p.promised + ' skipped, ' + p.kept + ' needed after all, ' + p.own + ' by Godot' +
+        (p.failed ? ', ' + p.failed + ' FAILED' : '') : '');
   }
 
   function gpuName() {
@@ -359,7 +371,7 @@
         'frame ' + med.toFixed(1) + ' ms (90%: ' + p90.toFixed(1) + ' ms)\n' +
         'refresh ~' + Math.round(window.ssHz || (fast > 0 ? 1000 / fast : 0)) + ' Hz (screen; frame line = game frames)\n' +
         'canvas ' + (c ? c.width + 'x' + c.height : '?') + ' @' + (window.devicePixelRatio || 1).toFixed(2) + 'x\n' +
-        (window.ssPerfGodot || 'game: starting') + '\n' +
+        loading() + '\n' + (window.ssPerfGodot || 'game: starting') + '\n' +
         'gpu ' + gpu;
     }, 500);
   }
