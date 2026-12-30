@@ -49,3 +49,10 @@
   for = "/play/monster-fusion-tycoon/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Ebon Dawn test link (preview branch only, never merged): always the newest copy, kept out of search.
+[[headers]]
+  for = "/preview/ebon-dawn/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
