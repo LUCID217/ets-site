@@ -320,7 +320,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-c65a79109b.js" defer></script>
+		<script src="build/ss-d5a79b1d74.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -818,7 +818,9 @@ window.ssEngine = (function () {
 		if (bytes.length !== size) throw new WebAssembly.RuntimeError('A part of the engine is damaged');
 		new WebAssembly.Instance(new WebAssembly.Module(bytes), shared());
 		settle(k);
-		stats.early.push([k, Math.round(began), Math.round(performance.now() - began)]);
+		// Which function it was: the first number is its place in the engine, imports counted
+		const from = (String(new Error().stack).match(/wasm-function\[\d+\]/g) || []).slice(0, 2).join(' < ');
+		stats.early.push([k, Math.round(began), Math.round(performance.now() - began), from]);
 		if (options.early) options.early(k);
 	}
 	async function bring(k, tries) {
@@ -1327,12 +1329,12 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-c65a79109b","experimentalVK":false,"fileSizes":{"build/ss-c65a79109b.pck":5395268,"build/ss-c65a79109b.wasm":21868060},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-d5a79b1d74","experimentalVK":false,"fileSizes":{"build/ss-d5a79b1d74.pck":5395268,"build/ss-d5a79b1d74.wasm":21966020},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-f4a3c2dd6ba1844c.wasm", 7902572], ["build/engine-e057584c6f189e93.wasm", 7942780], ["build/engine-2af3b092f4e63227.wasm", 4869225]]};
-const PROGRAMS = "build/programs-377f831746d97a37.json";
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-170a84f8926da0e2.wasm", 7905859], ["build/engine-b194818fbe5af42b.wasm", 7938158], ["build/engine-783eca615d5ce468.wasm", 4765412]]};
+const PROGRAMS = "build/programs-07c530ba0f9e305d.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
 // A connection that breaks or goes silent is opened again and carries on from
