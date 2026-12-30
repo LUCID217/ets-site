@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Size check</title>
 <!-- Preview only, removed before the merge. ?all lists every page's pictures sent smaller than drawn at 3440 px; ?u=/page/ shows one page at 3440 x 1440, keys 1 to 6 pick the sixth, 0 the whole. -->
-<style>body{margin:0;background:#222;color:#eee;font:13px/1.4 monospace;overflow:hidden}iframe{border:0;transform-origin:0 0;display:block;width:3440px;height:1440px}pre{position:fixed;inset:0;overflow:auto;margin:0;padding:10px;background:#222;white-space:pre-wrap}body>iframe:not(#f){display:none!important}</style>
+<style>body{margin:0;background:#222;color:#eee;font:13px/1.4 monospace;overflow:hidden}iframe{border:0;transform-origin:0 0;display:block;width:3440px;height:1440px}pre{position:fixed;inset:0;overflow:auto;margin:0;padding:10px;background:#222;white-space:pre-wrap}iframe:not(#f){display:none!important}</style>
 <iframe id="f"></iframe><pre id="out">loading</pre>
 <script>
 const q=new URLSearchParams(location.search),f=document.getElementById('f'),out=document.getElementById('out'),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const open_=u=>new Promise(r=>{f.onload=r;f.src=u+'?notrack=1'});
-const hide=d=>d.body.querySelectorAll(':scope>iframe,netlify-drawer').forEach(e=>e.style.setProperty('display','none','important'));
+const hide=d=>d.querySelectorAll("iframe").forEach(e=>e.style.setProperty('display','none','important'));
 (async()=>{
  if(q.has('all')){let t='';
   for(const u of ['/','/games/monster-fusion-tycoon/','/games/solar-surfer/','/games/orbit-rush/','/games/stop-the-spuds/','/games/cyber-dolls/','/world/','/links/','/thanks/','/404.html','/privacy/']){
