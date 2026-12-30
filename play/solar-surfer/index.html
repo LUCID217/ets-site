@@ -352,9 +352,8 @@ window.ssSplit = (function () {
 	rule.httpEquiv = 'Content-Security-Policy';
 	rule.content = "script-src-elem 'self' 'unsafe-inline'; frame-src 'none'";
 	document.head.appendChild(rule);
-	const style = document.createElement('style');
-	style.textContent = 'iframe{display:none!important}';  // its empty frame
-	document.head.appendChild(style);
+	new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.tagName === 'IFRAME') n.remove(); })
+		.observe(document.documentElement, { childList: true, subtree: true });
 
 	// The engine compiled: the browser hands it over then
 	const compile = WebAssembly.instantiateStreaming;
