@@ -1,5 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><title>Load check</title><body style="margin:0;background:#333;color:#eee;font:11px/1.25 monospace"><div id="b" style="overflow:hidden;position:relative"></div><pre id="l" style="margin:4px;columns:3;white-space:pre-wrap"></pre><script>
-const q=new URLSearchParams(location.search),w=+q.get('w')||3440,h=+q.get('h')||1440,s=Math.min(1,innerWidth/w,(innerHeight-(+q.get('foot')||0))/h);
-const f=document.createElement('iframe');f.style.cssText=`border:0;width:${w}px;height:${h}px;transform:scale(${s});transform-origin:0 0`;b.style.height=h*s+'px';f.src='load-check.html'+location.search;b.append(f);
-addEventListener('message',e=>{if(e.data.log)l.textContent=e.data.log.slice(-(+q.get('n')||70)).join('\n')});
-</script>
