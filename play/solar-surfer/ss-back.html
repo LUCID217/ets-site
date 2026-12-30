@@ -102,7 +102,7 @@ HTMLCanvasElement.prototype.getContext = function (t, ...r) { return /webgl2/.te
  async function peek(){ try{ if(!(await indexedDB.databases()).some(d=>d.name==='/userfs')) return;
    const db=await new Promise((ok,no)=>{const r=indexedDB.open('/userfs');r.onsuccess=()=>ok(r.result);r.onerror=no;}); if(!db.objectStoreNames.contains('FILE_DATA')){db.close();return;}
    const st=db.transaction('FILE_DATA').objectStore('FILE_DATA'),get=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=no;}); const [ks,vs]=await Promise.all([get(st.getAllKeys()),get(st.getAll())]); db.close();
-   let o=''; ks.forEach((k,i)=>{ if(/ebon_tide_save\.dat$/.test(k)&&vs[i].contents) o='SAVE '+btoa(String.fromCharCode(...vs[i].contents)); }); if(o&&o!==saved){saved=o;log(o);} }catch(e){log('peek '+e);} }
+   let o=''; ks.forEach((k,i)=>{ if(/ebon_tide_save\.dat$/.test(k)&&vs[i].contents) o='SAVE '+btoa(String.fromCharCode(...Uint8Array.from(vs[i].contents,b=>b&255))); }); if(o&&o!==saved){saved=o;log(o);} }catch(e){log('peek '+e);} }
  // act=6:tap@.234@.53,9:key@ArrowLeft
  const act=(a)=>{ const c=document.getElementById('canvas'),[k,x,y]=a.split('@'); log('DO '+a);
   if(k==='key'){ for(const t of ['keydown','keyup']) c.dispatchEvent(new KeyboardEvent(t,{code:x,key:x,bubbles:true,cancelable:true})); return; }
