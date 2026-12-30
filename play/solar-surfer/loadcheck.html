@@ -78,13 +78,15 @@ function pretendGL(owner) {
 const real = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (t, ...r) { return /webgl2/.test(t) ? (this.pretend ??= pretendGL(this)) : real.call(this, t, ...r); };
 performance.setResourceTimingBufferSize(1000);
+const enc = {}; const rf = window.fetch.bind(window); setTimeout(() => ['/', location.pathname.replace(/[^/]*$/, '') + 'story/panels.txt', ...performance.getEntriesByType('resource').filter((r) => /ss-\w+\.(wasm|pck|js)$/.test(r.name)).map((r) => r.name)].forEach((u) => rf(u, { method: 'GET', cache: 'force-cache' }).then((r) => { enc[u.split('/').pop() || '/'] = r.headers.get('content-encoding') + ' v:' + r.headers.get('vary'); r.body.cancel(); })), 14000); const cores = navigator.hardwareConcurrency;
 const bad = []; const ce = console.error; console.error = (...a) => { bad.push(a.join(' ').slice(0, 160)); ce(...a); };
 addEventListener('error', (e) => bad.push('error ' + e.message)); addEventListener('unhandledrejection', (e) => bad.push('rejected ' + e.reason));
+const T = window.T = {}; const poll = setInterval(() => { const L = window.ssLoad; if (L && !L.lc) { L.lc = 1; for (const n of ['show', 'done', 'downloaded']) { const f = L[n]; if (f) L[n] = function (...a) { T[n] ??= Math.round(performance.now()); return f.apply(L, a); }; } } }, 1);
 let frames = 0; const raf = () => { frames++; requestAnimationFrame(raf); }; raf();
 setInterval(() => {
 	let d = document.getElementById('lc'); if (!d) { d = document.createElement('pre'); d.id = 'lc'; d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#000;font:12px monospace;margin:0;padding:6px;max-width:100%;white-space:pre-wrap'; document.body.appendChild(d); }
 	const f = performance.getEntriesByType('resource').filter((r) => /build\/|story\/|music/.test(r.name)).map((r) => [r.name.split('/').pop().slice(0, 34), 'sent ' + r.encodedBodySize, 'full ' + r.decodedBodySize, Math.round(r.startTime) + '-' + Math.round(r.responseEnd), r.responseStatus].join(' '));
-	d.textContent = 'LOADCHECK ' + JSON.stringify(window.ssLoadTimes) + ' frames ' + frames + '\nprograms ' + JSON.stringify(window.ssPrograms?.stats) + '\nengine ' + JSON.stringify(window.ssEngine?.stats) + ' failure ' + window.ssLoad?.failureReason?.() + '\n' + f.join('\n') + '\nbuilds ' + seen.builds + ' glerrors ' + seen.errors.slice(0, 4).join('|') + '\nbad ' + bad.slice(0, 8).join('\n');
+	d.textContent = 'LOADCHECK cores ' + cores + ' enc ' + JSON.stringify(enc) + ' ' + JSON.stringify(T) + JSON.stringify(window.ssLoadTimes) + ' frames ' + frames + '\nprograms ' + JSON.stringify(window.ssPrograms?.stats) + '\nengine ' + JSON.stringify(window.ssEngine?.stats) + ' failure ' + window.ssLoad?.failureReason?.() + '\n' + f.join('\n') + '\nbuilds ' + seen.builds + ' glerrors ' + seen.errors.slice(0, 4).join('|') + '\nbad ' + bad.slice(0, 8).join('\n');
 }, 500);
 })();
 </script>
