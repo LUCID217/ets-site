@@ -287,7 +287,8 @@ em{color:#f1cf96;font-weight:500}
 @media(min-width:2560px){
  .hero{min-height:1210px}
  .hero .wrap{width:1450px}
- .sloop{clip-path:inset(0 3px);width:1700px;right:calc(50% - 1365px);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 86%,#0007 94%,transparent 99%),linear-gradient(180deg,transparent,#000 7%,#000 86%,transparent)}
+ .art{background:radial-gradient(ellipse 640px 430px at calc(50% + 1290px) 270px,#3d4a7a8c,transparent),radial-gradient(ellipse 700px 380px at calc(50% + 1310px) 520px,#0f55698c,transparent),radial-gradient(ellipse 40% 29% at 31% 80%,#096d8e55,transparent),radial-gradient(ellipse 47% 39% at 19% 68%,#1d467567,transparent),linear-gradient(145deg,#071326,#0d2040 43%,#0a2941 75%,var(--ink))}
+ .sloop{clip-path:inset(0 3px);width:1700px;right:calc(50% - 1365px);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,#0009 93%,#0003 97%,transparent 99.5%),linear-gradient(180deg,transparent,#000 7%,#000 86%,transparent)}
 }
 @media(max-width:700px){
  .hero{min-height:0;padding-top:calc(69vw + 77px)}
