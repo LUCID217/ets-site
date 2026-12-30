@@ -434,6 +434,9 @@ window.ssSplit = (function () {
 	rule.httpEquiv = 'Content-Security-Policy';
 	rule.content = "script-src-elem 'self' 'unsafe-inline'; frame-src 'none'";
 	
+	const style = document.createElement('style');
+	style.textContent = 'iframe{display:none!important}';  // its empty frame
+	
 
 	// The engine compiled: the browser hands it over then
 	const compile = WebAssembly.instantiateStreaming;
@@ -503,6 +506,8 @@ window.ssSplit = (function () {
 		const ready = made.map((m) => m[2]).filter(Boolean).sort((a, b) => a - b), at = (f) => s(ready[Math.ceil(ready.length * f) - 1]);
 		if (ready.length) out.push(made.length + ' pieces: first asked ' + s(made[0][1]) + ', quarter ready ' + at(0.25) + ', half ' + at(0.5) + ', three quarters ' + at(0.75) + ', all ' + at(1));
 		out.push('stood waiting: build ' + s(gpu.build) + ' (longest ' + s(slow.build) + ') · draw ' + s(gpu.draw) + ' (' + s(slow.draw) + ') · pictures ' + s(gpu.send) + ' (' + s(slow.send) + ') · other ' + s(gpu.other) + ' (' + s(slow.other) + ')');
+		const e = (window.ssEngine && window.ssEngine.stats) || {};
+		if (e.early && e.early.length) out.push('later engine parts needed early: ' + JSON.stringify(e.early).slice(0, 160));
 		out.push(card);
 		out.push(canvas.width + 'x' + canvas.height + ' · ' + navigator.hardwareConcurrency + ' cores · tapped ' + (tapped ? s(tapped) : 'no') + ' · screen changed ' + (turns.map(s).join(', ') || 'no'));
 		const browser = navigator.userAgent.match(/SamsungBrowser\/[\d.]+|Edg\w*\/\d+|Firefox\/\d+|Chrome\/\d+/);
