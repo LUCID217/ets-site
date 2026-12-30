@@ -4,7 +4,7 @@ The studio brand on the page is **Ebon Tide Studios**; the web address is `https
 
 A plain static site with no build step. Pushing to `main` publishes it (see Deploys below).
 
-Live: https://ebontidestudios.com · Orbit Rush itself: https://ets-orbit-rush.netlify.app
+Live: https://ebontidestudios.com. Every game is a folder here, `play/<id>/`. **How work gets in and goes live: [WEEKLY.md](WEEKLY.md).**
 
 ## Languages
 
@@ -13,7 +13,7 @@ The site speaks English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 - **Picking the language:** a `?lang=` in the link wins first. Next comes the visitor's earlier choice, then their phone or browser language, and English last.
 - **Switcher:** the globe button in the header. The choice is saved in the browser under `ets.lang`.
 - **Codes:** `en`, `es`, `pt-BR`, `id`, `fil`. The games use the same codes.
-- **Passing it to games:** every Play button adds `?lang=<code>` to the game's link, so a game on another domain opens in the same language.
+- **Passing it to games:** every Play button adds `?lang=<code>` to the game's link, so the game opens in the same language.
 - **Missing text:** if a translation is missing, the English text shows instead, so nothing is ever blank.
 
 | File | What's in it |
@@ -39,7 +39,7 @@ You only need to change `assets/games.js`. The home page card, the signup checkb
 2. Copy an existing entry in `assets/games.js` and change it:
    - `id`: the address, lowercase with dashes, e.g. `solar-surfer`
    - `status`: `'future'` for a planned project, `'soon'` while in development, `'live'` once people can play it. Live games get a Play button. A game with no `cover` gets a plain dark card with its name.
-   - `playUrl`: where Play goes, e.g. `https://ets-solar-surfer.netlify.app/`
+   - `playUrl`: where Play goes, e.g. `/play/solar-surfer/`
    - `privacy` (optional): the game's own privacy page, linked under its Play button on `/games/<id>/`
    - `theme`: the game's own colours and display font for its page at `/games/<id>/` (the home page shows every game in the studio style), e.g. `bg`, `a1`/`a2` (button colours), `hot` (badge colour). The studio look stays around it.
    - `logo` (optional): the game's own lettering, shown wherever its name is a headline: `assets/img/logos/<id>-stacked.webp` (game page) and `<id>-line.webp` (cards, `/links/`), with each file's `[width, height]`. The plain name stays on the page as text. Without it, the name shows in the studio font.
@@ -72,19 +72,18 @@ In the HTML, mark the element with `data-i18n="some.key"`. Use `data-i18n-ph` fo
 - **Email list ("Join the crew"):** a small email box at the top of every page footer and on `/links/`, plus an optional invite inside the Orbit Rush web game after a new best or a LEGENDARY run. All of them send to one Netlify form, `newsletter` (registered by a hidden form in `index.html`), with these fields: `email`, `source` (`site`, `links` or `game`), `game`, `lang`, `country` (from `/api/geo`) and `ref`. Honeypot field: `bot-field`. Find the list under Netlify → Forms → newsletter. The box is built by `assets/site.js`, and its words are the `crew.*` lines in `assets/i18n.js`.
 - **Forms:** "Notify me" and "Contact" use Netlify Forms. Form detection must be on under Project configuration → Forms. Each submission records the visitor's language in a `lang` field, so you know which language to reply in.
 - **Game pages:** all game pages are one file, `games/game.html`. The rule in `_redirects` sends every `/games/<id>/` address to it.
-- **Old links:** old `/play/orbit-rush/` links redirect to the Orbit Rush site.
 - **Pictures and clips, the look (29 Dec 2026):** bright and luminous like the marketing clips, one clear hero, no score panels, nothing under the lettering, characters facing in. Covers may be staged with the game's own art. The Screenshots row must be the real game (or, for Monster Fusion Tycoon, its real creatures). Every picture has alt text in five languages in `ETS_ALTS` at the end of `assets/games.js`: change it with the picture.
 - **Share pictures:** `node tools/share-pages.mjs` makes `share/<id>.html` (the short addresses) and `games/<id>/index.html` from `go.html` and `games/game.html`, each with its own picture `assets/img/og-<id>.jpg` (1200×630). Run it after changing either original.
 - **Gameplay clips:** 16:9, muted, H.264, three files: `media/games/<id>.mp4` (1280×720, about 3 MB, for phones and tablets), `<id>-hd.mp4` (2560×1440 where the original allows, 1920×1080 otherwise, under about 14 MB) and `<id>-hd-av1.mp4` (the same size in 10-bit AV1, under about 17 MB, no blocks in dark colours). Every window wider than 900 px gets a big one: AV1 where the browser plays it smoothly, H.264 otherwise. Never enlarge a small file and call it big: go back to the original clip or film the game again. Orbit Rush and Solar Surfer are the real game, panels hidden. Monster Fusion Tycoon's is its preview film: the game's own monsters staged around a real Ring fight.
 - **Stills:** `assets/img/shots/<id>-1..5` (1 is the video's poster), each in three sizes: `-640.webp`, `.webp` (1280×720) and `-hd.webp` (up to 2560×1440). List the `-hd` widths in the game's `hd` line; the browser picks the size it needs. Monster Fusion Tycoon's four are hero pictures: its mythic creatures and island backdrops from the game's own art, cut larger than the game shows them.
 - **Game music:** `media/music/<id>.m4a`, one per game (`music` in `assets/games.js`), played by `assets/music.js` behind the sound button on that game's page. To swap a track, replace the file. Keep it quiet in the file itself, because iPhones ignore volume set by a page: about -25 LUFS, a 2.5 s fade in, a 3 s fade out, AAC at 96 kbps. Monster Fusion Tycoon plays the game's theme, Solar Surfer Captain Kane's track (The Ride), Orbit Rush its own music at a full combo, Stop the Spuds Who Approved This Road?
 - **Monster Fusion Tycoon privacy policy:** `privacy/monster-fusion-tycoon.html`, in all five languages (the `mft.pv.*` lines in `assets/i18n.js`, filled in by `assets/policy.js`). The page also carries its English text in the HTML so it reads without JavaScript: change both together (`tests/privacy-page.test.mjs` checks they match). It describes what the game does today and marks accounts (Supabase), purchases (Stripe) and ads (Google) as not in the game yet. Re-check it against the game's code, and move its date, before any of those is switched on. Linked from every footer, `privacy/index.html` and the game's page.
-- **Monster Fusion Tycoon's Play address:** the `MFT_URL` constant at the top of `assets/games.js`. It is `https://monsterfusion.ebontidestudios.com/` (the game's own site since the Dec 2026 move).
+- **Monster Fusion Tycoon's Play address:** `/play/monster-fusion-tycoon/`. Its address from 12 to 30 Dec 2026, `monsterfusion.ebontidestudios.com`, forwards there with the player's save.
 - **App privacy policy:** `privacy/orbit-rush.html` is the Orbit Rush app policy for Google Play. It's still English only, and its `[PLACEHOLDERS]` need the company details once ETS Holdings is registered. The website policy is `privacy/index.html`, and it is translated.
 
 ## Deploys
 
-Pushing to `main` deploys this automatically on Netlify (project ets-games).
+Merging to `main` puts the site and every game live on Netlify (project ets-games). It is done once a week, from the branch `week`: see [WEEKLY.md](WEEKLY.md).
 
 Last deploy test: 2026-11-22.
 

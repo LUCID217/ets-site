@@ -52,9 +52,3 @@ test('the policy is linked from the footers, the website policy and the MFT game
   }
   assert.match(read('assets/games.js'), /privacy: '\/privacy\/monster-fusion-tycoon\.html'/);
 });
-
-test('MFT Play link goes through the MFT_URL constant', () => {
-  const g = read('assets/games.js');
-  assert.match(g, /var MFT_URL = 'https:\/\/[^']+';/);
-  assert.match(g, /playUrl: MFT_URL,/);
-});

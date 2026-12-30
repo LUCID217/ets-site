@@ -63,13 +63,13 @@ test('a named source or a referring site wins over "clip"', () => {
 test('the language goes to the stats, and to the game only when it was chosen', () => {
   const phone = open('/orbit', { language: 'es-MX' });
   assert.equal(phone.hits[1].lang, 'es');
-  assert.equal(phone.went[0], 'https://ets-orbit-rush.netlify.app/?ref=clip');
-  assert.equal(open('/orbit?lang=pt-BR').went[0], 'https://ets-orbit-rush.netlify.app/?lang=pt-BR&ref=clip');
+  assert.equal(phone.went[0], 'https://ebontidestudios.com/play/orbit-rush/?ref=clip');
+  assert.equal(open('/orbit?lang=pt-BR').went[0], 'https://ebontidestudios.com/play/orbit-rush/?lang=pt-BR&ref=clip');
   assert.match(open('/orbit', { saved: { 'ets.lang': 'fil' } }).went[0], /lang=fil/);
 });
 
 test('the game still opens if the counter does not load, and "do not count me" is respected', () => {
-  assert.deepEqual(open('/orbit', { trackerLoads: false }).went, ['https://ets-orbit-rush.netlify.app/?ref=clip']);
+  assert.deepEqual(open('/orbit', { trackerLoads: false }).went, ['https://ebontidestudios.com/play/orbit-rush/?ref=clip']);
   const off = open('/orbit', { saved: { 'ets.notrack': '1' } });
   assert.deepEqual(off.hits, []);
   assert.equal(off.went.length, 1);

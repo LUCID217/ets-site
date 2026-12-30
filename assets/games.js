@@ -26,14 +26,11 @@
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
 
-/* Monster Fusion Tycoon's Play address (its own site since the Dec 2026 move). */
-var MFT_URL = 'https://monsterfusion.ebontidestudios.com/';
-
 window.ETS_GAMES = [
   {
     id: 'orbit-rush',
     status: 'live',
-    playUrl: 'https://ets-orbit-rush.netlify.app/',
+    playUrl: '/play/orbit-rush/',
     theme: { glow: '#8a4bff', sky: ['#7d4df0', '#4f7dff', '#d65bd0', '#2a6fd0'], bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
@@ -152,7 +149,7 @@ window.ETS_GAMES = [
     id: 'monster-fusion-tycoon',
     status: 'live',
     featured: true,
-    playUrl: MFT_URL,
+    playUrl: '/play/monster-fusion-tycoon/',
     privacy: '/privacy/monster-fusion-tycoon.html',
     theme: { glow: '#1fd39a', sky: ['#9a68e0', '#f08fae', '#2fb8ac', '#4f7de0'], bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
