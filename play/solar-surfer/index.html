@@ -325,6 +325,20 @@ body.ss-load-failed { touch-action: auto; }
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
 window.ssLoadTimes = {};  // for the ?perf=1 readout (web/ss-web.js)
+// Previews only, never the live site: how long the first load took, in the corner
+// for half a minute. "Files kept" means this browser had the engine already.
+function showLoadTime() {
+	if (!/^(deploy-preview-\d+--.*|localhost)$/.test(window.location.hostname || '')) return;
+	const t = window.ssLoadTimes, s = (ms) => (ms / 1000).toFixed(1) + ' s';
+	const engine = performance.getEntriesByType?.('resource').find((r) => /\/ss-\w+\.wasm$/.test(r.name));
+	const tag = document.createElement('div');
+	tag.textContent = 'Loaded in ' + s(t.ready) + (t.downloaded ? ' · download ' + s(t.downloaded) : '')
+		+ (engine ? (engine.transferSize ? ' · new files' : ' · files kept') : '');
+	tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:6px 10px;border-radius:6px;pointer-events:none;'
+		+ 'background:rgba(0,0,0,.7);color:#fff;font:14px/1.3 system-ui,sans-serif';
+	document.body.appendChild(tag);
+	setTimeout(() => tag.remove(), 30000);
+}
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
@@ -681,7 +695,10 @@ window.ssLoad = (function () {
 			try { sessionStorage.removeItem(RETRY_KEY); } catch (e) {}
 			bootPending = false;
 			ready = true;
-			window.ssLoadTimes.ready = window.ssLoadTimes.ready || performance.now();
+			if (!window.ssLoadTimes.ready) {
+				window.ssLoadTimes.ready = performance.now();
+				showLoadTime();
+			}
 			this.progress(1, 'Ready');
 			if (window.ssFirstRun) {
 				window.ssFirstRun = false;
@@ -1092,7 +1109,8 @@ window.ssPrograms = (function () {
 				};
 			}
 		}
-		// The menu is up: the run's own programs next, while the player looks round.
+		// A still screen (menu, pause, results): what the other screens need,
+		// while the player looks round. Never in a run.
 		api.rest = () => { add(later); later = []; };
 	}
 	const api = { start, rest() {}, stats };
@@ -1204,6 +1222,9 @@ function installChambers(engine) {
             request(key, true);
         },
         next() {
+            // Asked for on still screens only (pause, results, menu), never in a run:
+            // the moment to build the graphics the other screens need.
+            if (window.ssLoadTimes?.ready) window.ssPrograms?.rest();
             const key = buffers.keys().next().value;
             if (!key) return '';
             engine.copyToFS('/tmp/' + key + '.pck', buffers.get(key));
