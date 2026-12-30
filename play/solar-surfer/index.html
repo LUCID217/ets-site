@@ -324,21 +324,148 @@ body.ss-load-failed { touch-action: auto; }
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
+// Test links only (deploy previews and localhost), never the live site: where
+// the first load's time went, in the corner until it is tapped.
+//
+// Per step: how long it took, and of that how much the page was busy with the
+// game's own sums, how much it stood waiting for the graphics driver, and how
+// much it was free (waiting for the line, the browser or the next frame).
+window.ssSplit = (function () {
+	const none = { mark() {}, step() {}, show() {} };
+	if (!/^(deploy-preview-\d+--.*|localhost)$/.test(window.location.hostname || '')) return none;
+	const now = () => performance.now();
+	const s = (ms) => (ms / 1000).toFixed(1);
+	const gpu = { build: 0, draw: 0, send: 0, other: 0 };  // ms the page stood in calls to the graphics driver
+	const slow = { build: 0, draw: 0, send: 0, other: 0 };  // the longest single one
+	const looks = [], marks = [], busy = [], turns = [];
+	const made = [];  // programs asked for: [program, asked at, ready at]
+	let over = false, tapped = 0, card = '', side = '';
+
+	const mark = (name) => { if (!over && !marks.some((m) => m.name === name)) marks.push({ name, at: now(), gpu: { ...gpu } }); };
+	try { new PerformanceObserver((l) => { for (const e of l.getEntries()) busy.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no such measure here */ }
+	window.addEventListener('resize', () => { if (!over) turns.push(now()); });
+	window.addEventListener('touchend', () => { tapped = tapped || now(); }, true);
+
+	// The hosting company's toolbar comes with every test link and nothing on the
+	// live site: a page of its own, loading beside the game. Not on this page.
+	const rule = document.createElement('meta');
+	rule.httpEquiv = 'Content-Security-Policy';
+	rule.content = "script-src-elem 'self' 'unsafe-inline'; frame-src 'none'";
+	document.head.appendChild(rule);
+
+	// The engine compiled: the browser hands it over then
+	const compile = WebAssembly.instantiateStreaming;
+	if (compile) WebAssembly.instantiateStreaming = async (...a) => { const made = await compile.apply(WebAssembly, a); mark('engine compiled'); return made; };
+
+	const kinds = [[/^(getProgramParameter|getShaderParameter|linkProgram|compileShader|shaderSource|getActiveUniform|getUniformLocation|getUniformBlockIndex|useProgram)$/, 'build'],
+		[/^(draw(Arrays|Elements|RangeElements)|clear$|blitFramebuffer)/, 'draw'],
+		[/^(compressedTex|tex(Sub)?Image|bufferData|bufferSubData|generateMipmap)/, 'send'],
+		[/^(readPixels|getBufferSubData|finish|flush|getError|clientWaitSync|checkFramebufferStatus|getParameter|getExtension|getSupportedExtensions|fenceSync|getSyncParameter)$/, 'other']];
+	function watch(gl) {
+		// When the driver says each program is ready. Asking this never waits.
+		const link = gl.linkProgram.bind(gl), ask = gl.getProgramParameter.bind(gl);
+		gl.linkProgram = (p) => { link(p); if (!over) made.push([p, now(), 0]); };
+		const poll = setInterval(() => {
+			if (over || side !== 'side by side') { if (over) clearInterval(poll); return; }
+			for (const m of made) if (!m[2] && ask(m[0], 0x91B1)) m[2] = now();
+		}, 100);
+		for (const name in gl) {
+			const kind = kinds.find(([k]) => k.test(name));
+			if (!kind || typeof gl[name] !== 'function') continue;
+			const call = gl[name], k = kind[1];
+			gl[name] = function (...a) {
+				if (over) return call.apply(gl, a);
+				const t = now();
+				try { return call.apply(gl, a); } finally {
+					const d = now() - t;
+					gpu[k] += d;
+					if (d > slow[k]) slow[k] = d;
+				}
+			};
+		}
+		const name = gl.getExtension('WEBGL_debug_renderer_info');
+		card = String(gl.getParameter(name ? name.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+		side = gl.getExtension('KHR_parallel_shader_compile') ? 'side by side' : 'one by one';
+	}
+	const canvas = document.getElementById('canvas'), plain = canvas && canvas.getContext;
+	if (plain) canvas.getContext = function (type, ...more) {
+		const gl = plain.call(this, type, ...more);
+		if (gl && type === 'webgl2' && !gl.ssWatched) { gl.ssWatched = true; watch(gl); }
+		return gl;
+	};
+
+	function line(name, from, to) {
+		const all = to.at - from.at;
+		const held = busy.reduce((n, [t, d]) => n + Math.max(0, Math.min(t + d, to.at) - Math.max(t, from.at)), 0);
+		const wait = Object.keys(gpu).reduce((n, k) => n + to.gpu[k] - from.gpu[k], 0);
+		return name + ' ' + s(all) + ' (game ' + s(Math.max(0, held - wait)) + ', graphics ' + s(wait) + ', waiting ' + s(Math.max(0, all - Math.max(held, wait))) + ')';
+	}
+	function text() {
+		const files = performance.getEntriesByType('resource').filter((r) => /\/build\/(ss-\w+\.(wasm|pck|js)|programs-\w+\.json)$/.test(r.name));
+		const sent = files.reduce((n, r) => n + (r.transferSize || 0), 0);
+		const end = marks[marks.length - 1], c = navigator.connection || {};
+		const down = marks.find((m) => m.name === 'downloaded');
+		const out = ['Loaded in ' + s(end.at) + ' s'];
+		out.push('download ' + (down ? s(down.at) : '?') + ' s, ' + (sent ? (sent / 1048576).toFixed(1) + ' MB' : 'files kept') + ', '
+			+ [c.type, c.effectiveType, c.downlink && c.downlink + ' Mbps or more', c.rtt !== undefined && c.rtt + ' ms'].filter(Boolean).join(' '));
+		let from = down && down.at < (marks[0] === down ? Infinity : marks[0].at) ? down : { at: 0, gpu: { build: 0, draw: 0, send: 0, other: 0 } };
+		for (const m of marks) {
+			if (m === down) continue;
+			if (m.at > from.at) out.push(line(m.name, from, m));
+			from = m;
+		}
+		const read = marks.find((m) => m.name === 'run read');
+		if (looks.length) out.push('drawn in ' + looks.length + ' looks: ' + looks.map((t, i) => s(t - (i ? looks[i - 1] : read ? read.at : t))).join(', '));
+		const p = (window.ssPrograms && window.ssPrograms.stats) || {};
+		out.push('graphics: ' + side + ' · ' + p.early + ' built ahead (all sent at ' + s(p.sentMs || 0) + '), ' + p.kept + ' + ' + p.own + ' more');
+		const ready = made.map((m) => m[2]).filter(Boolean).sort((a, b) => a - b), at = (f) => s(ready[Math.ceil(ready.length * f) - 1]);
+		if (ready.length) out.push(made.length + ' pieces: first asked ' + s(made[0][1]) + ', quarter ready ' + at(0.25) + ', half ' + at(0.5) + ', three quarters ' + at(0.75) + ', all ' + at(1));
+		out.push('stood waiting: build ' + s(gpu.build) + ' (longest ' + s(slow.build) + ') · draw ' + s(gpu.draw) + ' (' + s(slow.draw) + ') · pictures ' + s(gpu.send) + ' (' + s(slow.send) + ') · other ' + s(gpu.other) + ' (' + s(slow.other) + ')');
+		out.push(card);
+		out.push(canvas.width + 'x' + canvas.height + ' · ' + navigator.hardwareConcurrency + ' cores · tapped ' + (tapped ? s(tapped) : 'no') + ' · screen changed ' + (turns.map(s).join(', ') || 'no'));
+		const browser = navigator.userAgent.match(/SamsungBrowser\/[\d.]+|Edg\w*\/\d+|Firefox\/\d+|Chrome\/\d+/);
+		const build = files.map((r) => r.name.match(/ss-(\w+)\.wasm/)).find(Boolean);
+		out.push((browser ? browser[0] : '') + ' · ' + (build ? build[1] : ''));
+		return out;
+	}
+	return {
+		mark,
+		// The game's bar: 0.7 = the run's files are read, 1 = everything drawn once
+		step(f) {
+			if (over || !marks.some((m) => m.name === 'menu or run asked for')) return;
+			if (f >= 0.699) mark('run read');
+			if (f > 0.701 && !marks.some((m) => m.name === 'everything drawn')) {
+				looks.push(now());
+				if (f >= 0.999) mark('everything drawn');
+			}
+		},
+		show() {
+			if (over) return;
+			mark('settled');
+			over = true;
+			setTimeout(() => {  // the browser hands in its last measures a little later
+				const lines = text();
+				window.ssLoadSplit = lines;
+				const tag = document.createElement('div');
+				tag.id = 'ss-split';
+				tag.style.cssText = 'position:fixed;left:6px;bottom:62px;z-index:9999;max-width:min(560px,88vw);padding:7px 10px;border-radius:6px;'
+					+ 'background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 system-ui,sans-serif;touch-action:none;cursor:pointer';
+				lines.forEach((t, i) => {
+					const d = document.createElement('div');
+					d.textContent = t;
+					if (!i) d.style.cssText = 'font-size:16px;font-weight:600';
+					tag.appendChild(d);
+				});
+				for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) {
+					tag.addEventListener(type, (e) => { e.stopPropagation(); if (type === 'click') tag.remove(); });
+				}
+				(document.getElementById('ss-stage') || document.body).appendChild(tag);
+			}, 600);
+		},
+	};
+}());
+
 window.ssLoadTimes = {};  // for the ?perf=1 readout (web/ss-web.js)
-// Previews only, never the live site: how long the first load took, in the corner
-// for half a minute. "Files kept" means this browser had the engine already.
-function showLoadTime() {
-	if (!/^(deploy-preview-\d+--.*|localhost)$/.test(window.location.hostname || '')) return;
-	const t = window.ssLoadTimes, s = (ms) => (ms / 1000).toFixed(1) + ' s';
-	const engine = performance.getEntriesByType?.('resource').find((r) => /\/ss-\w+\.wasm$/.test(r.name));
-	const tag = document.createElement('div');
-	tag.textContent = 'Loaded in ' + s(t.ready) + (t.downloaded ? ' · download ' + s(t.downloaded) : '')
-		+ (engine ? (engine.transferSize ? ' · new files' : ' · files kept') : '');
-	tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:6px 10px;border-radius:6px;pointer-events:none;'
-		+ 'background:rgba(0,0,0,.7);color:#fff;font:14px/1.3 system-ui,sans-serif';
-	document.body.appendChild(tag);
-	setTimeout(() => tag.remove(), 30000);
-}
 window.ssLoad = (function () {
 	const root = document.getElementById('status');
 	const box = document.getElementById('ss-panels');
@@ -648,6 +775,7 @@ window.ssLoad = (function () {
 		show(lore, captionsJson) {
 			this.recover();
 			if (failure) return;
+			window.ssSplit.mark('menu or run asked for');
 			// The game's own words for the captions (tr()), if it sends them
 			try {
 				if (captionsJson) { Object.assign(captionText, JSON.parse(captionsJson)); panels.forEach(setCaption); }
@@ -684,6 +812,7 @@ window.ssLoad = (function () {
 			return panels[readTurn(panels.length)]._entry.caption || '';
 		},
 		progress(f, label) {
+			if (label === undefined) window.ssSplit.step(f);  // the game's own bar
 			bar.classList.remove('indeterminate');
 			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
 			if (label !== undefined) text.textContent = label;
@@ -697,7 +826,7 @@ window.ssLoad = (function () {
 			ready = true;
 			if (!window.ssLoadTimes.ready) {
 				window.ssLoadTimes.ready = performance.now();
-				showLoadTime();
+				window.ssSplit.show();
 			}
 			this.progress(1, 'Ready');
 			if (window.ssFirstRun) {
@@ -1505,7 +1634,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 		window.addEventListener('error', crash);
 		await engine.startGame({
 			onProgress(current, total) {
-				if (total > 0 && current >= total) { took.downloaded = took.downloaded || performance.now(); loader.downloaded(); }
+				if (total > 0 && current >= total) { took.downloaded = took.downloaded || performance.now(); window.ssSplit.mark('downloaded'); loader.downloaded(); }
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
 					const downloaded = Math.round(current / 1048576);
@@ -1519,6 +1648,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 		});
 		downloadsOver();
 		took.engine = performance.now();
+		window.ssSplit.mark('engine started');
 		loader.downloaded();
 		if (loader.bootPending()) {
 			loader.progress(0.95, 'Starting');
