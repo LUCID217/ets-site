@@ -341,6 +341,9 @@ window.ssLoad = (function () {
 	let memTurn = -1;  // the turn when localStorage can't be used
 	let coverVersion = 0;
 	let failure = '';
+	let passing = false;  // the notice is up but the game is still on its way
+	let reloading = false;
+	const RETRY_KEY = 'ss.auto_retry';
 	const activePointers = new Set();
 
 	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
@@ -554,6 +557,7 @@ window.ssLoad = (function () {
 		prepareStory,
 		// Game: a run is loading. The same screen, the next panel, the bar from 0.
 		show(lore, captionsJson) {
+			this.recover();
 			if (failure) return;
 			// The game's own words for the captions (tr()), if it sends them
 			try {
@@ -592,7 +596,9 @@ window.ssLoad = (function () {
 		},
 		// Godot calls this after the menu draws or the run finishes warm-up.
 		done() {
+			this.recover();
 			if (ready || failure) return;
+			try { sessionStorage.removeItem(RETRY_KEY); } catch (e) {}
 			bootPending = false;
 			ready = true;
 			this.progress(1, 'Ready');
@@ -609,14 +615,28 @@ window.ssLoad = (function () {
 		leaving() { return hidden; },
 		gone() { return hidden; },
 		bootPending() { return bootPending; },
-		fail(reason, error) {
-			if (failure) return;
+		// stillTrying: the notice is only an offer. The download or the start
+		// carries on underneath and recover() takes the notice down again.
+		fail(reason, error, stillTrying) {
+			if (reloading || (failure && !(passing && !stillTrying))) return;
+			// Keep technical details in the console; the page offers recovery.
+			if (error) console.error(error);
+			// A real break while starting: load once more by itself first.
+			if (!stillTrying && (reason === 'engine_unavailable' || reason === 'engine_start_failed')) {
+				try {
+					if (!sessionStorage.getItem(RETRY_KEY)) {
+						sessionStorage.setItem(RETRY_KEY, '1');
+						reloading = true;
+						window.location.reload();
+						return;
+					}
+				} catch (e) { /* no storage: never risk a reload loop */ }
+			}
 			failure = reason;
+			passing = !!stillTrying;
 			bootPending = false;
 			clearTimeout(hideTimer);
 			clearTimeout(revealTimer);
-			// Keep technical details in the console; the page offers recovery.
-			if (error) console.error(error);
 			noticeTitle.textContent = 'Solar Surfer couldn’t start';
 			noticeMessage.textContent = 'Check your connection, then try again.';
 			if (reason === 'webgl2_unavailable') {
@@ -624,6 +644,9 @@ window.ssLoad = (function () {
 				noticeMessage.textContent = 'Solar Surfer uses WebGL 2 for 3D graphics. Try an updated browser with graphics acceleration enabled, or use another device.';
 			} else if (reason === 'unsupported_browser') {
 				noticeMessage.textContent = 'This browser is missing a feature Solar Surfer needs. Try the latest version of your browser or use another device.';
+			} else if (reason === 'startup_timeout') {
+				noticeTitle.textContent = 'Solar Surfer is taking a while';
+				noticeMessage.textContent = 'It’s still starting and will open by itself. You can also try again.';
 			} else if (reason === 'scene_load_failed') {
 				noticeTitle.textContent = 'The voyage couldn’t load';
 				noticeMessage.textContent = 'Try again to reload Solar Surfer.';
@@ -635,6 +658,16 @@ window.ssLoad = (function () {
 			notice.hidden = false;
 			noticeTitle.focus({ preventScroll: true });
 			window.dispatchEvent(new CustomEvent('ss:loader-failure', { detail: { reason } }));
+		},
+		// The game got there after all: back to the loading screen.
+		recover() {
+			if (!failure || !passing) return;
+			failure = '';
+			passing = false;
+			bootPending = true;
+			root.classList.remove('failed');
+			document.body.classList.remove('ss-load-failed');
+			notice.hidden = true;
 		},
 		failureReason() { return failure; },
 		state() { return JSON.stringify({ panels: panels.length, idx, hidden, ready, fading, shownAt, failure }); },
@@ -676,7 +709,8 @@ function installChambers(engine) {
             if (key === 'menu') message('Menu');
             // A truncated response can fail just after the online event.
             // One automatic retry, then explicit demand or reconnection.
-            if (!retried.has(key)) {
+            // The menu can't open without its own pack, so that one never stops.
+            if (key === 'menu' || !retried.has(key)) {
                 retried.add(key);
                 setTimeout(() => {
                     if (failed.has(key)) request(key, !!packs[key]);
@@ -842,6 +876,92 @@ function installChambers(engine) {
 
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-c4e3411fae","experimentalVK":false,"fileSizes":{"build/ss-c4e3411fae.pck":3100120,"build/ss-c4e3411fae.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+
+// The engine and the first pack (sizes: file -> bytes) download through this.
+// A connection that breaks or goes silent is opened again and carries on from
+// the byte it had reached, so the engine only ever sees one whole, slow file.
+// The files are named by content, so the same name is always the same bytes.
+function steadyDownloads(sizes, on) {
+	const plainFetch = window.fetch.bind(window);
+	const SILENT_MS = 12000;   // no byte for this long: open a new connection
+	const PATIENCE_MS = 90000; // no new byte for this long: offer Try again, keep trying
+	const pause = (ms) => new Promise((resolve) => {
+		const end = () => { clearTimeout(timer); window.removeEventListener('online', end); resolve(); };
+		const timer = setTimeout(end, ms);
+		window.addEventListener('online', end);
+	});
+	function within(promise, ms, abort) {
+		return new Promise((resolve, reject) => {
+			const timer = setTimeout(() => { abort.abort(); reject(new Error('No data for ' + ms + ' ms')); }, ms);
+			promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+		});
+	}
+	function open(file, size) {
+		let sent = 0, skip = 0, tries = 0, reader = null, abort = null, offered = false;
+		let lastNew = performance.now();
+		const limit = () => Math.min(30000, SILENT_MS + tries * 6000);
+		async function next() {
+			if (!reader) {
+				abort = new AbortController();
+				skip = sent;
+				// The second try on skips the browser's copy, in case that is the broken one.
+				const cache = tries > 1 ? 'reload' : 'default';
+				const response = await within(plainFetch(file, { signal: abort.signal, cache }), limit(), abort);
+				if (response.status === 404 || response.status === 410
+					|| (response.headers.get('content-type') || '').includes('text/html')) {
+					const gone = new Error(file + ' is not on the site any more');
+					gone.gone = true;
+					throw gone;
+				}
+				if (!response.ok || !response.body) throw new Error(file + ': ' + response.status);
+				reader = response.body.getReader();
+			}
+			const { done, value } = await within(reader.read(), limit(), abort);
+			if (done) {
+				if (sent !== size || skip) throw new Error(file + ' ended at ' + sent + ' of ' + size + ' bytes');
+				return null;
+			}
+			const start = Math.min(skip, value.length);
+			skip -= start;
+			const fresh = value.subarray(start);
+			if (sent + fresh.length > size) throw new Error(file + ' is longer than ' + size + ' bytes');
+			return fresh;
+		}
+		return new Response(new ReadableStream({
+			async pull(controller) {
+				for (;;) {
+					try {
+						const bytes = await next();
+						if (!bytes) { controller.close(); return; }
+						if (!bytes.length) continue;
+						sent += bytes.length;
+						lastNew = performance.now();
+						tries = 0;
+						if (offered) { offered = false; on.moving(); }
+						controller.enqueue(bytes);
+						return;
+					} catch (error) {
+						if (abort) abort.abort();
+						reader = null;
+						tries += 1;
+						console.warn(String(error));
+						// An open tab from before an update asks for the old build:
+						// fetch the page again, it names the new one.
+						if (error.gone && tries > 1) { on.gone(error); return new Promise(() => {}); }
+						on.waiting();
+						if (!offered && performance.now() - lastNew > PATIENCE_MS) { offered = true; on.stuck(error); }
+						await pause(navigator.onLine === false ? 5000 : Math.min(5000, 300 * 2 ** (tries - 1)));
+					}
+				}
+			},
+			cancel() { if (abort) abort.abort(); },
+		}), { headers: { 'content-type': file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+	}
+	window.fetch = (input, init) => (typeof input === 'string' && Object.prototype.hasOwnProperty.call(sizes, input)
+		? Promise.resolve(open(input, sizes[input])) : plainFetch(input, init));
+	return () => { window.fetch = plainFetch; };
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
 	const loader = window.ssLoad;
 	const loadBar = document.getElementById('ss-load-bar');
@@ -889,26 +1009,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 			return;
 		}
 
-		// The engine's download reader never reports a transfer that breaks part
-		// way: the bar just stops for good. Until everything has arrived, a broken
-		// read or 45 s without a byte opens the Try again notice instead.
-		let arrived = false;
-		let stall;
-		const watchStall = () => {
-			clearTimeout(stall);
-			// A hidden tab reports no progress, so it is never counted as stalled.
-			if (!arrived && !document.hidden) stall = setTimeout(() => loader.fail('engine_start_failed', 'Download stalled'), 45000);
+		const plain = steadyDownloads(GODOT_CONFIG.fileSizes, {
+			waiting() { loadText.textContent = 'Connection dropped. Carrying on from where it was.'; },
+			moving() { loader.recover(); },
+			stuck(error) { loader.fail('engine_start_failed', error, true); },
+			gone(error) { loader.fail('engine_start_failed', error); },
+		});
+		// A crash inside the engine is the one thing that never gets better by
+		// waiting. The engine doesn't pass it on, so it is caught here.
+		const crash = (event) => {
+			const error = event.reason || event.error;
+			if (error instanceof WebAssembly.RuntimeError || error instanceof WebAssembly.CompileError
+				|| error instanceof WebAssembly.LinkError || error instanceof RangeError) {
+				if (loader.bootPending() || loader.failureReason()) loader.fail('engine_start_failed', error);
+			}
 		};
-		const broken = (event) => {
-			if (!arrived) loader.fail('engine_start_failed', event.reason);
-		};
-		window.addEventListener('unhandledrejection', broken);
-		document.addEventListener('visibilitychange', watchStall);
-		watchStall();
+		window.addEventListener('unhandledrejection', crash);
+		window.addEventListener('error', crash);
 		await engine.startGame({
 			onProgress(current, total) {
-				arrived = total > 0 && current >= total;
-				watchStall();
 				if (current > 0 && total > 0) {
 					const pct = Math.min(100, Math.round(current / total * 100));
 					const downloaded = Math.round(current / 1048576);
@@ -920,15 +1039,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 				}
 			},
 		});
-		arrived = true;
-		clearTimeout(stall);
-		window.removeEventListener('unhandledrejection', broken);
-		document.removeEventListener('visibilitychange', watchStall);
+		plain();
 		if (loader.bootPending()) {
 			loader.progress(0.95, 'Starting');
-			setTimeout(() => {
-				if (loader.bootPending()) loader.fail('startup_timeout');
-			}, 20000);
+			// The first start after an update builds the game's graphics on this
+			// computer, which can hold the page still for a long time. That is
+			// work, not a failure (30 Dec 2026: a 20 s limit here failed healthy
+			// starts). Only seconds in which the page is awake, in view and idle
+			// count, and the game still opens by itself if it gets there later.
+			let awake = 0;
+			const beat = setInterval(() => {
+				if (!loader.bootPending()) { clearInterval(beat); return; }
+				if (document.hidden) return;
+				awake += 1;
+				if (awake === 10) loader.progress(0.95, 'Still starting. The first time after an update takes longest.');
+				if (awake === 60) loader.fail('startup_timeout', null, true);
+			}, 1000);
 		}
 	} catch (error) {
 		loader.fail('engine_start_failed', error);
@@ -937,4 +1063,3 @@ document.addEventListener('DOMContentLoaded', async () => {
 		</script>
 	</body>
 </html>
-
