@@ -342,7 +342,13 @@ body.ss-load-failed { touch-action: auto; }
   const st=document.getElementById('status'); const v=st.className+'|'+st.style.visibility; if(v!==vis){vis=v;log('cover '+v);}
   requestAnimationFrame(tick);
  }
+ // slow=N: the engine file takes N s. drop=1: its connection breaks once at 40%.
+ const slow=+q.get('slow')||0, real=window.fetch.bind(window); let drop=+q.get('drop')||0;
+ window.fetch=async(i,o)=>{ const r=await real(i,o); if(typeof i==='string'&&/\.wasm$/.test(i)){ log('engine answer '+r.status+' encoding '+r.headers.get('content-encoding')+' cache '+((o||{}).cache||'-'));
+   if(slow||drop){ const rd=r.body.getReader(); let n=0; const T=39514754, from=performance.now(); return new Response(new ReadableStream({async pull(c){ const {done,value}=await rd.read(); if(done){c.close();return;} n+=value.length; if(slow){const w=from+slow*1000*n/T-performance.now(); if(w>0) await new Promise(k=>setTimeout(k,w));} if(drop&&n>T*.4){drop--; log('CHECK breaks the connection at '+Math.round(n/1048576)+' MB'); c.error(new TypeError('network error')); return;} c.enqueue(value); }}),{status:r.status,headers:r.headers}); } }
+  return r; };
  document.addEventListener('DOMContentLoaded',()=>{
+  const late=+q.get('late'); if(late){ const d0=ssLoad.done.bind(ssLoad); ssLoad.done=()=>{ log('game is ready, CHECK holds that back '+late+' s'); setTimeout(()=>{log('CHECK lets it through');d0();},late*1000); }; }
   if(typeof Engine==='function'){ const g=Engine.getMissingFeatures; Engine.getMissingFeatures=o=>g(o).filter(f=>!/webgl/i.test(f)); }
   log('page ready'); requestAnimationFrame(tick);
   const d=+q.get('done'); if(d) setTimeout(()=>{log('CHECK says the game is ready');ssLoad.done();},d*1000);
