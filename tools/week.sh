@@ -64,5 +64,5 @@ send)
     -f body="Everything for this week's one merge. WEEKLY.md says how work gets in. Eugene merges when he is happy with the preview." --jq .number 2>/dev/null || true)
   if [ -n "$n" ]; then say "Preview, in a minute or two: https://deploy-preview-$n--ets-games.netlify.app/"; say "The merge: https://github.com/$R/pull/$n"
   else say "Pushed. Open the merge here: https://github.com/$R/compare/main...$BRANCH?expand=1"; fi ;;
-*) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+*) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
