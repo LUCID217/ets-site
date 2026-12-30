@@ -21,6 +21,8 @@
 }());
 		</script>
 		<style>
+html { background-color: #111b2d; }
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -29,7 +31,7 @@ html, body, #canvas {
 
 body {
 	color: #e8e2d0;
-	background-color: #0e0e14;
+	background-color: #111b2d;  /* what a phone shows while it turns and the page is busy: never black */
 	overflow: hidden;
 	touch-action: none;
 }
@@ -230,6 +232,19 @@ body {
 
 #ss-load.ready #ss-load-track, #ss-load.ready #ss-load-text { visibility: hidden; }
 
+/* A phone held upright: said on the picture, from the start (30 Dec 2026) */
+#ss-load-turn {
+	display: none;
+	font-size: 17px;
+	line-height: 1.4;
+	font-weight: 600;
+	color: var(--load-gold);
+	text-align: center;
+	text-shadow: 0 1px 6px rgba(0, 0, 0, .8);
+}
+
+@media (orientation: portrait) and (pointer: coarse) { #ss-load-turn { display: block; } }
+
 .ss-load-action[hidden], #status-notice[hidden] {
 	display: none;
 }
@@ -306,6 +321,7 @@ body.ss-load-failed { touch-action: auto; }
 			<div id="ss-panels"></div>
 			<div id="ss-load">
 				<div id="ss-load-title">SOLAR SURFER</div>
+				<div id="ss-load-turn">Turn your phone sideways to play</div>
 				<div id="ss-load-track"><div id="ss-load-bar" class="indeterminate"></div></div>
 				<div id="ss-load-text" role="status">Loading</div>
 				<button id="ss-load-continue" class="ss-load-action" type="button" hidden>Continue</button>
@@ -423,6 +439,8 @@ window.ssSplit = (function () {
 		const ready = made.map((m) => m[2]).filter(Boolean).sort((a, b) => a - b), at = (f) => s(ready[Math.ceil(ready.length * f) - 1]);
 		if (ready.length) out.push(made.length + ' pieces: first asked ' + s(made[0][1]) + ', quarter ready ' + at(0.25) + ', half ' + at(0.5) + ', three quarters ' + at(0.75) + ', all ' + at(1));
 		out.push('stood waiting: build ' + s(gpu.build) + ' (longest ' + s(slow.build) + ') · draw ' + s(gpu.draw) + ' (' + s(slow.draw) + ') · pictures ' + s(gpu.send) + ' (' + s(slow.send) + ') · other ' + s(gpu.other) + ' (' + s(slow.other) + ')');
+		const still = busy.filter(([t]) => t < end.at).sort((a, b) => b[1] - a[1]).slice(0, 4);
+		if (still.length) out.push('page held longest: ' + still.map(([t, d]) => s(d) + ' at ' + s(t)).join(', ') + ' · run held back ' + s(p.heldMs || 0));
 		const e = (window.ssEngine && window.ssEngine.stats) || {};
 		if (e.early && e.early.length) out.push('later engine parts needed early: ' + JSON.stringify(e.early).slice(0, 160));
 		out.push(card);
@@ -509,6 +527,43 @@ window.ssLoad = (function () {
 	let reloading = false;
 	const RETRY_KEY = 'ss.auto_retry';
 	const activePointers = new Set();
+	// 30 Dec 2026 (Eugene's S24): the picture stays until a frame of the game is
+	// on the screen the way the phone is held. Upright, it stays until the turn.
+	const canvas = document.getElementById('canvas');
+	const turnLine = document.getElementById('ss-load-turn');
+	const upright = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+	const DRAWN_FRAMES = 3;
+	const SETTLE_MS = 250;     // after a turn or full screen, before a frame counts
+	const DRAWN_MAX_MS = 5000; // sideways, never longer than this for it
+	let drawn = false, watching = 0, turnedAt = -SETTLE_MS;
+	window.addEventListener('resize', () => { turnedAt = performance.now(); });
+	const RUN_READ = .699;  // scripts/loading_screen.gd LOAD_SHARE, .7
+	let gameShare = 0, barAt = 0;  // the game's own share, and what the bar shows
+	function watchDrawn(then) {
+		const mine = ++watching;
+		const next = (f) => (window.requestAnimationFrame ? (window.ssRawRAF || window.requestAnimationFrame)(f) : setTimeout(f, 16));
+		let size = '', sideways = performance.now(), frames = 0, helpAt = 0;
+		drawn = false;
+		const look = () => {
+			if (mine !== watching || hidden || failure) return;
+			const now = performance.now();
+			const w = window.innerWidth, h = window.innerHeight;
+			const s = [w, h, canvas.width, canvas.height].join();
+			if (s !== size) { if (size) turnedAt = now; size = s; frames = 0; }
+			if (upright.matches) {
+				sideways = now;
+				frames = 0;
+				helpAt = helpAt || now + 3000;
+				if (window.ssTurnHelp && now > helpAt) turnLine.textContent = window.ssTurnHelp;
+			} else {
+				const fits = Math.abs(canvas.width * h / (canvas.height * w) - 1) < 0.03;
+				if (now - turnedAt >= SETTLE_MS && fits) frames += 1;
+				if (frames >= DRAWN_FRAMES || now - sideways > DRAWN_MAX_MS) { drawn = true; then(); return; }
+			}
+			next(look);
+		};
+		look();
+	}
 
 	const FALLBACK = ['01_placeholder_tide.webp', '02_placeholder_shadow.webp', '03_placeholder_super.webp'];
 	let captionText = {};  // caption key -> words (story/captions.txt at boot, the game's tr() after)
@@ -703,7 +758,7 @@ window.ssLoad = (function () {
 		document.getElementById('canvas').focus({ preventScroll: true });
 	}
 	function beginHide() {
-		if (!ready || fading || failure) return;
+		if (!ready || !drawn || fading || failure) return;
 		clearTimeout(hideTimer);
 		fading = true;
 		root.classList.add('out');
@@ -804,6 +859,8 @@ window.ssLoad = (function () {
 				line.style.display = lore ? '' : 'none';
 			}
 			panels.forEach(layout);
+			gameShare = barAt = 0;
+			watching += 1;
 			bar.classList.remove('indeterminate');
 			bar.style.width = '0%';
 			text.textContent = 'Loading voyage';
@@ -816,9 +873,16 @@ window.ssLoad = (function () {
 			return panels[readTurn(panels.length)]._entry.caption || '';
 		},
 		progress(f, label) {
-			if (label === undefined) window.ssSplit.step(f);  // the game's own bar
+			if (label === undefined) {  // the game's own bar
+				window.ssSplit.step(f);
+				// The run is read. Its graphics are finished before it is drawn, with
+				// the page free to turn and to change pictures.
+				if (f >= RUN_READ && gameShare < RUN_READ) window.ssPrograms?.hold((share) => { this.progress(RUN_READ + share * .15, text.textContent); });
+				gameShare = f;
+			}
+			barAt = Math.max(barAt, Math.min(1, f));
 			bar.classList.remove('indeterminate');
-			bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%';
+			bar.style.width = Math.round(barAt * 100) + '%';
 			if (label !== undefined) text.textContent = label;
 		},
 		// Godot calls this after the menu draws or the run finishes warm-up.
@@ -835,14 +899,18 @@ window.ssLoad = (function () {
 			this.progress(1, 'Ready');
 			if (window.ssFirstRun) {
 				window.ssFirstRun = false;
-				fading = fadeFinished = true;
-				finishHide();
+				loader.classList.add('ready');
+				watchDrawn(() => { fading = fadeFinished = true; finishHide(); });
 				return;
 			}
 			window.ssPrograms?.rest();
-			advance.hidden = false;
+			advance.hidden = upright.matches;
 			loader.classList.add('ready');
-			hideTimer = setTimeout(beginHide, READY_GRACE_MS);
+			const from = performance.now();
+			watchDrawn(() => {
+				advance.hidden = false;
+				hideTimer = setTimeout(beginHide, Math.max(0, READY_GRACE_MS - (performance.now() - from)));
+			});
 		},
 		// The run starts after the overlay stops taking input.
 		leaving() { return hidden; },
@@ -1036,11 +1104,19 @@ window.ssEngine = (function () {
 // are only promised: Godot's settings for them are written down, and the
 // program is built if a draw ever really uses it.
 //
+// The page stays free meanwhile: hold() keeps the engine's next frames back until
+// the programs are built, instead of the engine holding the page for them. (30 Dec
+// 2026, Eugene's S24: a phone turned while the page is held can't draw it the new
+// way up, and shows an empty screen.)
+//
 // Anything that doesn't match, or fails, goes the ordinary way: Godot's own
 // calls, one at a time. ?programs=0 switches all of it off.
 window.ssPrograms = (function () {
-	const stats = { known: 0, early: 0, given: 0, promised: 0, kept: 0, own: 0, failed: 0, listMs: 0, sentMs: 0 };
+	const stats = { known: 0, early: 0, given: 0, promised: 0, kept: 0, own: 0, failed: 0, listMs: 0, sentMs: 0, heldMs: 0 };
 	const SLICE_MS = 6;  // of the page's time per go, so the loading bar keeps moving
+
+	const WAIT_MS = 15000;  // hold() never lasts longer
+	const COMPLETE = 0x91B1;  // KHR_parallel_shader_compile: built yet? Asking never waits
 
 	function start(canvas, url, attributes, list) {
 		if (/[?&]programs=0(&|$)/.test(location.search)) return;
@@ -1061,6 +1137,7 @@ window.ssPrograms = (function () {
 		const known = new Map();     // source text -> shader number
 		const byParts = new Map();   // "vertex,fragment,outputs" -> entry
 		let queue = [], later = [], sending = false;
+		let wanted = [];  // this visit's own list
 
 		function send(entry) {
 			if (entry.program) return;
@@ -1104,8 +1181,35 @@ window.ssPrograms = (function () {
 			stats.known = entries.length;
 			const first = data.lists[list].map((i) => entries[i]).filter((e) => !e.spare);
 			if (together) later = entries.filter((e) => !e.spare && !first.includes(e));
+			wanted = first;
 			add(first);
 		}).catch((e) => console.warn(String(e)));
+
+		const frame = window.requestAnimationFrame.bind(window);
+		let held = null;
+		window.requestAnimationFrame = (f) => (held ? held.push(f) : frame(f));
+		// The run is read and about to be drawn: its next frame waits until its
+		// programs are built. on(share built) is called on the way.
+		api.hold = (on) => {
+			const all = wanted.length, from = performance.now();
+			// Without that extension the only way to know is to stand and wait: one a time
+			const built = (e) => e.program && (gl.isContextLost() || real.getProgramParameter(e.program, together ? COMPLETE : gl.LINK_STATUS) !== false);
+			const look = () => {
+				let asked = 0;
+				wanted = wanted.filter((e) => (!together && asked++) || !built(e));
+				if (wanted.length && performance.now() - from < WAIT_MS) {
+					held = held || [];
+					on(1 - wanted.length / all);
+					setTimeout(look, 30);
+					return;
+				}
+				const go = held || [];
+				held = null;
+				stats.heldMs = Math.round(performance.now() - from);
+				go.forEach((f) => frame(f));
+			};
+			look();
+		};
 
 		// --- Godot's side -----------------------------------------------------
 		// A promised program that is needed after all: built now, then given the
@@ -1259,7 +1363,7 @@ window.ssPrograms = (function () {
 		// while the player looks round. Never in a run.
 		api.rest = () => { add(later); later = []; };
 	}
-	const api = { start, rest() {}, stats };
+	const api = { start, hold() {}, rest() {}, stats };
 	return api;
 }());
 
