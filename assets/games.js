@@ -9,14 +9,19 @@
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.
+ *   wide      2:1 card art for /links/ and More games: nothing important along the bottom, where the lettering goes.
+ *             wideAlt: which ETS_ALTS line describes it, when it isn't the first
  *   logo      optional: the game's own lettering, assets/img/logos/<id>-stacked.webp (game page) and <id>-line.webp
  *             (cards, /links/), with each file's [width, height]. Without it the name shows in the studio font.
  *   video     optional 16:9 gameplay .mp4 for the game page (muted, loops).   poster: its 16:9 still
- *   art       optional cut-out (transparent) laid over the card art
  *   shots     16:9 action stills for the game page (optional)
+ *   hd        the pixel width of the big copy (<name>-hd.webp) of the poster and each still, in order. With it, every
+ *             one also needs a <name>-640.webp for small phones, and the video a <id>-hd.mp4 for big screens
+ *   music     optional: the track that plays quietly on the game's page (README: Game music)
  *   theme     the game's own look on its card, banner and page (the studio look stays around it):
  *             bg (CSS background), a1/a2 (button gradient), edge (button shadow), btnInk (button text),
- *             hot (badge colour), glow (light behind the video), font (display font name; must be loaded in site.css)
+ *             hot (badge colour), glow (light behind the video), sky (four soft lights behind the game page: top left, top right,
+ *             bottom right, bottom left), font (display font name; must be loaded in site.css)
  *   privacy   optional: the game's own privacy policy page, linked from its game page
  *   text      per language: name, genre, hook, short, tagline, how: [[title, line], ...]
  */
@@ -29,11 +34,14 @@ window.ETS_GAMES = [
     id: 'orbit-rush',
     status: 'live',
     playUrl: 'https://ets-orbit-rush.netlify.app/',
-    theme: { glow: '#8a4bff', bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
+    theme: { glow: '#8a4bff', sky: ['#7d4df0', '#4f7dff', '#d65bd0', '#2a6fd0'], bg: 'linear-gradient(170deg, #2f6bff, #6a3df5 48%, #b04bf0 78%, #ff4fa0)', a1: '#ffe86b', a2: '#ffb01f', edge: '#d98a00', btnInk: '#5a2a00', hot: '#ff4fa0', font: 'Montserrat Black Italic' },
     logo: { stacked: [900, 534], line: [700, 124] },
     cover: '/assets/img/covers/orbit-rush.webp',
+    wide: '/assets/img/covers/orbit-rush-wide.webp',
     video: '/media/games/orbit-rush.mp4',
     poster: '/assets/img/shots/orbit-rush-1.webp',
+    hd: [2560, 2560, 2560, 2560, 2560],
+    music: '/media/music/orbit-rush.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/orbit-rush-' + n + '.webp'; }),
     text: {
       en: {
@@ -93,11 +101,14 @@ window.ETS_GAMES = [
     id: 'solar-surfer',
     status: 'live',
     playUrl: '/play/solar-surfer/',
-    theme: { glow: '#ff8a2a', bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
+    theme: { glow: '#ff8a2a', sky: ['#6a44d8', '#d8507e', '#f08a3c', '#1f6fd6'], bg: 'linear-gradient(165deg, #1c0f3a, #4a1f7a 50%, #e8641a)', a1: '#ffd27a', a2: '#ff8a2a', edge: '#b4500c', btnInk: '#3a1400', hot: '#ff6a1a', font: 'Berkshire Swash' },
     logo: { stacked: [900, 477], line: [700, 190] },
     cover: '/assets/img/covers/solar-surfer.webp',
+    wide: '/assets/img/covers/solar-surfer-wide.webp',
     video: '/media/games/solar-surfer.mp4',
     poster: '/assets/img/shots/solar-surfer-1.webp',
+    hd: [2560, 2560, 2560, 1772, 2228],
+    music: '/media/music/solar-surfer.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/solar-surfer-' + n + '.webp'; }),
     text: {
       en:      { name: 'Solar Surfer', genre: 'Endless runner · 3D · Free', short: 'An endless runner: surf the solar winds across the stars, dodge what comes at you and see how far you can go.',
@@ -143,13 +154,15 @@ window.ETS_GAMES = [
     featured: true,
     playUrl: MFT_URL,
     privacy: '/privacy/monster-fusion-tycoon.html',
-    theme: { glow: '#1fd39a', bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
+    theme: { glow: '#1fd39a', sky: ['#9a68e0', '#f08fae', '#2fb8ac', '#4f7de0'], bg: 'linear-gradient(160deg, #1fd39a, #14a89a 45%, #3a1f9e)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#ff4fa0', font: 'Fraunces' },
     logo: { stacked: [900, 242], line: [700, 80] },
-    cover: '/assets/img/panel-0.webp',
+    cover: '/assets/img/covers/monster-fusion-card.webp',
+    wide: '/assets/img/covers/monster-fusion-wide.webp',
     video: '/media/games/monster-fusion-tycoon.mp4',
     poster: '/assets/img/shots/monster-fusion-tycoon-1.webp',
+    hd: [1920, 2560, 2560, 2560, 2560],
+    music: '/media/music/monster-fusion-tycoon.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/monster-fusion-tycoon-' + n + '.webp'; }),
-    art: '/assets/img/mft-trio-2.webp',
     text: {
       en:      {
         name: "Monster Fusion Tycoon",
@@ -206,15 +219,52 @@ window.ETS_GAMES = [
   },
   {
     id: 'stop-the-spuds',
-    status: 'soon',
+    status: 'live',
+    playUrl: '/play/stop-the-spuds/',
+    theme: { glow: '#8fbf3a', sky: ['#35a08a', '#d8ae45', '#84b83a', '#3a8fc4'], bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    logo: { stacked: [900, 530], line: [700, 155] },
     cover: '/assets/img/covers/stop-the-spuds-2.webp',
-    theme: { glow: '#8fbf3a', bg: 'linear-gradient(165deg, #1f4d1a, #3f7a22 50%, #d9a23a)', a1: '#ffe86b', a2: '#ffb01f', edge: '#c98a00', btnInk: '#4a2200', hot: '#e8641a', font: 'Lilita One' },
+    wide: '/assets/img/covers/stop-the-spuds-wide.webp',
+    poster: '/assets/img/shots/stop-the-spuds-1.webp',
+    hd: [1920, 1920, 1920, 1920, 1920],
+    music: '/media/music/stop-the-spuds.m4a',
+    shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/stop-the-spuds-' + n + '.webp'; }),
     text: {
-      en:      { name: 'Stop the Spuds', genre: '2D tower defence · Satire', short: 'A 2D tower defence game: three Aussie blokes defend Straya from an invasion of glue-eating bureaucrat potatoes.' },
-      es:      { genre: 'Defensa de torres 2D · Sátira', short: 'Un juego de defensa de torres en 2D: tres tipos australianos defienden Straya de una invasión de patatas burócratas que comen pegamento.' },
-      'pt-BR': { genre: 'Tower defense 2D · Sátira', short: 'Um tower defense em 2D: três caras australianos defendem Straya de uma invasão de batatas burocratas que comem cola.' },
-      id:      { genre: 'Tower defense 2D · Satire', short: 'Game tower defense 2D: tiga pria Aussie mempertahankan Straya dari serbuan kentang birokrat pemakan lem.' },
-      fil:     { genre: '2D tower defense · Satire', short: 'Isang 2D tower defense: tatlong Aussie na lalaki ang nagtatanggol sa Straya laban sa pagsalakay ng mga burukratang patatas na kumakain ng glue.' }
+      en:      { name: 'Stop the Spuds', genre: 'Tower defence · Aussie satire · Free', short: 'An Aussie tower defence game: hold the backyard against an army of potatoes in suits, armed with a barbie, a chip fryer and a Hills Hoist.',
+                 hook: 'Potatoes in suits are coming for the backyard. Fire up the barbie.',
+                 tagline: 'Head office has sent the potatoes. They have forms, a bus and a petrol claim each. You have Dave, Bruce, Wazza and a hot barbie. Hold the line across 21 maps. No ads, nothing to buy.',
+                 how: [['Build on the plus signs', 'The barbie cooks crowds, the chip fryer reaches a long way and the Hills Hoist shoves them back.'],
+                       ['Put Dave to work', 'Towers inside his ring fire faster. He would like a smoko eventually.'],
+                       ['Keep them off the lawn', 'Every spud that gets through costs you lives. You start with 20.'],
+                       ['Handle the emergency', 'A new national emergency every day. Not one of them is an emergency.']] },
+      es:      { genre: 'Defensa de torres · Sátira australiana · Gratis', short: 'Un juego australiano de defensa de torres: protege el patio de un ejército de patatas con traje usando una barbacoa, una freidora y un tendedero giratorio.',
+                 hook: 'Unas patatas con traje vienen a por el patio. Enciende la barbacoa.',
+                 tagline: 'La oficina central ha enviado a las patatas. Traen formularios, un autobús y un recibo de gasolina cada una. Tú tienes a Dave, Bruce, Wazza y una barbacoa bien caliente. Resiste en 21 mapas. Sin anuncios y sin compras.',
+                 how: [['Construye en los signos más', 'La barbacoa cocina multitudes, la freidora llega lejos y el tendedero los empuja hacia atrás.'],
+                       ['Pon a Dave a trabajar', 'Las torres dentro de su círculo disparan más rápido. Tarde o temprano querrá un descanso.'],
+                       ['Que no pisen el césped', 'Cada patata que pasa te cuesta vidas. Empiezas con 20.'],
+                       ['Atiende la emergencia', 'Cada día hay una nueva emergencia nacional. Ninguna lo es.']] },
+      'pt-BR': { genre: 'Tower defense · Sátira australiana · Grátis', short: 'Um tower defense australiano: defenda o quintal de um exército de batatas de terno com uma churrasqueira, uma fritadeira e um varal giratório.',
+                 hook: 'Batatas de terno estão vindo atrás do quintal. Acenda a churrasqueira.',
+                 tagline: 'A matriz mandou as batatas. Elas têm formulários, um ônibus e um recibo de gasolina cada uma. Você tem Dave, Bruce, Wazza e uma churrasqueira quente. Resista em 21 mapas. Sem anúncios e sem compras.',
+                 how: [['Construa nos sinais de mais', 'A churrasqueira cozinha multidões, a fritadeira alcança longe e o varal empurra todo mundo para trás.'],
+                       ['Ponha o Dave para trabalhar', 'As torres dentro do círculo dele atiram mais rápido. Uma hora ele vai querer uma pausa.'],
+                       ['Fora do gramado', 'Cada batata que passa custa vidas. Você começa com 20.'],
+                       ['Resolva a emergência', 'Todo dia há uma nova emergência nacional. Nenhuma delas é.']] },
+      id:      { genre: 'Tower defense · Satire Australia · Gratis', short: 'Game tower defense Australia: pertahankan halaman belakang dari pasukan kentang berjas dengan panggangan, penggoreng kentang, dan jemuran putar.',
+                 hook: 'Kentang berjas mengincar halaman belakang. Nyalakan panggangan.',
+                 tagline: 'Kantor pusat mengirim para kentang. Mereka membawa formulir, sebuah bus, dan masing-masing satu klaim bensin. Kamu punya Dave, Bruce, Wazza, dan panggangan panas. Bertahanlah di 21 peta. Tanpa iklan, tanpa pembelian.',
+                 how: [['Bangun di tanda plus', 'Panggangan memasak kerumunan, penggoreng menjangkau jauh, dan jemuran mendorong mereka mundur.'],
+                       ['Suruh Dave bekerja', 'Menara di dalam lingkarannya menembak lebih cepat. Nanti dia juga minta istirahat.'],
+                       ['Jauhkan dari rumput', 'Setiap kentang yang lolos mengurangi nyawamu. Kamu mulai dengan 20.'],
+                       ['Tangani keadaan darurat', 'Setiap hari ada darurat nasional baru. Tidak satu pun benar-benar darurat.']] },
+      fil:     { genre: 'Tower defense · Satirang Aussie · Libre', short: 'Isang Aussie tower defense: ipagtanggol ang bakuran mula sa hukbo ng mga patatas na naka-suit gamit ang ihawan, chip fryer at umiikot na sampayan.',
+                 hook: 'Paparating sa bakuran ang mga patatas na naka-suit. Sindihan ang ihawan.',
+                 tagline: 'Pinadala ng head office ang mga patatas. May dala silang mga form, isang bus at tig-iisang claim sa gasolina. Ikaw naman, may Dave, Bruce, Wazza at mainit na ihawan. Ipagtanggol ang 21 mapa. Walang ads, walang bibilhin.',
+                 how: [['Magtayo sa mga plus', 'Niluluto ng ihawan ang maramihan, malayo ang abot ng chip fryer at itinutulak sila pabalik ng sampayan.'],
+                       ['Pagtrabahuhin si Dave', 'Mas mabilis bumaril ang mga tore sa loob ng bilog niya. Hihingi rin siya ng pahinga.'],
+                       ['Huwag papasukin sa damuhan', 'Bawat patatas na makalusot ay bawas sa buhay mo. 20 ang simula.'],
+                       ['Ayusin ang emergency', 'May bagong national emergency araw-araw. Wala ni isa ang totoong emergency.']] }
     }
   },
   {
@@ -222,7 +272,7 @@ window.ETS_GAMES = [
     status: 'soon',
     cover: '/assets/img/covers/cyber-dolls-anya.webp',
     poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
-    theme: { glow: '#ff2d6f', bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    theme: { glow: '#ff2d6f', sky: ['#7a2fb8', '#d83a78', '#ff5f8f', '#3a3fb0'], bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
     text: {
       en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
       es:      { genre: 'Shooter en tercera persona · Adultos', short: 'Un shooter en tercera persona para jugadores adultos. Lánzate desde la órbita, elige cómo aterrizas y lucha cuerpo a cuerpo contra monstruos y alienígenas.' },
@@ -243,3 +293,54 @@ window.ETS_GAMES = [
     }
   }
 ];
+
+/* What each picture shows, for people who can't see it: [cover, poster, still 2, still 3, still 4, still 5].
+ * Change these whenever the pictures change. A missing language shows English. Read with ETS_ALT(game, number). */
+window.ETS_ALTS = {
+  'orbit-rush': {
+    en: ['A ball trails violet light as it leaps between two ringed red planets', 'RUSH: a red planet bursts with gold light after a perfect landing', 'RUSH: a violet planet flares white and gold in a pink and amber sky', 'A crystal ball flies between two golden planets, trailing blue light', 'RUSH: a green crystal planet flares in a teal and violet sky', 'PERFECT: a pearl leaves a red planet, trailing light in a violet sky'],
+    es: ['Una bola deja una estela violeta al saltar entre dos planetas rojos con anillos', 'RUSH: un planeta rojo estalla en luz dorada tras un aterrizaje perfecto', 'RUSH: un planeta violeta brilla en blanco y dorado en un cielo rosa y ámbar', 'Una bola de cristal vuela entre dos planetas dorados con una estela azul', 'RUSH: un planeta de cristal verde brilla en un cielo turquesa y violeta', 'PERFECT: una perla deja un planeta rojo con una estela de luz en un cielo violeta'],
+    'pt-BR': ['Uma bola deixa um rastro violeta ao saltar entre dois planetas vermelhos com anéis', 'RUSH: um planeta vermelho explode em luz dourada depois de um pouso perfeito', 'RUSH: um planeta violeta brilha em branco e dourado em um céu rosa e âmbar', 'Uma bola de cristal voa entre dois planetas dourados com um rastro azul', 'RUSH: um planeta de cristal verde brilha em um céu turquesa e violeta', 'PERFECT: uma pérola deixa um planeta vermelho com um rastro de luz em um céu violeta'],
+    id: ['Bola meninggalkan jejak ungu saat melompat di antara dua planet merah bercincin', 'RUSH: planet merah memancarkan cahaya emas setelah pendaratan sempurna', 'RUSH: planet ungu menyala putih dan emas di langit merah muda dan jingga', 'Bola kristal terbang di antara dua planet emas dengan jejak biru', 'RUSH: planet kristal hijau menyala di langit hijau kebiruan dan ungu', 'PERFECT: mutiara meninggalkan planet merah dengan jejak cahaya di langit ungu'],
+    fil: ['Bolang may bakas na lila habang tumatalon sa pagitan ng dalawang pulang planetang may singsing', 'RUSH: sumabog sa gintong liwanag ang pulang planeta matapos ang perfect na paglapag', 'RUSH: nagliliyab sa puti at ginto ang lilang planeta sa rosas at amber na langit', 'Bolang kristal na lumilipad sa pagitan ng dalawang gintong planeta, may asul na bakas', 'RUSH: nagliliwanag ang berdeng kristal na planeta sa teal at lilang langit', 'PERFECT: perlas na umaalis sa pulang planeta, may bakas ng liwanag sa lilang langit']
+  },
+  'solar-surfer': {
+    en: ['A captain rides a solar-powered board under a golden sail, with the burning world Vox Ignis behind', 'Three captains ride side by side on glowing roads: William Kane, the Emissary and Jubari Quell', 'Three captains side by side: Vol Kresh, Mary Korr and Silas ThorneVeil on their boards', 'Three captains race away down glowing roads, following lines of gold coins', 'The Black Market: captains for sale beside the wheel of fortune', 'The Exchange: the gold Dominion Sovereign, its bits and the copper Marks'],
+    es: ['Un capitán sobre una tabla solar bajo una vela dorada, con el mundo en llamas Vox Ignis detrás', 'Tres capitanes avanzan lado a lado por caminos luminosos: William Kane, the Emissary y Jubari Quell', 'Tres capitanes lado a lado: Vol Kresh, Mary Korr y Silas ThorneVeil en sus tablas', 'Tres capitanes se alejan por caminos luminosos tras filas de monedas de oro', 'El Mercado Negro: capitanes a la venta junto a la rueda de la fortuna', 'La casa de cambio: el Soberano del Dominio de oro, sus fragmentos y los Marks de cobre'],
+    'pt-BR': ['Um capitão em uma prancha solar sob uma vela dourada, com o mundo em chamas Vox Ignis ao fundo', 'Três capitães avançam lado a lado por estradas luminosas: William Kane, the Emissary e Jubari Quell', 'Três capitães lado a lado: Vol Kresh, Mary Korr e Silas ThorneVeil em suas pranchas', 'Três capitães se afastam por estradas luminosas atrás de fileiras de moedas de ouro', 'O Mercado Negro: capitães à venda ao lado da roda da fortuna', 'A casa de câmbio: o Soberano do Domínio de ouro, seus fragmentos e os Marks de cobre'],
+    id: ['Seorang kapten menaiki papan bertenaga surya di bawah layar emas, dengan dunia terbakar Vox Ignis di belakang', 'Tiga kapten melaju berdampingan di jalan bercahaya: William Kane, the Emissary, dan Jubari Quell', 'Tiga kapten berdampingan: Vol Kresh, Mary Korr, dan Silas ThorneVeil di atas papan mereka', 'Tiga kapten melaju menjauh di jalan bercahaya mengikuti deretan koin emas', 'Pasar Gelap: para kapten dijual di samping roda keberuntungan', 'Penukaran: Sovereign Dominion emas, pecahannya, dan Marks tembaga'],
+    fil: ['Isang kapitan sa solar na board sa ilalim ng gintong layag, nasa likod ang nagliliyab na mundong Vox Ignis', 'Tatlong kapitan na magkakatabi sa maliwanag na mga daan: William Kane, the Emissary at Jubari Quell', 'Tatlong kapitan na magkakatabi: Vol Kresh, Mary Korr at Silas ThorneVeil sa kanilang mga board', 'Tatlong kapitan na lumalayo sa maliwanag na mga daan, sinusundan ang mga gintong barya', 'Ang Black Market: mga kapitang ibinebenta sa tabi ng gulong ng kapalaran', 'Ang Exchange: ang gintong Dominion Sovereign, ang mga bit nito at ang tansong Marks']
+  },
+  'monster-fusion-tycoon': {
+    en: ['A white and blue ice pegasus with frosted wings stands on the glowing Fusion Chamber floor at sunset', 'A fire monster and an ice monster leap towards each other over the Fusion Chamber', 'A fire pegasus and an ice pegasus face each other on a snowy island', 'A rainbow-winged griffin meets a winged lion with a crystal mane on the beach', 'A crystal dragon spreads its wings over red rock', 'A clockwork phoenix faces a pegasus covered in flowers on a green island'],
+    es: ['Un pegaso de hielo blanco y azul, con alas escarchadas, sobre el suelo brillante de la Cámara de Fusión al atardecer', 'Un monstruo de fuego y otro de hielo saltan el uno hacia el otro en la Cámara de Fusión', 'Un pegaso de fuego y otro de hielo, cara a cara en una isla nevada', 'Un grifo de alas arcoíris frente a un león alado de melena de cristal en la playa', 'Un dragón de cristal extiende las alas sobre roca roja', 'Un fénix de relojería frente a un pegaso cubierto de flores en una isla verde'],
+    'pt-BR': ['Um pégaso de gelo branco e azul, com asas geladas, no piso brilhante da Câmara de Fusão ao pôr do sol', 'Um monstro de fogo e um de gelo saltam um em direção ao outro na Câmara de Fusão', 'Um pégaso de fogo e um de gelo, frente a frente em uma ilha nevada', 'Um grifo de asas arco-íris encontra um leão alado de juba de cristal na praia', 'Um dragão de cristal abre as asas sobre a rocha vermelha', 'Uma fênix mecânica encara um pégaso coberto de flores em uma ilha verde'],
+    id: ['Pegasus es putih dan biru dengan sayap berembun beku di lantai Ruang Fusi yang bercahaya saat senja', 'Monster api dan monster es melompat saling mendekat di Ruang Fusi', 'Pegasus api dan pegasus es berhadapan di pulau bersalju', 'Griffin bersayap pelangi bertemu singa bersayap dengan surai kristal di pantai', 'Naga kristal membentangkan sayap di atas batu merah', 'Phoenix mekanis berhadapan dengan pegasus penuh bunga di pulau hijau'],
+    fil: ['Puti at asul na pegasus ng yelo na may nagyeyelong mga pakpak sa kumikinang na sahig ng Fusion Chamber sa takipsilim', 'Halimaw ng apoy at halimaw ng yelo na tumatalon palapit sa isa’t isa sa Fusion Chamber', 'Pegasus ng apoy at pegasus ng yelo na magkaharap sa isla ng niyebe', 'Griffin na may pakpak na bahaghari, kaharap ang may pakpak na leon na kristal ang kiling sa dalampasigan', 'Dragong kristal na nakabuka ang mga pakpak sa ibabaw ng pulang bato', 'Mekanikal na phoenix, kaharap ang pegasus na puno ng bulaklak sa berdeng isla']
+  },
+  'stop-the-spuds': {
+    en: ['Dave in hi-vis flips a snag at the barbie while a potato boss waves a rubber stamp and a clerk runs with paperwork', 'Potatoes in suits march through the backyard past barbies, chip fryers and a Hills Hoist', 'The beach map: two boardwalks, a bus and a sandcastle', 'The showground map at dusk, with string lights and a Ferris wheel', 'The red dirt map, with an old petrol pump', 'The caravan park map at sunset, with a giant thong'],
+    es: ['Dave, con chaleco reflectante, voltea una salchicha en la barbacoa mientras un jefe patata agita un sello y un oficinista corre con papeles', 'Patatas con traje marchan por el patio entre barbacoas, freidoras y un tendedero', 'El mapa de la playa: dos pasarelas, un autobús y un castillo de arena', 'El mapa de la feria al anochecer, con luces y una noria', 'El mapa de tierra roja, con un viejo surtidor de gasolina', 'El mapa del parque de caravanas al atardecer, con una chancla gigante'],
+    'pt-BR': ['Dave, de colete refletivo, vira uma linguiça na churrasqueira enquanto um chefe batata agita um carimbo e um funcionário corre com papéis', 'Batatas de terno marcham pelo quintal entre churrasqueiras, fritadeiras e um varal', 'O mapa da praia: dois calçadões, um ônibus e um castelo de areia', 'O mapa da feira ao anoitecer, com luzes e uma roda-gigante', 'O mapa de terra vermelha, com uma velha bomba de gasolina', 'O mapa do parque de trailers ao pôr do sol, com um chinelo gigante'],
+    id: ['Dave dengan rompi terang membalik sosis di panggangan, bos kentang mengacungkan stempel, dan pegawai kentang lari membawa berkas', 'Kentang berjas berbaris di halaman belakang melewati panggangan, penggoreng, dan jemuran putar', 'Peta pantai: dua jalan papan, bus, dan istana pasir', 'Peta pasar malam saat senja dengan lampu dan bianglala', 'Peta tanah merah dengan pompa bensin tua', 'Peta taman karavan saat matahari terbenam dengan sandal raksasa'],
+    fil: ['Si Dave na naka-hi-vis, nagbabaligtad ng sausage sa ihawan habang may hawak na selyo ang boss na patatas at tumatakbo ang klerk na may mga papeles', 'Mga patatas na naka-suit na nagmamartsa sa bakuran, dumaraan sa mga ihawan, fryer at sampayan', 'Mapa ng dalampasigan: dalawang boardwalk, bus at kastilyong buhangin', 'Mapa ng perya sa dapit-hapon, may mga ilaw at Ferris wheel', 'Mapa ng pulang lupa, may lumang gasolinahan', 'Mapa ng caravan park sa paglubog ng araw, may higanteng tsinelas']
+  },
+  'cyber-dolls': {
+    en: ['Close-up of Anya: short silver hair, one blue eye and one amber eye'],
+    es: ['Primer plano de Anya: pelo plateado corto, un ojo azul y otro ámbar'],
+    'pt-BR': ['Close de Anya: cabelo prateado curto, um olho azul e outro âmbar'],
+    id: ['Anya dari dekat: rambut perak pendek, satu mata biru dan satu kuning'],
+    fil: ['Malapitang kuha kay Anya: maikling pilak na buhok, isang matang asul at isang amber']
+  },
+  'cinderwrought': {
+    en: ['A dieselpunk palace of smokestacks and spires under an orange sky, with an airship overhead'],
+    es: ['Un palacio dieselpunk de chimeneas y agujas bajo un cielo naranja, con un dirigible en lo alto'],
+    'pt-BR': ['Um palácio dieselpunk de chaminés e torres sob um céu laranja, com um dirigível no alto'],
+    id: ['Istana dieselpunk dengan cerobong dan menara di bawah langit jingga, dengan kapal udara di atas'],
+    fil: ['Palasyong dieselpunk na may mga tsimenea at tore sa ilalim ng kahel na langit, may airship sa itaas']
+  }
+};
+window.ETS_ALT = function (g, n) {
+  var a = window.ETS_ALTS[g.id] || {}, l = a[(window.ETS_I18N || {}).lang] || a.en || [];
+  return l[n] || '';
+};

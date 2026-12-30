@@ -1,10 +1,13 @@
 /* Ebon Tide Studios: a game's own page. Loads after tide.css. */
+.gamepage{overflow-x:clip}
 .gamepage .mast{background:linear-gradient(#071d30e6,transparent)}
 .gamepage .mast.docked,.gamepage .mast.open{background:#081c2bf7}
 .backdrop{position:absolute;z-index:-1;inset:0 0 auto;height:min(1100px,130vh);overflow:hidden;mask-image:linear-gradient(#000 35%,transparent)}
-.backdrop:before{content:"";position:absolute;inset:-60px;background:var(--still) center 30%/cover no-repeat;filter:blur(38px) saturate(1.15);opacity:.42}
+.backdrop:before{content:"";position:absolute;inset:0;opacity:.5;background:radial-gradient(ellipse 62% 78% at 6% 4%,var(--sky1),transparent),radial-gradient(ellipse 60% 74% at 96% 2%,var(--sky2),transparent),radial-gradient(ellipse 66% 70% at 86% 74%,var(--sky3),transparent),radial-gradient(ellipse 60% 66% at 14% 82%,var(--sky4),transparent)}
 .stage>*{min-width:0}
 .stage{padding-top:calc(var(--bar) + clamp(24px,3.4vw,62px));display:grid;grid-template-columns:minmax(300px,.82fr) 2fr;gap:clamp(18px,1.6vw,28px) clamp(26px,3.2vw,60px);align-items:center}
+.pitch .eyebrow{color:#ffe0a6;text-shadow:0 1px 4px #061420cc}
+.lead,.free{text-shadow:0 1px 5px #0614208c}
 .stage h1{font-size:clamp(2.9rem,4.7vw,5.6rem);line-height:1;letter-spacing:-.035em;margin:16px 0 18px;text-wrap:balance}
 .lead{font-size:clamp(1.02rem,1.15vw,1.25rem);color:#dbe4e4;max-width:32em}
 .stage .actions{margin-top:28px}
@@ -30,10 +33,10 @@
 .how span{color:var(--silver)}
 .more{padding-top:clamp(56px,6vw,110px)}
 .more div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(14px,2vw,38px)}
-.more a{position:relative;border-radius:5px;overflow:hidden;aspect-ratio:16/7;box-shadow:0 0 0 1px #fbe6b92e}
+.more a{position:relative;border-radius:5px;overflow:hidden;aspect-ratio:2/1;box-shadow:0 0 0 1px #fbe6b92e}
 .more img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .8s}
 .more a:hover img{transform:scale(1.04)}
-.more a:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#04101de0)}
+.more a:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,#04101da8)}
 .more span{position:absolute;z-index:1;left:clamp(16px,2vw,32px);bottom:clamp(12px,1.5vw,24px);font:600 clamp(1.6rem,2.3vw,2.7rem)/1 var(--display)}
 .lost{padding:calc(var(--bar) + 90px) 0 120px}
 .lost .btn{margin-top:28px}
@@ -70,15 +73,18 @@
 .logo-stacked.monster-fusion-tycoon{--w:440px}
 .logo-stacked.orbit-rush{--w:330px}
 .logo-stacked.solar-surfer{--w:370px}
+.logo-stacked.stop-the-spuds{--w:360px}
 .more .logo-line img{width:var(--w);height:auto;object-fit:contain;max-width:100%}
 .more a:hover .logo-line img{transform:none}
 .more .logo-line{max-width:80%}
 .logo-line.monster-fusion-tycoon{--w:clamp(240px,24vw,350px)}
 .logo-line.orbit-rush{--w:clamp(180px,17vw,250px)}
 .logo-line.solar-surfer{--w:clamp(165px,16vw,235px)}
+.logo-line.stop-the-spuds{--w:clamp(180px,17vw,250px)}
 @media(max-width:700px){
  .logo-stacked img{margin-inline:auto}
  .logo-stacked.monster-fusion-tycoon{--w:330px}
  .logo-stacked.orbit-rush{--w:250px}
  .logo-stacked.solar-surfer{--w:290px}
+ .logo-stacked.stop-the-spuds{--w:270px}
 }

@@ -15,6 +15,7 @@ const words = {
  nameplate:["The Ebon Tide universe","El universo de Ebon Tide","O universo de Ebon Tide","Semesta Ebon Tide","Ang mundo ng Ebon Tide"],
  medal:["The Dominion’s mercy","La misericordia del Dominio","A misericórdia do Domínio","Belas kasih Dominion","Ang awa ng Dominion"],
  waves:["Solar wind ambience","Viento solar","Vento solar","Angin surya","Hangin ng araw"],
+ music:["Game music","Música del juego","Música do jogo","Musik game","Musika ng laro"],
  spaceTitle:["An age of sail among the stars","Una era de vela entre las estrellas","Uma era de velas entre as estrelas","Zaman layar di antara bintang","Panahon ng paglalayag sa mga bituin"],
  indie:['Independent game studio','Estudio independiente','Estúdio independente','Studio game independen','Indie game studio'],
  aboutOne:['We’re a small Melbourne studio. We build games you can play in a browser, from the split-second timing of Orbit Rush to the surprise of seeing what hatches next in Monster Fusion Tycoon.','Somos un pequeño estudio de Melbourne. Creamos juegos de navegador, desde la precisión de Orbit Rush hasta la sorpresa de ver qué sale del próximo huevo en Monster Fusion Tycoon.','Somos um pequeno estúdio de Melbourne. Criamos jogos de navegador, da precisão de Orbit Rush à surpresa de ver o que vai nascer do próximo ovo em Monster Fusion Tycoon.','Kami studio kecil dari Melbourne. Kami membuat game browser, dari ketepatan waktu di Orbit Rush hingga kejutan saat telur menetas di Monster Fusion Tycoon.','Maliit kaming studio sa Melbourne. Gumagawa kami ng mga laro sa browser, mula sa eksaktong tiyempo ng Orbit Rush hanggang sa sorpresa sa pagpisa ng itlog sa Monster Fusion Tycoon.'],
@@ -64,11 +65,12 @@ function title(el,g,kind){
  el.querySelector('.sr').textContent=name;
 }
 const sound=$('.sound');
-let ctx,master,audible=false;
+let ctx,master,music,audible=false;
 function soundUI(){
+ if(music)audible=music.on;
  sound.setAttribute('aria-pressed',String(audible));
- sound.setAttribute('aria-label',t('waves'));
- sound.title=t('waves');
+ sound.setAttribute('aria-label',t(music?'music':'waves'));
+ sound.title=t(music?'music':'waves');
  $('#soundText').textContent=t(audible?'on':'off');
 }
 // Two bands of filtered noise with independent slow tides. Start only on request.
@@ -88,6 +90,7 @@ function ocean(){
 }
 if(!window.AudioContext&&!window.webkitAudioContext)sound.hidden=true;
 sound.onclick=async()=>{
+ if(music)return music.toggle();
  if(!ctx)ocean();
  if(ctx.state!=='running')await ctx.resume();
  audible=!audible;
@@ -95,7 +98,7 @@ sound.onclick=async()=>{
  soundUI();
  if(!audible)setTimeout(()=>{if(!audible)ctx.suspend()},650);
 };
-document.addEventListener('visibilitychange',()=>{if(audible)document.hidden?ctx.suspend():ctx.resume()});
+document.addEventListener('visibilitychange',()=>{if(audible&&!music)document.hidden?ctx.suspend():ctx.resume()});
 if($('.spray')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  for(let i=0;i<34;i++){
   const fleck=element($('.spray'),'i','');
@@ -118,6 +121,8 @@ function render(){
  $('.menu').setAttribute('aria-label',t('menu'));
  soundUI();draws.forEach(fn=>fn());dock();
 }
-window.TIDE={$,$$,t,element,title,page:g=>'/games/'+g.id+'/',onRender(fn){draws.push(fn);fn()}};
+window.TIDE={$,$$,t,element,title,page:g=>'/games/'+g.id+'/',onRender(fn){draws.push(fn);fn()},
+ // A game's page swaps the wind for that game's own music (assets/music.js).
+ playMusic(src){sound.hidden=false;music=ETS_MUSIC(src,soundUI);soundUI();return music}};
 I.onChange(render);render();
 })();

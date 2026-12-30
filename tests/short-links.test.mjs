@@ -36,8 +36,9 @@ function open(address, { referrer = '', saved = {}, language = 'en-AU', trackerL
 const summary = r => r.hits.map(h => [h.e, h.ref, h.game || '']);
 
 test('every short game address is routed to go.html, and the platform bio links are unchanged', () => {
-  for (const a of ['orbit', 'orbitrush', 'monster', 'monsterfusion', 'solar']) {
-    for (const from of [`/${a}`, `/${a}/*`]) assert.deepEqual(rules.find(r => r[0] === from), [from, '/go.html', '200']);
+  // share/<game>.html is go.html with the game's own share picture (tests/share-pages.test.mjs)
+  for (const [a, id] of [['orbit', 'orbit-rush'], ['orbitrush', 'orbit-rush'], ['monster', 'monster-fusion-tycoon'], ['monsterfusion', 'monster-fusion-tycoon'], ['solar', 'solar-surfer']]) {
+    for (const from of [`/${a}`, `/${a}/*`]) assert.deepEqual(rules.find(r => r[0] === from), [from, `/share/${id}.html`, '200']);
   }
   const bio = { tt: 'tiktok', yt: 'youtube', ig: 'instagram', fb: 'facebook', x: 'x', th: 'threads', dc: 'discord', rd: 'reddit' };
   for (const [code, name] of Object.entries(bio)) {

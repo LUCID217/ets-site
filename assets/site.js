@@ -49,6 +49,7 @@
       $$('[data-featured="name"]').forEach(function (el) { el.textContent = gName(f); });
       $$('[data-featured="hook"]').forEach(function (el) { el.textContent = I.pick(f.text, 'hook') || I.pick(f.text, 'short'); });
       $$('a[data-featured="play"]').forEach(function (el) { el.href = I.withLang(f.playUrl); });
+      $$('a[data-play]').forEach(function (el) { var g = byId(el.getAttribute('data-play')); el.href = I.withLang(g.playUrl); el.textContent = I.t('thanks.cta', { name: gName(g) }); });
       $$('a[data-featured="page"]').forEach(function (el) { el.href = page(f); });
       $$('[data-featured-theme]').forEach(function (el) { applyTheme(el, f); });
       $$('img[data-featured="hero"]').forEach(function (el) {

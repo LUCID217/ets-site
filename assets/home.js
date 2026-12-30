@@ -3,20 +3,23 @@
 (() => {
 'use strict';
 const {$,$$,t,element,title,page,onRender}=window.TIDE, I=window.ETS_I18N;
-const plates=[['tides-fang','anchorage'],['mast-960','cap.mast'],['medallion-lg','medal'],['sailors-log-960','cap.log'],['sextant-960','cap.sextant'],['skull-anchor-960','cap.anchor']];
+const plates=[['tides-fang','anchorage'],['mast-lg','cap.mast'],['medallion-lg','medal'],['sailors-log-lg','cap.log'],['sextant-lg','cap.sextant'],['skull-anchor-lg','cap.anchor']];
 let slide=0;
 function showPlate(step=0){
  slide=(slide+step+plates.length)%plates.length;
  const [file,key]=plates[slide];
- $('.plate').src='/assets/img/tide/'+file+'.webp';
+ const img=$('.plate'), src='/assets/img/tide/'+file;
+ img.sizes='(max-width:1080px) 90vw,46vw';
+ img.srcset=file.endsWith('-lg')?src.replace('-lg','-960')+'.webp 960w,'+src+'.webp 1600w':'';
+ img.src=src+'.webp';
  $('.plate').alt=key==='medal'?t('world.medal'):t(key);
  $('.plate-nav span').textContent=t(key);
 }
 $('.prev').onclick=()=>showPlate(-1);
 $('.next').onclick=()=>showPlate(1);
 $('.gallery').onkeydown=e=>{if(e.key==='ArrowLeft')showPlate(-1);if(e.key==='ArrowRight')showPlate(1)};
-const art={'monster-fusion-tycoon':'panel-0.webp','cinderwrought':'panel-2.webp'};
-const order=['solar-surfer','monster-fusion-tycoon','orbit-rush'];
+const art={'cinderwrought':'panel-2.webp'};
+const order=['stop-the-spuds','solar-surfer','monster-fusion-tycoon','orbit-rush'];
 let list='live';
 function games(){
  const cards=$('#cards');
@@ -29,10 +32,7 @@ function games(){
   const card=element(cards,'article','game '+g.status);
   const poster=element(card,'div','poster '+g.id);
   const picture=element(poster,'img','');
-  picture.alt='';picture.src=art[g.id]?'/assets/img/'+art[g.id]:g.cover;
-  if(g.id==='monster-fusion-tycoon'){
-   const trio=element(poster,'img','trio');trio.src=g.art;trio.alt='';
-  }
+  picture.alt=ETS_ALT(g,0);picture.loading='lazy';picture.src=art[g.id]?'/assets/img/'+art[g.id]:g.cover;
   const genre=I.pick(g.text,'genre').split(' · ')[0];
   element(card,'span','tag',playable?genre:t(g.status==='future'?'pill.future':'soon.eyebrow'));
   title(element(card,'h3',''),g,'line');
