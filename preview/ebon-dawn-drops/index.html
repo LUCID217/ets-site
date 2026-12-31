@@ -3453,7 +3453,7 @@ function closeDrop(){drop=null;offers++;deskAt=T+7}
 // The paperwork waits for the report. Every form he ran for, in full.
 function requisitions(r){
  const lost=r.events.filter(e=>e[1]==='Ordnance unclaimed. Returned to stores.').length
- return '<div class="label">Requisitions</div><p class="guidance">Issued under fire, against signature. Crates left unsigned were destroyed to keep them out of enemy hands.</p>'+
+ return '<div class="label">Requisitions</div><p class="guidance">Issued under fire, against signature. The two crates left behind each time were destroyed, to keep them out of enemy hands.</p>'+
   r.forms.map(([name,n])=>{
    const f=Object.values(forms).find(f=>f.name===name)
    return '<div class="entry"><b>'+(f?'Form '+f.n:'Form')+'</b> '+name+(n>1?' ×'+n:'')+(f?.text[n-1]?'<span class="desc">'+f.text[n-1]+'</span>':'')+'</div>'
