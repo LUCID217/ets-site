@@ -4,8 +4,8 @@ A test page for Astra's newest Ebon Dawn build. The address stays the same; only
 
 | Page | File in the ebon-dawn repo | From |
 |---|---|---|
-| `/preview/ebon-dawn/` | `play/Export_Test_90s.html` | `workshop/painted-night` `ae39246` (90 seconds, then the report) |
-| `/preview/ebon-dawn/full/` | `play/Ebon_Dawn_Campaign.html` | `workshop/painted-night` `ae39246` (the full game) |
+| `/preview/ebon-dawn/` | `play/Export_Test_90s.html` | `review/night-one-breakhorn` `b0a48da` (90 seconds, then the report) |
+| `/preview/ebon-dawn/full/` | `play/Ebon_Dawn_Campaign.html` | `review/night-one-breakhorn` `b0a48da` (the full game) |
 
 Anyone with the link can open it, and this repository is public.
 
