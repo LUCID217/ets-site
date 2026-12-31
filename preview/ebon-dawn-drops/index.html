@@ -3246,7 +3246,7 @@ const nightCast=[
  [[6,3,0],[13,4,1],[19,1,0],[26,2,1],[31,3,1],[36,1,1]],
  []
 ]
-const quickCast=[[9,1,0],[18,3,1],[24,2,0],[33,4,1],[36.5,1,1],[39.5,3,0],[42.5,2,1]]
+const quickCast=[[9,1,0],[19,3,1],[24,2,0],[33,4,1],[36.5,1,1],[39.5,3,0],[42.5,2,1]]
 function callTheCast(dt,local){
  const list=shortWatch?quickCast:nightCast[wave]
  for(const [at,type,side] of list)if(local>=at&&local-dt<at){
@@ -3343,7 +3343,8 @@ function planQuickNight(dt){
  }
  if(T>51.5)return
  if(due(.6))skirls(4,front,.25)
- if(due(19.5))openCrossfire()
+ // One order at a time. The blue line waits until the first crate is dealt with.
+ if(T>=19.5&&T<21.5&&!drop&&!trap&&!team[0].lined&&team.every(p=>p.hp)){team[0].lined=true;openCrossfire()}
  if(due(25.5)||due(40.5))makeFormation(T<30?3:1)
  if(trap){if(T>=trap.end||team.some(p=>!p.hp))trap=null;else resolveCrossfire(dt)}
  pressTheCourt(dt,T);callTheCast(dt,T)
@@ -3383,7 +3384,9 @@ function dropReady(){
   (team.every(p=>p.hp)||T>deskAt+5)
 }
 function launchDrop(){
- const away=spots=>Math.min(...spots.map(([x,y])=>Math.min(...[player,...foes.filter(e=>e.quarry)].map(p=>len(p.x-x*W,p.y-y*H)))))
+ const gap=(spots,p)=>Math.min(...spots.map(([x,y])=>len(p.x-x*W,p.y-y*H))),boss=foes.find(e=>e.quarry)
+ // Clear of the lead first. Then clear of the great one, if he is up.
+ const away=s=>{const near=gap(s,player);return near<95||!boss?near:1e3+gap(s,boss)}
  const spots=crateSpots.reduce((a,b)=>away(b)>away(a)?b:a)
  owed--
  drop={at:T,land:T+dropFlight,end:T+dropFlight+(offers?8:12),
