@@ -1,0 +1,9 @@
+# Safety headers for every page. They change nothing a player sees.
+# nosniff: a browser never runs a file as something it isn't. SAMEORIGIN: other sites can't put ours inside their own page.
+# Strict-Transport-Security: always the secure address. Permissions-Policy: no page here ever asks for camera, mic or location.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

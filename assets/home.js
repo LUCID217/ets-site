@@ -19,7 +19,7 @@ $('.prev').onclick=()=>showPlate(-1);
 $('.next').onclick=()=>showPlate(1);
 $('.gallery').onkeydown=e=>{if(e.key==='ArrowLeft')showPlate(-1);if(e.key==='ArrowRight')showPlate(1)};
 const art={'cinderwrought':'panel-2.webp'};
-const order=['stop-the-spuds','solar-surfer','monster-fusion-tycoon','orbit-rush'];
+const order=['ebon-dawn','stop-the-spuds','solar-surfer','monster-fusion-tycoon','orbit-rush'];
 let list='live';
 function games(){
  const cards=$('#cards');

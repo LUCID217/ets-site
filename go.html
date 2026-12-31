@@ -24,9 +24,10 @@
     'orbit-rush': '/play/orbit-rush/',
     'monster-fusion-tycoon': '/play/monster-fusion-tycoon/',
     'solar-surfer': '/play/solar-surfer/',
-    'stop-the-spuds': '/play/stop-the-spuds/'
+    'stop-the-spuds': '/play/stop-the-spuds/',
+    'ebon-dawn': '/play/ebon-dawn/'
   };
-  var NAMES = { orbit: 'orbit-rush', orbitrush: 'orbit-rush', monster: 'monster-fusion-tycoon', monsterfusion: 'monster-fusion-tycoon', solar: 'solar-surfer', spuds: 'stop-the-spuds', stopthespuds: 'stop-the-spuds' };
+  var NAMES = { orbit: 'orbit-rush', orbitrush: 'orbit-rush', monster: 'monster-fusion-tycoon', monsterfusion: 'monster-fusion-tycoon', solar: 'solar-surfer', spuds: 'stop-the-spuds', stopthespuds: 'stop-the-spuds', dawn: 'ebon-dawn', ebondawn: 'ebon-dawn' };
   var CODES = { tt: 'tiktok', yt: 'youtube', ig: 'instagram', fb: 'facebook', x: 'x', th: 'threads', dc: 'discord', rd: 'reddit' };
   var part = location.pathname.toLowerCase().split('/').filter(Boolean);
   var id = NAMES[part[0]], q = new URLSearchParams(location.search), lang = q.get('lang') || '';
@@ -60,6 +61,7 @@
   <a href="/play/orbit-rush/">Play Orbit Rush free</a>
   <a href="/play/monster-fusion-tycoon/">Play Monster Fusion Tycoon free</a>
   <a href="/play/stop-the-spuds/">Play Stop the Spuds free</a>
+  <a href="/play/ebon-dawn/">Play Ebon Dawn free</a>
 </noscript>
 </body>
 </html>

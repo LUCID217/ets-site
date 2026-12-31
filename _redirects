@@ -24,8 +24,24 @@
 /monsterfusion/*  /share/monster-fusion-tycoon.html  200
 /solar            /share/solar-surfer.html  200
 /solar/*          /share/solar-surfer.html  200
+/dawn             /share/ebon-dawn.html  200
+/dawn/*           /share/ebon-dawn.html  200
+/ebondawn         /share/ebon-dawn.html  200
+/ebondawn/*       /share/ebon-dawn.html  200
 # Stop the Spuds uses spuds.html: go.html with the game's own share picture and words.
 /spuds            /spuds.html  200
 /spuds/*          /spuds.html  200
 /stopthespuds     /spuds.html  200
 /stopthespuds/*   /spuds.html  200
+
+# Working notes and tools that live in this repo but aren't part of the site: "page not found" for everyone.
+# The ! matters: without it Netlify serves the real file first. tests/private-files.test.mjs keeps this list complete.
+/_briefs/*        /404.html  404!
+/README.md        /404.html  404!
+/WEEKLY.md        /404.html  404!
+/media/README.txt /404.html  404!
+/netlify/*        /404.html  404!
+/netlify.toml     /404.html  404!
+/package.json     /404.html  404!
+/tests/*          /404.html  404!
+/tools/*          /404.html  404!

@@ -4,7 +4,7 @@
 #   bash tools/week.sh add <game> [folder]   put a finished build in, run the tests, save it on the branch
 #   bash tools/week.sh send                  push it and show the preview link (opens the draft merge if there is none)
 # <game>: monster-fusion-tycoon, orbit-rush, solar-surfer, stop-the-spuds or ebon-dawn.
-# [folder]: Monster Fusion and Orbit Rush take the game's own repo and build it (default: beside this one). The others
+# [folder]: Monster Fusion, Orbit Rush and Ebon Dawn take the game's own repo and build it (default: beside this one). The others
 #           take the finished web build, the folder with its index.html in it.
 # It never merges and never touches main. Nothing here goes live until Eugene presses the merge.
 set -euo pipefail
@@ -33,12 +33,14 @@ add)
   case "$game" in monster-fusion-tycoon|orbit-rush|solar-surfer|stop-the-spuds|ebon-dawn) ;; *) stop "which game? One of: monster-fusion-tycoon orbit-rush solar-surfer stop-the-spuds ebon-dawn" ;; esac
   [ -z "$(git status --porcelain -- "$dest")" ] || stop "$dest has unsaved changes."
   case "$game" in
-  monster-fusion-tycoon|orbit-rush)
+  monster-fusion-tycoon|orbit-rush|ebon-dawn)
     from=${from:-$(repo "$game")}; [ -d "$from/.git" ] || [ -f "$from/.git" ] || stop "give the folder of the game's repo: bash tools/week.sh add $game <folder>"
     from=$(cd "$from" && pwd)
     [ -z "$(git -C "$from" status --porcelain)" ] || stop "the game's repo has unsaved changes. Commit them there first, so we know exactly what goes live."
     mkdir -p "$dest"
     if [ "$game" = orbit-rush ]; then rm -rf play/orbit-rush/assets play/orbit-rush/icons; cp -R "$from/www/." play/orbit-rush/
+    elif [ "$game" = ebon-dawn ]; then (cd "$from" && node tools/build.cjs --check >/dev/null) || stop "the game's page is older than its source. Run 'node tools/build.cjs' there and commit it first."
+      node tools/ebon-dawn.mjs "$from" "$PWD/$dest"
     else node "$from/tools/build-single.mjs" --studio --out "$PWD/$dest"; fi
     git -C "$from" rev-parse HEAD > "$dest/GAME_COMMIT" ;;
   *)
