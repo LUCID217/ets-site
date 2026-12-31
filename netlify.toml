@@ -43,6 +43,22 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Ebon Dawn: the page is always checked; its pictures sit in build/<hash>/, so a new set is a new address.
+[[headers]]
+  for = "/play/ebon-dawn/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/play/ebon-dawn/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/play/ebon-dawn/build/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Monster Fusion Tycoon: its page, its offline worker and its pictures are always checked for a newer copy; the worker's
 # own store keeps repeat visits fast (its repo's ADR 0011). Orbit Rush needs no rule: Netlify's default does the same.
 [[headers]]

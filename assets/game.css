@@ -74,6 +74,7 @@
 .logo-stacked.orbit-rush{--w:330px}
 .logo-stacked.solar-surfer{--w:370px}
 .logo-stacked.stop-the-spuds{--w:360px}
+.logo-stacked.ebon-dawn{--w:370px}
 .more .logo-line img{width:var(--w);height:auto;object-fit:contain;max-width:100%}
 .more a:hover .logo-line img{transform:none}
 .more .logo-line{max-width:80%}
@@ -81,10 +82,12 @@
 .logo-line.orbit-rush{--w:clamp(180px,17vw,250px)}
 .logo-line.solar-surfer{--w:clamp(165px,16vw,235px)}
 .logo-line.stop-the-spuds{--w:clamp(180px,17vw,250px)}
+.logo-line.ebon-dawn{--w:clamp(190px,18vw,265px)}
 @media(max-width:700px){
  .logo-stacked img{margin-inline:auto}
  .logo-stacked.monster-fusion-tycoon{--w:330px}
  .logo-stacked.orbit-rush{--w:250px}
  .logo-stacked.solar-surfer{--w:290px}
  .logo-stacked.stop-the-spuds{--w:270px}
+ .logo-stacked.ebon-dawn{--w:290px}
 }
