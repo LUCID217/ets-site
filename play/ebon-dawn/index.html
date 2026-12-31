@@ -4986,7 +4986,7 @@ function finish(win){
  if(target!=null)order(T,targetText({target,night:mission})+'.')
  mode='report';clearInput();if(!win&&log.at(-1)?.[1].endsWith(' fell.'))log.pop();if(win&&team.some(p=>!p.hp)){let p=team.find(p=>!p.hp);order(T,p.name+' recovered at first light.')}
  const scene=verdict(win),condition=team.map(p=>({name:p.name,hits:p.hits,falls:p.falls,hp:Math.ceil(p.hp),wounds:p.wounds.slice()}))
- if(win)order(duration,'Final watch. '+(kills-lastWaveKills)+' hostiles down.')
+ if(win)order(duration,'Final watch. '+kills+' hostiles down in all.')
  const issue=onForms()?[]:upgrade.map((selected,i)=>issueOffer(i)[selected])
  order(win?duration:T,scene==='clean'?'Dawn. No injuries recorded.':win?'Sunrise. Both men accounted for.':'Both operators fell.')
  // The last word on each event. Three identical lines tell him nothing.
