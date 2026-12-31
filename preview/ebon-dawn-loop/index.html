@@ -383,7 +383,9 @@ body:has(#home:not([hidden])):before{background:var(--bay) center / cover;opacit
 #overlay[data-bay] .flat{min-height:7cqh}
 #overlay[data-bay] .alternatives{overflow:auto;touch-action:pan-y;min-height:0}
 @media (hover:hover){
- #home button:hover,.compare:hover{filter:brightness(1.22);background-color:#eac4770d}
+ #home button:hover:not(:has(.kitArt)){filter:brightness(1.22);background-color:#eac4770d}
+ /* A filter here would cut the painted kit off from the panel it blends with. */
+ #home button:hover:has(.kitArt),.compare:hover{background-color:#eac4771c}
  #home #deploy:hover{background-color:#d7a056}
 }
 @media(min-aspect-ratio:10/9) and (min-width:720px) and (min-height:510px){
