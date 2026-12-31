@@ -10,7 +10,8 @@ const root = new URL('..', import.meta.url).pathname, site = 'https://ebontidest
 export const PAGES = [
   { id: 'orbit-rush', short: 'orbit', title: 'Orbit Rush: play free in your browser', text: 'Let go at the right moment and land on the next planet. One tap, no download.' },
   { id: 'solar-surfer', short: 'solar', title: 'Solar Surfer: play free in your browser', text: 'Surf the solar winds across the stars and see how far you can go. No download.' },
-  { id: 'monster-fusion-tycoon', short: 'monster', title: 'Monster Fusion Tycoon: play free in your browser', text: 'Fuse two monsters and find out what hatches. 375 species to discover, no download.' }
+  { id: 'monster-fusion-tycoon', short: 'monster', title: 'Monster Fusion Tycoon: play free in your browser', text: 'Fuse two monsters and find out what hatches. 375 species to discover, no download.' },
+  { id: 'ebon-dawn', short: 'dawn', title: 'Ebon Dawn: play free in your browser', text: 'Two men, one night, and the Pack is coming up the rocks. Make it to dawn. No download.' }
 ];
 export function make(source, p, url) {
   const one = (html, pattern, value) => { if (html.match(new RegExp(pattern, 'g'))?.length !== 1) throw Error(pattern); return html.replace(new RegExp(pattern), () => value); };

@@ -24,6 +24,10 @@
 /monsterfusion/*  /share/monster-fusion-tycoon.html  200
 /solar            /share/solar-surfer.html  200
 /solar/*          /share/solar-surfer.html  200
+/dawn             /share/ebon-dawn.html  200
+/dawn/*           /share/ebon-dawn.html  200
+/ebondawn         /share/ebon-dawn.html  200
+/ebondawn/*       /share/ebon-dawn.html  200
 # Stop the Spuds uses spuds.html: go.html with the game's own share picture and words.
 /spuds            /spuds.html  200
 /spuds/*          /spuds.html  200

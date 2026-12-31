@@ -37,7 +37,7 @@ const summary = r => r.hits.map(h => [h.e, h.ref, h.game || '']);
 
 test('every short game address is routed to go.html, and the platform bio links are unchanged', () => {
   // share/<game>.html is go.html with the game's own share picture (tests/share-pages.test.mjs)
-  for (const [a, id] of [['orbit', 'orbit-rush'], ['orbitrush', 'orbit-rush'], ['monster', 'monster-fusion-tycoon'], ['monsterfusion', 'monster-fusion-tycoon'], ['solar', 'solar-surfer']]) {
+  for (const [a, id] of [['orbit', 'orbit-rush'], ['orbitrush', 'orbit-rush'], ['monster', 'monster-fusion-tycoon'], ['monsterfusion', 'monster-fusion-tycoon'], ['solar', 'solar-surfer'], ['dawn', 'ebon-dawn'], ['ebondawn', 'ebon-dawn']]) {
     for (const from of [`/${a}`, `/${a}/*`]) assert.deepEqual(rules.find(r => r[0] === from), [from, `/share/${id}.html`, '200']);
   }
   const bio = { tt: 'tiktok', yt: 'youtube', ig: 'instagram', fb: 'facebook', x: 'x', th: 'threads', dc: 'discord', rd: 'reddit' };
@@ -48,7 +48,7 @@ test('every short game address is routed to go.html, and the platform bio links 
 });
 
 test('typed off a clip: one visit, one play, straight into the right game', () => {
-  for (const [a, id] of [['/orbit', 'orbit-rush'], ['/Orbit/', 'orbit-rush'], ['/orbitrush', 'orbit-rush'], ['/monster', 'monster-fusion-tycoon'], ['/monsterfusion', 'monster-fusion-tycoon'], ['/solar', 'solar-surfer']]) {
+  for (const [a, id] of [['/orbit', 'orbit-rush'], ['/Orbit/', 'orbit-rush'], ['/orbitrush', 'orbit-rush'], ['/monster', 'monster-fusion-tycoon'], ['/monsterfusion', 'monster-fusion-tycoon'], ['/solar', 'solar-surfer'], ['/dawn', 'ebon-dawn'], ['/ebondawn', 'ebon-dawn']]) {
     const r = open(a);
     assert.deepEqual(summary(r), [['visit', 'clip', ''], ['play', 'clip', id]]);
     assert.deepEqual(r.went, [new URL(playUrl(id), 'https://ebontidestudios.com').toString() + '?ref=clip']);
