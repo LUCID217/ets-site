@@ -625,7 +625,7 @@ body:has(#home:not([hidden])):before{background:var(--bay) center / cover;opacit
 .formFile{display:flex;flex-wrap:wrap;gap:.7cqh 1.4cqw;justify-content:center}
 .formFile span{font:600 3cqw/1.2 system-ui;color:#1a2437;background:#f0e2c2;padding:.6cqh 2cqw;border-radius:.4cqw}
 #paper .issuedForms .sensitive{white-space:nowrap}
-#board{bottom:auto;height:100cqh}
+#board{bottom:auto;height:100cqh;grid-template:100%/100%}
 #card,#list,#card *{scrollbar-width:thin;scrollbar-color:#bca574 transparent}
 .forms .form .grade:before{content:'LEVEL';font:650 2.1cqw/1 system-ui;letter-spacing:.08em;color:#7b5a2c;margin-right:.6cqw}
 @media(max-height:620px) and (max-aspect-ratio:10/9){.forms .form{min-height:14cqh}}
@@ -3905,8 +3905,7 @@ function report(r,old=false){
  })
  end.innerHTML='<h2>'+(r.night===50&&r.win?'Fifty dawns':scenes[scene][0])+'</h2><p>'+(official(r,caption(r)))+'</p>'
  const hiddenText=t=>'<span class="sensitive">'+t+'</span>'
- // The last word on each event. Three identical lines tell him nothing.
- const entries=r.log.filter((e,i)=>!r.log.slice(i+1).some(b=>b[1]===e[1])).slice(r.target==null?-5:-4).map(e=>'<div><b class="sensitive">'+showTime(e[0])+'</b>'+hiddenText(official(r,e[1]))+'</div>').join('')
+ const entries=r.log.slice(r.target==null?-5:-4).map(e=>'<div><b class="sensitive">'+showTime(e[0])+'</b>'+hiddenText(official(r,e[1]))+'</div>').join('')
  const file=String(r.id).padStart(3,'0')
  const count=(r.boats==null?'':r.boats+'/3 boats · ')+r.kills+(r.kills===1?' kill':' kills')+' · '+r.rev+(r.rev===1?' revival':' revivals')
  $('paper').innerHTML='<div class="registry"><span>D-Group &nbsp; / &nbsp; № '+hiddenText(file)+'</span><em>'+(old?'Personal copy':'Restricted')+'</em></div>'+
@@ -4276,7 +4275,8 @@ function finish(win){
  if(win)order(duration,'Final watch. '+(kills-lastWaveKills)+' hostiles down.')
  const issue=onForms()?[]:upgrade.map((selected,i)=>issueOffer(i)[selected])
  order(win?duration:T,scene==='clean'?'Dawn. No injuries recorded.':win?'Sunrise. Both men accounted for.':'Both operators fell.')
- let headline=log.map((e,i)=>({e,i,w:i===log.length-1?10:/broke the charge|cleared Varn|stopped the shot/.test(e[1])?8:/ raised |secured the compass|sent a grenade/.test(e[1])?9:e[1].includes('fell.')||e[1].includes('recovered')?7:e[1].includes('deployed')?4:e[1].includes('Final watch.')?5:e[1].includes('took a hit')||e[1].includes('brought down')?3:2})).sort((a,b)=>b.w-a.w||b.i-a.i).slice(0,5).sort((a,b)=>a.i-b.i).map(a=>a.e)
+ // The last word on each event. Three identical lines tell him nothing.
+ let headline=log.filter((e,i)=>!log.slice(i+1).some(b=>b[1]===e[1])).map((e,i,log)=>({e,i,w:i===log.length-1?10:/broke the charge|cleared Varn|stopped the shot/.test(e[1])?8:/ raised |secured the compass|sent a grenade/.test(e[1])?9:e[1].includes('fell.')||e[1].includes('recovered')?7:e[1].includes('deployed')?4:e[1].includes('Final watch.')?5:e[1].includes('took a hit')||e[1].includes('brought down')?3:2})).sort((a,b)=>b.w-a.w||b.i-a.i).slice(0,5).sort((a,b)=>a.i-b.i).map(a=>a.e)
  let r={night:mission,target,...(firstNight()?{forms:issuedNames(),...(QUICK?{}:{boats:team[0].signals||0}),crossfires:team[0].crossfires||0,caught:team[0].caught||0}:{}),signals:team[0].signals||0,screens:team[0].screens||0,cover:team[1].intercepts||0,id:(archive[0]?.id||0)+1,day:new Date().toLocaleDateString('en-AU'),time:T,duration,names:team.map(p=>guns[p.gun][0]),loadouts:team.map(p=>({primary:guns[kit[p.i]][0],manifest:packedNames(p.i),switches:p.switches,bonuses:p.bonusHits.slice(),used:p.drawn.map(n=>guns[n][0])})),kills,rev,win,scene,condition,ids:serviceNumbers.slice(),issue,log:headline,events:log}
  archive.unshift(r);save();forgetWatch();fx(win?220:82,win?540:24,.52,.08,440);report(r)
 }
@@ -5617,7 +5617,7 @@ function packFoe(e,ghost=0){
  const edge=rimSheet(im,rimInk[e.type]),rw=edge.width/a.n
  // A big body in front of a man turns to glass, so you never lose him.
  const veil=e.type===1&&!ghost&&team.some(p=>Math.abs(p.x-e.x)<e.r*1.5&&p.y<e.y&&e.y-p.y<e.r*2.1)?.5:1
- g.globalAlpha=.72;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=veil
+ g.globalAlpha=.72*veil*veil;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=veil
  g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h);g.globalAlpha=1
  if(e.hit>0||e.chill>T||e.burn>T){
   g.globalCompositeOperation='lighter'
