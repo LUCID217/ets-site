@@ -3006,6 +3006,8 @@ function floatingBoatLabel(v){
  boatLabel(0,0,left,(team[0].signalTime||0)/holdNeed(),dist(player,{x,y})<=r,left<=4?'#ffb07b':'#ffdc86')
  g.restore()
 }
+// Dawn, the Breakhorn taken alive, both men standing. Varn: “You still with me?” Kane:
+const kaneAfterAll='Most of me.'
 // Shared by all five chapters' closing watches. Derive the plan from the night
 // alone. A boundary checkpoint therefore reproduces the complete assault.
 function assaultPlan(n){
@@ -3145,7 +3147,7 @@ function finalAssault(dt,local){
  const last=shortWatch?30:54
  if(firstNight()&&local>=last&&team[0].target===100&&team.every(p=>p.hp)){
   if(due(last)){team[0].lastCall=true;note(team[0].signals===3?'Varn   “Three boats. All safe.”':'Varn   “You still with me?”',2.6)}
-  if(due(last+3)&&team[0].lastCall)note(team[0].signals===3?'Kane   “Then who’s picking us up?”':'Kane   “Until breakfast.”',2.8)
+  if(due(last+3)&&team[0].lastCall)note(team[0].signals===3?'Kane   “Then who’s picking us up?”':'Kane   “'+kaneAfterAll+'”',2.8)
  }
  if(firstNight()&&!shortWatch&&local>=44&&team[0].target!==100){
   if(due(44)&&!foes.some(e=>e.quarry&&e.open>0))note('Varn   “Sixteen seconds. Stay with me.”',2.5)
