@@ -5496,7 +5496,7 @@ function lanternPools(v){
  }
  for(let p of team)if(p.hp){
   const y=p.y+18,r=v.ax*61
-  g.globalAlpha=.91+.08*Math.sin(clock*5+p.i)
+  g.globalAlpha=(.91+.08*Math.sin(clock*5+p.i))*(onForms()?.62+.38*v.thin:1)
   glow(p.x,y,r*1.95,'#ff8f4b86',v.sx/v.sy*.54)
   glow(p.x,y,r*1.19,'#ff732aab',v.sx/v.sy*.62)
   glow(p.x,y,r*.67,'#ffb84cf5',v.sx/v.sy*.59)
@@ -5539,14 +5539,16 @@ function haloTile(kind){
  a.drawImage(saltMist(),0,20,384,226)
  a.globalAlpha=.55;a.drawImage(saltMist(),384,0,-384,200);a.globalAlpha=1
  const pool=(x,y,r,k,c)=>{a.save();a.translate(x,y);a.scale(1,k);a.drawImage(lightTile(c),-r,-r,r*2,r*2);a.restore()}
- pool(192,128,150,.66,'#39ff9e8c');pool(192,122,92,.6,'#c4ffb0a8');pool(192,170,176,.36,'#35fb8660')
+ pool(192,128,150,.66,'#12ff9e8c');pool(192,122,92,.6,'#2cffb09c');pool(192,170,176,.36,'#0ffb8660')
+ // Keep the pool a deep sea green. Red in the light is what turns a crowd white.
+ a.globalCompositeOperation='source-atop';a.globalAlpha=.55;a.fillStyle='#08e89c';a.fillRect(0,0,384,256)
  halos.set(kind,tile)
  return tile
 }
 function packHalo(e,v){
  const a=packArt[e.type],r=a.halo*(e.kid?.7:1)*(e.scale||1)*v.ax*1.55
  const k=v.sx/v.sy
- g.globalAlpha=((e.kid?.52:.62)+.3*v.witch)*v.thin
+ g.globalAlpha=((e.kid?.42:.52)+.28*v.witch)*v.thin
  const sway=reduced.matches?0:Math.sin(T*.9+e.phase)*r*.05
  g.drawImage(haloTile(0),e.x-r+sway,e.y-10*v.ay-r*.62*k,r*2,r*1.24*k)
 }
@@ -5705,6 +5707,15 @@ function bolt(x,y,X,Y,ink,w,seed,rough){
  g.lineTo(X,Y)
  g.strokeStyle=ink+'50';g.lineWidth=w*4.2;g.stroke();g.strokeStyle=ink;g.lineWidth=w*1.4;g.stroke();g.strokeStyle='#ffffff';g.lineWidth=w*.5;g.stroke()
 }
+// The court's own painted lantern, lifted from its bracket.
+function courtLantern(){
+ if(courtLantern.tile)return courtLantern.tile
+ const tile=paintLayer(87,162),a=tile.getContext('2d'),k=images.night.naturalWidth/1672
+ const edge=[495,140,530,180,545,240,585,330,635,365,620,400,580,430,515,690,440,730,395,790,375,700,305,655,325,630,325,400,295,350,320,310,360,320,430,270,430,225,470,190]
+ a.beginPath();for(let i=0;i<edge.length;i+=2)a.lineTo((edge[i]-290)/4,(edge[i+1]-140)/4);a.closePath();a.clip()
+ a.drawImage(images.night,(110+290/12)*k,(310+140/12)*k,29*k,54*k,0,0,87,162)
+ return courtLantern.tile=tile
+}
 function drawAir(v){
  g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
  const [m,n]=team,hy=26*v.ay
@@ -5712,12 +5723,14 @@ function drawAir(v){
   const w=1.2+.6*lv('wire');g.globalAlpha=.95
   bolt(m.x,m.y-hy+18*v.ay,n.x,n.y-hy+18*v.ay,'#7fd4ff',w,1,7);bolt(m.x,m.y-hy+22*v.ay,n.x,n.y-hy+22*v.ay,'#ffab58',w*.8,5,9)
  }
+ const calm=1.6/Math.sqrt(Math.max(2.56,arcs.length))
  for(const a of arcs){
-  const k=a.t/a.life;g.globalAlpha=Math.min(1,k*1.3)
+  const k=a.t/a.life;g.globalAlpha=Math.min(1,k*1.3)*(a.w>5?1:.35+.65*calm)
   if(a.jag)bolt(a.x,a.y,a.X,a.Y,a.ink,a.w*.7,a.x,9)
   else{
    line(a.x,a.y,a.X,a.Y,a.ink+'48',a.w*4);line(a.x,a.y,a.X,a.Y,a.ink,a.w*1.5);line(a.x,a.y,a.X,a.Y,'#ffffff',a.w*.6)
   }
+  g.globalAlpha*=calm
   glow(a.X,a.Y,(9+a.w*3)*v.ax,a.ink+'e0',v.sx/v.sy)
  }
  g.globalAlpha=1
@@ -5736,9 +5749,8 @@ function drawAir(v){
  }
  g.globalCompositeOperation='source-over'
  for(const p of team)if(p.hp)for(const [x,y] of lampSpots(p)){
-  g.save();g.translate(x,y-10*v.ay);g.scale(v.ax,v.ay)
-  g.fillStyle='#2a1a10';g.fillRect(-4,-6.5,8,13);g.fillStyle='#ffd77e';g.fillRect(-2.7,-4.6,5.4,9);g.fillStyle='#fffbe0';g.fillRect(-1.2,-3,2.4,6)
-  g.strokeStyle='#c99a4c';g.lineWidth=1;g.beginPath();g.arc(0,-7,2.6,PI,0);g.stroke();g.restore()
+  const h=27*v.ay,w=27*v.ax*.54
+  g.save();g.translate(x,y-22*v.ay);g.rotate(reduced.matches?0:.09*Math.sin(T*3+p.i*2+x*.01));g.drawImage(courtLantern(),-w/2,0,w,h);g.restore()
  }
  g.globalCompositeOperation='lighter'
  for(const s of shells)if(s.t>0){ // Fired from the ship on the horizon.
