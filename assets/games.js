@@ -274,6 +274,7 @@ window.ETS_GAMES = [
     wide: '/assets/img/covers/ebon-dawn-wide.webp',
     poster: '/assets/img/shots/ebon-dawn-1.webp',
     hd: [1920, 1920, 1920, 1920, 1920],
+    music: '/media/music/ebon-dawn.m4a',
     shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/ebon-dawn-' + n + '.webp'; }),
     text: {
       en:      { name: 'Ebon Dawn', genre: 'Survival shooter · One night · Free', short: 'A top-down survival shooter: two officers hold a ruined court above the sea against the Huntress’s Pack until the sun comes up.',
