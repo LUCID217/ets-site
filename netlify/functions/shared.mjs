@@ -3,7 +3,17 @@
 // visit / play / signup ("Notify me" form) come from the site.
 // ask / join / skip are the email invite: shown, joined, closed without joining.
 export const EVENTS = ['visit', 'play', 'signup', 'ask', 'join', 'skip'];
-export const STORE = 'ets-stats';
+// new / back are players per day (tools/players.js): the first day someone opened a game, or a later one.
+export const PLAYERS = ['new', 'back'];
+// Preview links count into a store of their own, so a test never lands in the real totals.
+export function storeName(url) {
+  return new URL(url).hostname.includes('--') ? 'ets-stats-preview' : 'ets-stats';
+}
+// A player's own calendar day, if it is today give or take a time zone. Otherwise today in UTC.
+export function playDay(day, now = Date.now()) {
+  const near = [-1, 0, 1].map(n => new Date(now + n * 864e5).toISOString().slice(0, 10));
+  return near.includes(day) ? day : near[1];
+}
 
 // Link sources the site knows. Anything else is kept (cleaned) so new ad
 // campaigns show up without a code change, but capped in length.

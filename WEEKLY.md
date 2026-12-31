@@ -22,6 +22,7 @@ The game's source stays in its own repo. Merging there publishes nothing and cos
 
 ## Good to know
 
+- `add` also puts the players-per-day count (`tools/players.js`) into the page. Numbers are on `/stats/`; previews count apart from the real ones.
 - Only `week` goes live. A test you don't want in the merge gets its own branch and draft, as before.
 - After the merge, `start` begins a fresh week by itself.
 - Netlify charges 15 credits for each time the site goes live, whatever is in it.
