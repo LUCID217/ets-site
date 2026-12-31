@@ -166,13 +166,13 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 .coverFace span{color:var(--gold);font:italic 3.9cqw Georgia,serif}
 #ending{position:relative}
 .sensitive{position:relative;display:inline-block;max-width:100%}
-#result:is([data-phase=redacting],[data-phase=classified]) .sensitive:after{content:'';position:absolute;inset:12% -.7cqw 10%;transform-origin:left;background:linear-gradient(#161715,#0c1112 84%,#212120);clip-path:polygon(.5% 1%,96% 0,100% 2%,99.6% 98%,54% 97%,22% 100%,0 99%)}
-#result[data-phase=classified] .sensitive{height:1em;vertical-align:middle}
-#result[data-phase=classified] .record .sensitive{height:1.54em}
-#result[data-phase=classified] .record b.sensitive{height:1.15em}
-#result[data-phase=classified] .stats .sensitive{height:1.5em}
-#result[data-phase=classified] .withheld{color:#6e5940;font:bold 2.9cqw 'Courier New',monospace;letter-spacing:.15em;text-transform:uppercase}
-#result[data-phase=classified] .withheld:after{content:'';width:50%;height:3cqw;background:#161713}
+.sensitive.inked:after{content:'';position:absolute;inset:5% -.7cqw 1%;transform-origin:left;background:linear-gradient(#161715,#0c1112 84%,#212120);clip-path:polygon(.5% 1%,96% 0,100% 2%,99.6% 98%,54% 97%,22% 100%,0 99%)}
+#result:is([data-phase=classified],[data-phase=shut]) .sensitive{height:1em;vertical-align:middle}
+#result:is([data-phase=classified],[data-phase=shut]) .record .sensitive{height:1.54em}
+#result:is([data-phase=classified],[data-phase=shut]) .record b.sensitive{height:1.15em}
+#result:is([data-phase=classified],[data-phase=shut]) .stats .sensitive{height:1.5em}
+#result:is([data-phase=classified],[data-phase=shut]) .withheld{color:#6e5940;font:bold 2.9cqw 'Courier New',monospace;letter-spacing:.15em;text-transform:uppercase}
+#result:is([data-phase=classified],[data-phase=shut]) .withheld:after{content:'';width:50%;height:3cqw;background:#161713}
 .restricted{position:absolute;top:46%;left:50%;width:90%;text-align:center;transform:translate(-50%,-50%) rotate(-11deg);padding:1.45cqw;background:#f3e5c6;box-shadow:0 0 .7cqw #50221128}
 .restricted strong{display:block;font:bold 11.8cqw/.96 'Courier New',monospace;letter-spacing:.044em;color:#a0221a;text-transform:uppercase;border:1.02cqw solid currentColor;outline:.4cqw solid currentColor;outline-offset:-2.1cqw;padding:3cqw .25cqw 2.3cqw;mask-image:var(--distress)}
 @media(prefers-reduced-motion:no-preference){
@@ -180,11 +180,11 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 @keyframes sign{0%{transform:translateY(-90%) rotate(-11deg) scale(2.1);opacity:0}42%{opacity:1}50%{transform:translateY(-50%) rotate(-5deg) scale(.97)}72%{transform:translateY(-50%) rotate(-5deg) scale(1.018)}}
 [data-phase=order] #paper{animation:weight .21s .235s}
 @keyframes weight{0%{transform:translateY(0)}12%{transform:translateY(4px)}32%{transform:translateY(-2px)}60%{transform:translateY(1px)}}
-[data-phase=redacting] .warrant{animation:fileAway .18s forwards}
+[data-phase=reading] .warrant{animation:fileAway .18s forwards}
 @keyframes fileAway{to{opacity:0;transform:translateY(-50%) rotate(-5deg) scale(.92)}}
-[data-phase=redacting] .conceal{animation:blot .35s steps(10,end) both}
+[data-phase=redacting] .conceal{animation:blot .46s steps(10,end) both}
 @keyframes blot{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-[data-phase=redacting] .sensitive:after{animation:ink .12s calc(.21s + var(--i) * .032s) both}
+[data-phase=redacting] .sensitive.inked:after{animation:ink .24s cubic-bezier(.3,.1,.6,1) both}
 @keyframes ink{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .restricted{animation:classified .32s both}
 @keyframes classified{0%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(2.2)}50%{opacity:1;transform:translate(-50%,-50%) rotate(-11deg) scale(.975)}}
@@ -219,9 +219,9 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 #paper .full:disabled{opacity:0}
 #paper .full{font-size:3.6cqw}
 #paper .sensitive{min-width:.1cqw}
-#result[data-phase=classified] .registry .sensitive{min-width:6cqw}
-#result[data-phase=classified] .restricted{top:43%}
-#result[data-phase=classified] .registry em{border:0;color:#392e28}
+#result:is([data-phase=classified],[data-phase=shut]) .registry .sensitive{min-width:6cqw}
+#result:is([data-phase=classified],[data-phase=shut]) .restricted{top:43%}
+#result:is([data-phase=classified],[data-phase=shut]) .registry em{border:0;color:#392e28}
 #paper .action{font-size:4.25cqw}
 @media(prefers-reduced-motion:no-preference){
 [data-phase=order] .medical .clearance strong{animation:impress .17s .38s both}
@@ -267,11 +267,11 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 #board .action{min-height:44px;background:#091933;font-size:4.1cqw;outline-color:#ab8d56}
 #board .action:disabled{visibility:hidden}
 #board .action:focus-visible{outline:2px solid #ffe4a3}
-#result[data-phase=redacting] #board{pointer-events:none;clip-path:inset(100% 0 0 0)}
+#result[data-phase=reading] #board{pointer-events:none;clip-path:inset(100% 0 0 0)}
 @media(prefers-reduced-motion:no-preference){
 #board .sheet{animation:boardIn .24s ease-out}
 @keyframes boardIn{from{transform:translateY(10%);opacity:0}}
-#result[data-phase=redacting] #board{animation:maskBoard .48s steps(14) both}
+#result[data-phase=reading] #board{animation:maskBoard .44s ease-in both}
 @keyframes maskBoard{from{clip-path:inset(0)}to{clip-path:inset(100% 0 0 0)}}
 #result[data-phase=order] #board .sheet{animation:weight .21s .235s}
 }
@@ -285,10 +285,17 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 #board .warrant{top:53%}
 #board .warrant .clearance+.clearance{margin-top:1.15cqw;padding-top:1.22cqw}
 #board .sheet{padding-bottom:2.3cqh}
-@media(prefers-reduced-motion:no-preference){
-#result[data-phase=redacting] .patient{background:repeating-linear-gradient(#111719 0 3.75cqw,transparent 3.75cqw 5.4cqw);color:transparent}
-#result[data-phase=redacting] .patient *{color:transparent;border-color:transparent}
-}
+/* The report stands clear while he reads it back. */
+#result:is([data-phase=reading],[data-phase=redacting]) #paper .record,#result:is([data-phase=reading],[data-phase=redacting]) #paper .stats{opacity:1}
+#result:is([data-phase=reading],[data-phase=redacting]) .warrant{opacity:0}
+/* Then the folder shuts on it. */
+.lid{position:absolute;inset:-1.15cqw;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 34%,#233550,#0b192b 74%,#091222);border:1.15cqw double #917040}
+.lid:before{content:'';position:absolute;inset:0;background:var(--grain);opacity:.25;mix-blend-mode:overlay}
+.lid span{font:bold 3.4cqw 'Courier New',monospace;letter-spacing:.2em;text-transform:uppercase;color:#b28a55}
+#result[data-phase=shut] #depart{position:relative;z-index:6}
+#result[data-phase=shut] #return{color:#f4e6c8;border-color:#b08c55}
+@media(prefers-reduced-motion:no-preference){.lid{animation:shut .42s cubic-bezier(.5,0,.8,.6) both}
+@keyframes shut{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
 /* Leave a dedicated strip below the playable ground. */
 #app:has(#field:not([hidden])){overflow:visible;background:var(--field) center top/100% var(--court-height,100%) no-repeat}
 #field{height:calc(100% - 17cqw);background:transparent}
@@ -888,8 +895,10 @@ const guns=[
 ['Grenade launcher','Delayed blast','Hits a crowd. Inside the ring, only a shove.',325,1.32,108],
 ['Sabre','Sweep the pack up close','Close sweep. Cannot stop a charge.',56,.68,43]]
 let kit=[1,2],mode='home',sound=true,ac,noise,archive=[],storage=true
+// A test page keeps its own drawer, so no older night is ever offered there.
+const vaultMark=typeof trialCopy==='object'&&trialCopy.drawer||''
 // A quick night never touches a player's records.
-const memory=new Map(),vault=QUICK?{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)}
+const memory=new Map(),vault=QUICK?{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)}:{getItem:k=>localStorage.getItem(vaultMark+k),setItem:(k,v)=>localStorage.setItem(vaultMark+k,v),removeItem:k=>localStorage.removeItem(vaultMark+k)}
 const storeKey='ets.ebondawn.field.01'
 // Produce the instrument bank in a worker while the player reads the orders.
 // Sandboxed browsers without blob workers use the identical on-demand path.
@@ -1209,7 +1218,10 @@ function tideCue(i,kind,entry){
  if((w===2||w===5)&&b>=8&&b<16)return ['main',16+b]
  if(w===7&&b>=8&&b<16)return ['main',44+b]
  const part=book[Math.min(8,w)][Math.floor(b/8)]
- return part==='rest'?(entry===550?['drift',b%8]:null):[part,b%8+8*(w%3)]
+ // The great assault comes six seconds into the last watch, and that night the
+ // score never stops. The hunt and the breach open on the rising alarm.
+ if(part==='rest')return entry>550?null:(w===3||w===6)&&b<8?['omen',b]:['drift',b%8]
+ return [part,b%8+8*(w%3)]
 }
 // Black Tide, second sketch. 4/4, 120 BPM. The snare lands in half time.
 // Two bars per chord. The brass signal shares notes across the changes.
@@ -3234,8 +3246,8 @@ function drawProgress(){
 const swells=[
  [[0,0],[2,6],[9,10],[16,12],[21,6],[32,12],[38,8],[50,15],[56,6]], // draw them in
  [[0,8],[15,17],[23,10],[33,14],[42,12],[51,19],[56,9]], // west boat
- [[0,10],[7,14],[15,17],[22,9],[32,19],[38,12],[49,22],[56,10]], // horns
- [[0,9],[10,16],[24,24],[33,14],[42,23],[50,29],[56,12]], // the hunt
+ [[0,10],[7,14],[15,17],[22,9],[32,19],[38,14],[49,27],[56,12]], // horns
+ [[0,10],[3,14],[10,19],[24,25],[33,14],[42,23],[50,29],[56,12]], // the hunt
  [[0,13],[14,27],[22,17],[34,23],[43,20],[51,33],[56,12]], // the light
  [[0,0],[5,0],[9,6],[16,15],[29,20],[41,20],[49,34],[56,12]], // the blackout
  [[0,6],[8,10],[18,18],[22,11],[33,22],[37,13],[49,34],[56,14]], // the breach
@@ -3644,7 +3656,7 @@ function drawDropLabels(){
 //
 // duty  {w,kind,n,need,ends,done}    dark  0 lamps lit, 1 lamps out
 const duties={
- 3:{kind:'hunt',label:'Lures',need:3,from:4,ends:54},
+ 3:{kind:'hunt',label:'Lures',need:3,from:1.2,ends:54},
  4:{kind:'light',label:'East light',need:5,from:14,ends:44},
  5:{kind:'bell',label:'Silence the bell',need:1,from:9,ends:43},
  6:{kind:'breach',label:'The breach',need:3,from:5,ends:55}
@@ -3660,8 +3672,9 @@ function middleWatch(dt,local,both,recovering){
  const live=duty&&duty.w===wave&&!duty.done&&T<duty.ends
  if(wave===3){
   // Three Lures, one at a time, each across the court from the last.
-  if(due(4))note('Hunt the three Lures  ·  Their snares die with them',3.2)
-  for(const [at,side] of [[4,player.x<W/2?1:0],[13,2],[23,player.x<W/2?1:0]])if(due(at)){
+  if(due(2.8))note('Hunt the three Lures  ·  Their snares die with them',3.2)
+  if(both&&due(1.6))skirls(6,player.y<H*.55?3:2,.35)
+  for(const [at,side] of [[1.4,player.x<W/2?1:0],[12,2],[23,player.x<W/2?1:0]])if(due(at)){
    const e=heavy(2,side);e.marked=true;e.timer=1.2;e.hp=e.max=Math.round(e.max*1.7)
   }
   if(live&&both&&(due(14)||due(24)||due(33)||due(42)))cutOffRoute()
@@ -4360,6 +4373,10 @@ function findings(r){
   return '<div class="patient"><div class="operator"><b>Operator '+serviceId(r,i)+'</b><span>'+op.hp+'% &nbsp; / &nbsp; '+op.falls+(op.falls===1?' fall':' falls')+'</span>'+'</div>'+rows+'</div>'
  }).join('')
 }
+// What the Dominion calls a man who lived. A test page may try another wording.
+const fitness=typeof trialCopy==='object'&&trialCopy.stamp||'Fit for redeployment'
+// Milliseconds the accepted report stands clear before the first line goes.
+const readingBeat=1800
 function openBoard(r,result,sequence,stamp,cue,strike,reduced,announce,classify){
  result.dataset.phase='review'
  const panel=document.createElement('aside')
@@ -4381,7 +4398,7 @@ function openBoard(r,result,sequence,stamp,cue,strike,reduced,announce,classify)
   if(result.dataset.phase!=='review')return
   result.dataset.phase='order';clear.disabled=true;clear.textContent=''
   panel.querySelector('.reviewArea').replaceChildren(stamp)
-  cue(reduced?0:235,()=>{strike(true);announce.textContent='Both operators cleared for active service.'})
+  cue(reduced?0:235,()=>{strike(true);announce.textContent='Both operators '+fitness.toLowerCase()+'.'})
   if(!reduced)for(const t of [460,820])cue(t,()=>fx(222,53,.094,.065,1400))
   cue(reduced?320:1190,()=>{
    clear.textContent='Accept orders';clear.disabled=false
@@ -4389,7 +4406,7 @@ function openBoard(r,result,sequence,stamp,cue,strike,reduced,announce,classify)
     clear.disabled=true
     paper.inert=false
     classify()
-    cue(reduced?0:525,()=>panel.remove())
+    cue(reduced?0:470,()=>panel.remove())
    }
    clear.focus({preventScroll:true})
   })
@@ -4420,10 +4437,10 @@ function disposition(r,stamp){
  if(assessed){
   stamp.classList.add('medical')
   stamp.innerHTML=seal+'<div>'+r.condition.map((op,i)=>
-   '<div class="clearance"><b>Operator '+serviceId(r,i)+'</b><strong>Cleared for active service</strong></div>'
+   '<div class="clearance"><b>Operator '+serviceId(r,i)+'</b><strong>'+fitness+'</strong></div>'
   ).join('')+'</div>'
  }else{
-  stamp.innerHTML=seal+'<div><span>By order of the Dominion</span><strong>'+(r.win?'Fit for<br>redeployment':'Contact<br>lost')+'</strong><small>Operators '+serviceId(r,0)+' &amp; '+serviceId(r,1)+'</small></div>'
+  stamp.innerHTML=seal+'<div><span>By order of the Dominion</span><strong>'+(r.win?fitness.replace(' for ',' for<br>'):'Contact<br>lost')+'</strong><small>Operators '+serviceId(r,0)+' &amp; '+serviceId(r,1)+'</small></div>'
  }
 }
 
@@ -4464,34 +4481,51 @@ function presentOrders(r,old){
   if(medical){openBoard(r,result,sequence,stamp,cue,strike,reduced,announce,classify);return}
   result.dataset.phase='order';sequence.append(stamp)
   cue(reduced?0:235,()=>{
-   strike(true);announce.textContent=r.win?'Fit for redeployment':'Contact lost'
+   strike(true);announce.textContent=r.win?fitness:'Contact lost'
   })
   
   cue(reduced?320:825,()=>ready(r.win?'Accept orders':'Acknowledge',classify))
  }
+ // Accepted. He gets a breath to read his own night back before the ink takes
+ // it a line at a time, then the picture, then the stamp, then the file shuts.
  function classify(){
   if(result.dataset.phase!=='order')return
-  result.dataset.phase='redacting';button.disabled=true;button.textContent=''
-  announce.textContent='Redacting report'
-  const cover=document.createElement('div')
+  result.dataset.phase='reading';button.disabled=true;button.textContent=''
+  announce.textContent='Orders accepted'
+  const beat=medical?380:120,cover=document.createElement('div')
   cover.className='conceal';cover.setAttribute('aria-hidden','true')
   cover.innerHTML='<div class="coverFace"><div class="flourish">The Dominion</div><img alt="" src="'+assets.seal+'"><span>Per Misericordiam Dominamur</span></div>'
-  end.append(cover)
-  const fields=paper.querySelectorAll('.sensitive')
-  fields.forEach((field,i)=>field.style.setProperty('--i',i))
-  if(!reduced)for(let i=0;i<6;i++)cue(60+95*i,()=>fx(96,48,.118,.033,1100+180*i))
-  cue(reduced?0:770,()=>{
+  const lines=[]
+  for(const field of paper.querySelectorAll('.sensitive')){
+   const row=field.closest('.record>div,.stats,.registry')||field
+   if(lines.at(-1)?.row!==row)lines.push({row,fields:[]})
+   lines.at(-1).fields.push(field)
+  }
+  let at=beat+readingBeat
+  cue(at,()=>{result.dataset.phase='redacting';announce.textContent='Redacting report'})
+  lines.forEach(({fields},i)=>{
+   cue(at,()=>{for(const f of fields)f.classList.add('inked');fx(104-2*i,46,.17,.05,1150+90*i)})
+   at+=Math.max(130,390-36*i)
+  })
+  cue(at+=160,()=>{end.append(cover);fx(82,38,.4,.09,700)})
+  cue(at+=reduced?200:520,()=>{
    // Remove readable data from the displayed copy once the strokes cover it.
    end.style.backgroundImage='none';end.replaceChildren(cover)
-   fields.forEach(field=>{field.style.width=field.getBoundingClientRect().width/paper.getBoundingClientRect().width*100+'cqw';field.replaceChildren();field.setAttribute('aria-hidden','true')})
+   // The strips keep the size of what they hide, so nothing on the sheet moves.
+   const sheet=paper.getBoundingClientRect().width,of=n=>n/sheet*100+'cqw'
+   const sizes=lines.flatMap(l=>l.fields).map(field=>[field,field.getBoundingClientRect()])
+   for(const [field,box] of sizes){field.style.width=of(box.width);field.style.height=of(box.height);field.replaceChildren();field.setAttribute('aria-hidden','true')}
    stamp.remove();paper.querySelector('.registry em').textContent='Sealed'
    if(full)full.replaceWith(Object.assign(document.createElement('span'),{className:'withheld',textContent:'Record withheld'}))
    result.dataset.phase='classified'
    const seal=document.createElement('div');seal.className='restricted'
    seal.innerHTML='<strong>Classified</strong>'
    sequence.append(seal)
-   cue(reduced?0:160,()=>{strike(false);announce.textContent='Classified'})
-   cue(reduced?320:530,()=>{
+   cue(reduced?0:160,()=>{strike(true);announce.textContent='Classified'})
+   cue(1350,()=>{
+    const lid=document.createElement('div')
+    lid.className='lid';lid.innerHTML='<span>Record withheld</span>'
+    paper.append(lid);result.dataset.phase='shut';fx(92,30,.34,.14,480)
     button.replaceWith(Object.assign(document.createElement('nav'),{id:'depart'}))
     $('depart').innerHTML='<button id="return" class="action">Menu</button><button id="again" class="action">'+(QUICK?'Go again':r.win?r.night===50?'First light':nightOpen(r.night+1)?'Next night':'Go again':'Retry')+'</button>'
     $('return').onclick=()=>{if(QUICK){result.hidden=true;previewBay();return}if(r.win)reading=nightOpen(victories+1)?Math.min(50,victories+1):r.night;leave()}
@@ -4499,7 +4533,9 @@ function presentOrders(r,old){
      if(r.win&&r.night===50){lastDawn();return}
      reading=r.win&&nightOpen(r.night+1)?Math.min(victories+1,50,r.night+1):r.night
      result.hidden=true;fieldOrders()}
-    $('return').focus({preventScroll:true})
+    // A thumb still tapping at the page must not walk him out of it.
+    $('depart').inert=true
+    cue(reduced?200:520,()=>{$('depart').inert=false;$('return').focus({preventScroll:true})})
    })
   })
  }

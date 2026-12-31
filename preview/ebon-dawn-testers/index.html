@@ -181,7 +181,7 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 .coverFace span{color:var(--gold);font:italic 3.9cqw Georgia,serif}
 #ending{position:relative}
 .sensitive{position:relative;display:inline-block;max-width:100%}
-.sensitive.inked:after{content:'';position:absolute;inset:12% -.7cqw 10%;transform-origin:left;background:linear-gradient(#161715,#0c1112 84%,#212120);clip-path:polygon(.5% 1%,96% 0,100% 2%,99.6% 98%,54% 97%,22% 100%,0 99%)}
+.sensitive.inked:after{content:'';position:absolute;inset:5% -.7cqw 1%;transform-origin:left;background:linear-gradient(#161715,#0c1112 84%,#212120);clip-path:polygon(.5% 1%,96% 0,100% 2%,99.6% 98%,54% 97%,22% 100%,0 99%)}
 #result:is([data-phase=classified],[data-phase=shut]) .sensitive{height:1em;vertical-align:middle}
 #result:is([data-phase=classified],[data-phase=shut]) .record .sensitive{height:1.54em}
 #result:is([data-phase=classified],[data-phase=shut]) .record b.sensitive{height:1.15em}
@@ -304,9 +304,11 @@ h2{font-size:7.4cqw;letter-spacing:.04em}
 #result:is([data-phase=reading],[data-phase=redacting]) #paper .record,#result:is([data-phase=reading],[data-phase=redacting]) #paper .stats{opacity:1}
 #result:is([data-phase=reading],[data-phase=redacting]) .warrant{opacity:0}
 /* Then the folder shuts on it. */
-.lid{position:absolute;inset:-1.15cqw;z-index:5;display:grid;place-items:center;background:var(--grain),radial-gradient(ellipse at 50% 34%,#233550,#0b192b 74%,#091222);background-blend-mode:soft-light;border:1.15cqw double #917040}
+.lid{position:absolute;inset:-1.15cqw;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 34%,#233550,#0b192b 74%,#091222);border:1.15cqw double #917040}
+.lid:before{content:'';position:absolute;inset:0;background:var(--grain);opacity:.25;mix-blend-mode:overlay}
 .lid span{font:bold 3.4cqw 'Courier New',monospace;letter-spacing:.2em;text-transform:uppercase;color:#b28a55}
 #result[data-phase=shut] #depart{position:relative;z-index:6}
+#result[data-phase=shut] #return{color:#f4e6c8;border-color:#b08c55}
 @media(prefers-reduced-motion:no-preference){.lid{animation:shut .42s cubic-bezier(.5,0,.8,.6) both}
 @keyframes shut{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}}
 /* Leave a dedicated strip below the playable ground. */
@@ -4524,7 +4526,10 @@ function presentOrders(r,old){
   cue(at+=reduced?200:520,()=>{
    // Remove readable data from the displayed copy once the strokes cover it.
    end.style.backgroundImage='none';end.replaceChildren(cover)
-   for(const {fields} of lines)for(const field of fields){field.style.width=field.getBoundingClientRect().width/paper.getBoundingClientRect().width*100+'cqw';field.replaceChildren();field.setAttribute('aria-hidden','true')}
+   // The strips keep the size of what they hide, so nothing on the sheet moves.
+   const sheet=paper.getBoundingClientRect().width,of=n=>n/sheet*100+'cqw'
+   const sizes=lines.flatMap(l=>l.fields).map(field=>[field,field.getBoundingClientRect()])
+   for(const [field,box] of sizes){field.style.width=of(box.width);field.style.height=of(box.height);field.replaceChildren();field.setAttribute('aria-hidden','true')}
    stamp.remove();paper.querySelector('.registry em').textContent='Sealed'
    if(full)full.replaceWith(Object.assign(document.createElement('span'),{className:'withheld',textContent:'Record withheld'}))
    result.dataset.phase='classified'
