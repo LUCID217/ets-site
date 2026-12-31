@@ -2819,7 +2819,7 @@ function screenPartner(p,e){
  if(p!==team[0]||!team[1].hp||e.hp>0||e.type!==0||dist(team[1],e)-e.r>58||T<(p.nextScreen||0))return
  p.nextScreen=T+9;p.screens=(p.screens||0)+1
  order(T,'Kane cleared Varn’s flank.')
- if(team.every(m=>m.hp)&&(!onForms()||!(Math.abs(T-(k.flankSaid??-99))<45))){k.flankSaid=T;note('Kane cleared the flank',1.25)}
+ if(team.every(m=>m.hp)&&(!onForms()||!(Math.abs(T-(p.flankSaid??-99))<45))){p.flankSaid=T;note('Kane cleared the flank',1.25)}
 }
 
 // A flare clears nearby light enemies, then the boat's answering lantern
