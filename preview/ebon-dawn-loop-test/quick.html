@@ -625,6 +625,7 @@ body:has(#home:not([hidden])):before{background:var(--bay) center / cover;opacit
 /* Forms on file: the pause sheet and the after action report. */
 
 .formFile{display:flex;flex-wrap:wrap;gap:.7cqh 1.4cqw;justify-content:center}
+.formFile svg{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.45em;fill:none;stroke:#1a2437;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .formFile span{font:600 3cqw/1.2 system-ui;color:#1a2437;background:#f0e2c2;padding:.6cqh 2cqw;border-radius:.4cqw}
 #paper .issuedForms .sensitive{white-space:nowrap}
 #board{bottom:auto;height:100cqh;grid-template:100%/100%}
@@ -2428,7 +2429,7 @@ const forms={
   icon:'M9 6A3 3 0 1 0 9 5.9M15 6A3 3 0 1 1 15 5.9M4 21C4 14 7 11 11 11V21ZM20 21C20 14 17 11 13 11V21Z'},
  noise:{n:'73',name:'Noise complaint',hint:'Kane loads Varn',max:2,who:2,pairs:['lance','temper'],
   text:['Every sixth enemy Kane drops loads Varn a shot through everything.','Every fourth.'],
-  icon:'M3 10H7L13 5V19L7 14H3ZM16 9Q18 12 16 15M19 6Q23 12 19 18'},
+  icon:'M6 16.5H18L16.4 13V9.4A4.4 4.4 0 0 0 7.6 9.4V13ZM10.3 19.4A1.8 1.8 0 0 0 13.7 19.4M12 5V2.8M3.4 7Q2 10 3.4 13M20.6 7Q22 10 20.6 13'},
  cover:{n:'74',name:'Covering fire',hint:'Cover each other',max:2,who:2,pairs:['stand','plate'],
   text:['When one man is hit, the other clears the ground around him.','The volley hits harder and comes more often.'],
   icon:'M3 18L12 9L21 18M12 9V3M7 13L4 7M17 13L20 7'},
@@ -3096,7 +3097,7 @@ function finalAssault(dt,local){
   // The two modes have different time budgets.
   if(firstNight())plan.strength=bossStrength()
   const scale=mission===1?1.62:mission===50?1.78:plan.hard?1.56:plan.elite?1.32:1.09
-  Object.assign(e,{x,y,quarry:true,scale,r:Math.round(e.r*scale),hp:plan.strength,max:plan.strength,timer:1.72,shockIn:plan.elite?6:9})
+  Object.assign(e,{x,y,quarry:true,scale,r:Math.round(e.r*scale),hp:plan.strength,max:plan.strength,timer:1.72,cool:1.6,shockIn:plan.elite?6:9})
   team[0].target=0
   order(T,title+' entered the court.')
   note(title+'  ·  Take it alive',2.1)
@@ -3708,7 +3709,7 @@ function middleWatch(dt,local,both,recovering){
   for(const [at,k] of [[5.2,.4],[7,.72],[8.8,1]])if(due(at)){darkGoal=k;toll();if(k===1)note('The lamps are out  ·  Find the bell',3)}
   if(due(10)){const e=heavy(4,player.x<W/2?1:0);e.ringer=true;e.hp=e.max=Math.round(e.max*3.1);e.timer=1.7}
   if(due(24)&&live){const e=heavy(3,2);e.timer=1.6}
-  if(due(43)&&live){relight();note('Ship’s flare  ·  Kane   “About time.”',2.4)}
+  if(due(43)&&duty&&!duty.done){relight();note('Ship’s flare  ·  Kane   “About time.”',2.4)}
   if(both&&due(46)){spawnFoe(1,0,0);spawnFoe(1,1,0)}
   if(both&&due(49))makeFormation(3)
  }
@@ -3716,11 +3717,13 @@ function middleWatch(dt,local,both,recovering){
   if(due(4)){fx(94,31,1,.11,370);rattle(3);note('The north wall is giving way',2.4)}
   for(const [i,at] of [[0,8],[1,22],[2,37]]){
    if(due(at-1.6)){rattle(2.4);fx(70,24,.9,.12,320);note(['First surge  ·  Find the gap','Second surge  ·  The horns are with them','Last surge  ·  Both walls'][i],2.2)}
-   if(due(at))surge(i,recovering)
+   if(due(at))surge(i,0,recovering)
+   // The second rank follows, with its gap somewhere else. A man on his own meets one.
+   if(i&&due(at+2.2)&&team.every(p=>p.hp))surge(i,1,recovering)
   }
   if(live)for(let i=duty.n;i<3;i++){
    const at=[8,22,37][i]
-   if(local<at+2||foes.filter(e=>e.surge===i&&e.hp>0).length>1)break
+   if(local<at+3||foes.filter(e=>e.surge===i&&e.hp>0).length>1)break
    duty.n++
    if(duty.n<3){note('Surge '+duty.n+' of 3 broken',1.7);if(duty.n===1)queueForm(.4)}
    else finishDuty('The breach holds  ·  +15 health')
@@ -3732,20 +3735,17 @@ function middleWatch(dt,local,both,recovering){
  }
 }
 // Ranks come over the broken wall with a gap to slip through.
-function surge(i,recovering){
- // One rank is plenty for a man on his own.
- const alone=team.some(p=>!p.hp),ranks=alone?1:[1,2,2][i]
- for(let r=0;r<ranks;r++)for(const side of i===2?r?[3]:[2]:[2]){
-  const gap=1+Math.floor(planRoll()*6)
-  for(let j=0;j<9;j++)if(j!==gap&&j!==gap+1){
-   if(foes.length>=46)return
-   spawnFoe(0,side,0)
-   const e=foes.at(-1)
-   e.x=W*(j+.7)/9.4;e.y+=side===2?-r*44-Math.abs(4-j)*7:Math.abs(4-j)*7
-   e.advance=1.9;e.rank=0;e.formationSpeed=146+i*8;e.surge=i
-   if(planRoll()<.25)makeKid(e)
-  }
+function surge(i,rank,recovering){
+ const side=i===2&&rank?3:2,gap=1+Math.floor(planRoll()*6)
+ for(let j=0;j<9;j++)if(j!==gap&&j!==gap+1){
+  if(foes.length>=46)return
+  spawnFoe(0,side,0)
+  const e=foes.at(-1)
+  e.x=W*(j+.7)/9.4;e.y+=(side===2?-7:7)*Math.abs(4-j)
+  e.advance=1.9;e.rank=0;e.formationSpeed=146+i*8;e.surge=i
+  if(planRoll()<.25)makeKid(e)
  }
+ if(rank){burst(W*.5,H*(side===2?.2:.98),'#c9d8e6',14,150);return}
  if(i&&!recovering)for(const side of i===2?[2,3]:[2]){spawnFoe(1,side,0);foes.at(-1).surge=i}
  burst(W*.5,H*.2,'#c9d8e6',26,190)
  brute=9
@@ -3771,7 +3771,8 @@ function dutyFall(e){
   else note('Lure '+duty.n+' of 3',1.5)
  }
 }
-function darkTick(dt){dark+=clamp(darkGoal-dark,-dt*2.6,dt*1.5);if(dark<.004&&!darkGoal)dark=0}
+// Whatever became of the ringer, no lamp stays out past the flare.
+function darkTick(dt){if(darkGoal&&(wave!==5||T>=344))darkGoal=0;dark+=clamp(darkGoal-dark,-dt*2.6,dt*1.5);if(dark<.004&&!darkGoal)dark=0}
 
 // ---- What it looks like ------------------------------------------------
 // The blackout is cut away around the men, their fire and anything burning.
@@ -4975,7 +4976,7 @@ function finish(win){
 function resume(){$('hud').inert=false;if(sound)audioStart();mode='play';$('overlay').hidden=true;clearInput();last=performance.now();scheduleFrame()}
 function pause(){
  if(mode!=='play')return;mode='pause';clearInput();stage?.stop()
- modal('D-Group  /  '+showTime(duration-T)+(exercise>=0&&!QUICK?' remaining':' to dawn'),'Paused','<p class="guidance">Drag to move, or use WASD. Both men fire by themselves. Tap a weapon to change it, or press 1, 2 or 3.</p><p class="guidance">'+(onForms()?'Red on the stone is about to hurt. ':'Marked stone is about to hurt. ')+'If one man falls, steer the other to him and stay close.</p><p class="guidance">Kane hits hardest up close and on the move. Varn hits hardest from range, standing still.</p>'+(onForms()&&issueLog.length?'<div class="label">Forms on file</div><div class="formFile">'+issuedNames().map(([n,k])=>'<span>'+n+(k>1?' ×'+k:'')+'</span>').join('')+'</div>':'')+settingsHTML()+'<button class="action" id="resume">Resume</button><button class="flat" id="sfx">Sound '+(sound?'on':'off')+'</button><button class="flat" id="retry">Restart night</button><button class="flat" id="out">Return to bay</button>')
+ modal('D-Group  /  '+showTime(duration-T)+(exercise>=0&&!QUICK?' remaining':' to dawn'),'Paused','<p class="guidance">Drag to move, or use WASD. Both men fire by themselves. Tap a weapon to change it, or press 1, 2 or 3.</p><p class="guidance">'+(onForms()?'Red on the stone is about to hurt. ':'Marked stone is about to hurt. ')+'If one man falls, steer the other to him and stay close.</p><p class="guidance">Kane hits hardest up close and on the move. Varn hits hardest from range, standing still.</p>'+(onForms()&&issueLog.length?'<div class="label">Forms on file</div><div class="formFile">'+issuedNames().map(([n,k],i)=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+forms[[...new Set(issueLog)][i]].icon+'"/></svg>'+n+(k>1?' ×'+k:'')+'</span>').join('')+'</div>':'')+settingsHTML()+'<button class="action" id="resume">Resume</button><button class="flat" id="sfx">Sound '+(sound?'on':'off')+'</button><button class="flat" id="retry">Restart night</button><button class="flat" id="out">Return to bay</button>')
  connectLevels()
  if(shortWatch){$('retry').textContent=QUICK?'Start again':'Restart trial';$('out').textContent=QUICK?'Choose a man':'Sound trial';$('card').querySelectorAll('.guidance').forEach((el,i)=>{if(i>0)el.remove()})}
  $('sfx').onclick=()=>{toggle();$('sfx').textContent='Sound '+(sound?'on':'off')};$('retry').onclick=()=>shortWatch?start():confirmLeave(true);$('out').onclick=()=>shortWatch?QUICK?previewBay():studio():confirmLeave(false);$('resume').onclick=resume
@@ -5091,7 +5092,7 @@ function spawnFoe(type,side=Math.random()*4|0,force){
  const tier=watches[wave][6]
  let hp=[32+tier*2,229+tier*36,106+tier*17,150,190][type]
  if(onForms())hp=[36,280,230,260,310][type]*(shortWatch?1+T/75:1+.27*wave)
- let e={type,x,y,hp,max:hp,id:++serial,speed:65+planRoll()*20+tier*8,phase:planRoll()*TAU,cool:0,age:0,hit:0,mode:0,timer:type===2?1.6:type===3?2.4:type===4?2.2:1.1,vx:0,vy:0,face:x<W/2?1:-1,r:[12,30,18,22,20][type]}
+ let e={type,x,y,hp,max:hp,id:++serial,speed:65+planRoll()*20+tier*8,phase:planRoll()*TAU,cool:onForms()?.58:0,age:0,hit:0,mode:0,timer:type===2?1.6:type===3?2.4:type===4?2.2:1.1,vx:0,vy:0,face:x<W/2?1:-1,r:[12,30,18,22,20][type]}
  outfitFoe(e,force);foes.push(e)
  if(type&&!onForms()&&T<(type===1?10:20)){
   const unit=fleets[e.fleet].units[type][0]
@@ -5413,6 +5414,8 @@ function follower(p){
  for(let e of foes){
  let a=p.x-e.x,b=p.y-e.y,d=len(a,b)||1
  if(e.type===1&&e.mode===1){let ry=b+(e.aimLift||0),side=a*e.uy-ry*e.ux;if(Math.abs(side)<56&&a*e.ux+ry*e.uy>0){let f=(side>0?1:-1)*2.3;x+=e.uy*f;y-=e.ux*f}}
+ // The notch in a bell's ring is the way through. He knows it too.
+ else if(e.type===4&&(e.mode===7||e.mode===8&&e.ring<d)&&d<bellRadius+12){const u=e.x+Math.cos(e.notch)*d-p.x,v=e.y+Math.sin(e.notch)*d-p.y,l=Math.max(24,len(u,v));x+=u/l*2.2;y+=v/l*2.2}
  else if(d<(p.gun===4?108:p.i?86:52)){x+=a/d*1.3;y+=b/d*1.3}
  }
  // When against stone, step along the boundary instead of leaning into it.
@@ -5424,7 +5427,7 @@ function follower(p){
   x+=(other.x-p.x)*.006*weight;y+=(other.y-p.y)*.006*weight
  }
  // Side by side they read as two men. Any closer and they become one shape.
- if(onForms()&&Math.abs(p.x-other.x)<84&&Math.abs(p.y-other.y)<54){const s=Math.sign(p.x-other.x)||(p.i?1:-1);x+=(p.x<80&&s<0||p.x>W-80&&s>0?0:s)*2.3;y+=(Math.sign(p.y-other.y)||1)*.8}
+ if(onForms()&&Math.abs(p.x-other.x)<88&&Math.abs(p.y-other.y)<74){const s=Math.sign(p.x-other.x)||(p.i?1:-1);x+=(p.x<80&&s<0||p.x>W-80&&s>0?0:s)*2.3;y+=(Math.sign(p.y-other.y)||1)*.8}
  let sep=dist(p,other);if(sep<61){x+=(p.x-other.x)*.032;y+=(p.y-other.y)*.032}
  let m=Math.max(1,len(x,y));return [x/m,y/m]
 }
@@ -6122,14 +6125,10 @@ function skyTraffic(v,time){
  g.globalCompositeOperation='screen';g.globalAlpha=(1-sun*.68)*witch*.7;g.fillStyle=under;g.fillRect(-r,-r,2*r,2*r)
  g.globalAlpha=(1-sun*.68)*witch*.24;g.drawImage(images.orb,-r,-r,2*r,2*r)
  g.restore()
- // The lit limb thins to nothing at both ends.
- const alpha=g.globalAlpha
- g.strokeStyle=witch>.55?'#b9ffee':'#d3eaff';g.lineCap='butt'
- for(let i=0;i<28;i++){
-  const k=Math.sin(PI*(i+.5)/28),q=-PI*1.02+i*PI*.84/28
-  g.globalAlpha=alpha*k*k*(.75+.25*witch);g.lineWidth=r*(.012+.034*k*(1+witch));g.beginPath();g.arc(0,0,r*.992,q,q+PI*.84/28+.012);g.stroke()
- }
- g.globalAlpha=alpha
+ // The lit limb is a sliver between two circles, so it thins to nothing.
+ const thin=r*(.035+.045*witch)
+ g.fillStyle=witch>.55?'#b9ffee':'#d3eaff';g.beginPath()
+ g.arc(0,0,r*1.004,PI*.9,PI*1.9);g.arc(thin*.31,thin*.95,r*1.004,PI*1.9,PI*.9,true);g.closePath();g.fill()
  rings(true);g.restore()
  const width=plate*(wide?.28:.288),z=width/1774
  g.save();g.translate(w*.5+plate*((wide?.39:.245)-.14*Math.sin(time*.033)),h*((wide?.145:.169)+.014*Math.sin(time*.114)+.004*Math.sin(time*.47)))
@@ -6670,7 +6669,7 @@ function packFoe(e,ghost=0){
  }
  g.save()
  if(climb<1){ // Hauls itself up over the edge, solid, head first.
-  g.beginPath();g.rect(e.x-240,e.y-500,480,506);g.clip();lift-=h*.92*(1-climb)
+  lift-=h*.92*(1-climb)
  }
  g.translate(e.x,e.y+(e.type===3?0:12*v.ay*.4));g.scale(v.ax*(e.scale||1),v.ay*(e.scale||1))
  g.translate(0,-lift);g.rotate(turn*flip);g.scale(flip*sx,sy)
@@ -6682,8 +6681,16 @@ function packFoe(e,ghost=0){
  const edge=rimSheet(im,rimInk[e.type]),rw=edge.width/frames
  // Depth sorting keeps the operators visible during a pass.
  const veil=seen
- g.globalAlpha=(e.quarry?.3:.34)*veil;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=veil
- g.drawImage(skin,f*cw,0,cw,im.height,x,y,w,h);g.globalAlpha=1
+ if(climb<1){ // What is still below the edge melts into the dark, never a cut.
+  const q=climbTile??=paintLayer(256,256),a=q.getContext('2d'),foot=256*(.93-.92*(1-climb))
+  a.globalCompositeOperation='source-over';a.clearRect(0,0,256,256);a.drawImage(skin,f*cw,0,cw,im.height,0,0,256,256)
+  a.globalCompositeOperation='destination-in'
+  const m=a.createLinearGradient(0,foot-70,0,foot+6);m.addColorStop(0,'black');m.addColorStop(1,'transparent');a.fillStyle=m;a.fillRect(0,0,256,256)
+  g.drawImage(q,x,y,w,h)
+ }else{
+  g.globalAlpha=(e.quarry?.3:.34)*veil;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=veil
+  g.drawImage(skin,f*cw,0,cw,im.height,x,y,w,h);g.globalAlpha=1
+ }
  if(e.hit>0||e.chill>T||e.burn>T){
   g.globalCompositeOperation='lighter'
   if(e.hit>0){g.globalAlpha=.42;g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h)}
@@ -6708,9 +6715,9 @@ function packFoe(e,ghost=0){
  }
  g.restore()
  if(e.mark>T){
-  const k=v.sx/v.sy,r=17*v.ax,yy=e.y-18*v.ay
-  g.save();g.translate(e.x,yy);g.scale(1,k);g.rotate(T*1.3)
-  g.strokeStyle='#8fe6ff';g.lineWidth=2;g.beginPath()
+  const k=v.sx/v.sy,r=19*v.ax,yy=e.y+5*v.ay
+  g.save();g.translate(e.x,yy);g.scale(1,k*.42);g.rotate(T*1.3)
+  g.strokeStyle='#8fe6ff90';g.lineWidth=1.5;g.beginPath()
   for(let j=0;j<4;j++){g.moveTo(Math.cos(j*PI/2+.35)*r,Math.sin(j*PI/2+.35)*r);g.arc(0,0,r,j*PI/2+.35,j*PI/2+1.22)}
   g.stroke();g.restore()
  }
@@ -6719,6 +6726,7 @@ function packFoe(e,ghost=0){
   g.fillStyle='#050b1add';g.fillRect(e.x-19,y,38,5);g.fillStyle=a.ink;g.fillRect(e.x-18,y+1,36*Math.max(0,e.hp/e.max),3)
  }
 }
+let climbTile
 // One colour means danger and nothing else on the court may wear it.
 const PERIL_INK='#ff3b2f'
 // Whatever is about to hurt him from beyond the glass shows at the edge.
@@ -6895,7 +6903,7 @@ function drawAir(v){
  for(const s of shells)if(s.t>0){ // Fired from the ship on the horizon.
   const k=clamp(s.t/.72,0,1),x0=W*.78,y0=-H*.42,x=x0+(s.X-x0)*k,y=y0+(s.Y-y0)*k-H*.16*Math.sin(PI*k)
   const q=Math.max(0,k-.13),X=x0+(s.X-x0)*q,Y=y0+(s.Y-y0)*q-H*.16*Math.sin(PI*q)
-  line(X,Y,x,y,'#ffb45a70',9);line(X,Y,x,y,'#fff0c4',3);glow(x,y,18*v.ax,'#ffc872ff',v.sx/v.sy)
+  tracer(X,Y,x,y,'#ffb45a',4.5,1);glow(x,y,18*v.ax,'#ffc872ff',v.sx/v.sy)
  }
  g.restore()
 }
@@ -7375,6 +7383,12 @@ function leadMarker(p){
  }
  g.restore()
 }
+function leadRing(p){
+ const ink=leadInk[p.i]
+ g.save();if(nightView)clipStone(nightView);g.translate(p.x,p.y+22);g.scale(1,.4)
+ circle(0,0,36,ink+'27','#071223',6);circle(0,0,36,null,ink,3.4)
+ g.restore()
+}
 function soldier(p){
  let x=p.x,y=p.y,alive=p.hp>0,focused=p===player
  if(!alive){
@@ -7403,11 +7417,7 @@ function soldier(p){
  }
  shadow(x,y+(nightView?19:23),28)
  if(focused){
- const ink=leadInk[p.i]
- g.save();if(nightView)clipStone(nightView);g.translate(x,y+22);g.scale(1,.4)
- circle(0,0,29,ink+'27','#071223',6)
- circle(0,0,29,null,ink,3.4)
- g.restore()
+ if(!onForms()||!nightView)leadRing(p)
  if(!p.i&&p.form===1&&p.move>.55&&!reduced.matches){
   const theta=Math.atan2(p.dy,p.dx)
   for(let side of [-1,1]){
@@ -7495,6 +7505,8 @@ function draw(){
  for(let e of foes){if(e.mode===1)warning(e);if(e.type>2&&v)packSigns(e)}
  if(v)g.restore()
  if(v&&onForms())drawLamps(v)
+ // Under both men, so the ring never crosses his brother's face.
+ if(v&&onForms()&&player.hp)leadRing(player)
  if((mission===50||mission===1)&&exercise<0&&wave===9)compassWatch()
  if(v&&fallen.length){g.save();drawFallen();g.restore()}
  // A man under a beast is drawn over it. Losing him is worse than a wrong overlap.
