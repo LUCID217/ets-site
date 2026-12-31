@@ -3925,7 +3925,8 @@ function report(r,old=false){
  })
  end.innerHTML='<h2>'+(r.night===50&&r.win?'Fifty dawns':scenes[scene][0])+'</h2><p>'+(official(r,caption(r)))+'</p>'
  const hiddenText=t=>'<span class="sensitive">'+t+'</span>'
- const entries=r.log.slice(r.target==null?-5:-4).map(e=>'<div><b class="sensitive">'+showTime(e[0])+'</b>'+hiddenText(official(r,e[1]))+'</div>').join('')
+ // The last word on each event. Three identical lines tell him nothing.
+ const entries=r.log.filter((e,i)=>!r.log.slice(i+1).some(b=>b[1]===e[1])).slice(r.target==null?-5:-4).map(e=>'<div><b class="sensitive">'+showTime(e[0])+'</b>'+hiddenText(official(r,e[1]))+'</div>').join('')
  const file=String(r.id).padStart(3,'0')
  const count=(r.boats==null?'':r.boats+'/3 boats · ')+r.kills+(r.kills===1?' kill':' kills')+' · '+r.rev+(r.rev===1?' revival':' revivals')
  $('paper').innerHTML='<div class="registry"><span>D-Group &nbsp; / &nbsp; № '+hiddenText(file)+'</span><em>'+(old?'Personal copy':'Restricted')+'</em></div>'+
@@ -5634,8 +5635,10 @@ function packFoe(e,ghost=0){
   g.scale(k,2-k);g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h);g.restore();return
  }
  const edge=rimSheet(im,rimInk[e.type]),rw=edge.width/a.n
- g.globalAlpha=.72;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=1
- g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h)
+ // A big body in front of a man turns to glass, so you never lose him.
+ const veil=e.type===1&&!ghost&&team.some(p=>Math.abs(p.x-e.x)<e.r*1.5&&p.y<e.y&&e.y-p.y<e.r*2.1)?.5:1
+ g.globalAlpha=.72;g.drawImage(edge,f*rw,0,rw,edge.height,x,y,w,h);g.globalAlpha=veil
+ g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h);g.globalAlpha=1
  if(e.hit>0||e.chill>T||e.burn>T){
   g.globalCompositeOperation='lighter'
   if(e.hit>0){g.globalAlpha=.42;g.drawImage(im,f*cw,0,cw,im.height,x,y,w,h)}
