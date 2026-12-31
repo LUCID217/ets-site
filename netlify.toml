@@ -90,3 +90,23 @@
     X-Robots-Tag = "noindex, nofollow"
     # Only the game's own inline code runs, which keeps Netlify's preview bar off the weapon buttons.
     Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
+
+# Ebon Dawn for fresh testers (preview branch only, never merged).
+[[headers]]
+  for = "/preview/ebon-dawn-testers/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
+
+[[headers]]
+  for = "/preview/ebon-dawn-testers/build/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/preview/ebon-dawn-loop-test/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
