@@ -3200,7 +3200,7 @@ function drawRestraint(){
 function drawProgress(){
  if(!shortWatch&&(exercise>=0||wave!==9)||team[0].target==null)return
  const pct=team[0].target,boss=firstNight()&&foes.find(e=>e.quarry)
- const tag=boss?.open>0?(dist(player,boss)<=seamReach?'Breach ×2.8':'Enter gold'):boss&&pct>=70?'100% clean capture':pct>=70?results[grade(pct)]:pct>=25?'Contained · 70% capture':'25% contain'
+ const tag=boss?.open>0?(dist(player,boss)<=seamReach?'Breach ×2.8':'Enter gold'):boss&&pct>=70?'100% for clean':pct>=70?results[grade(pct)]:pct>=25?'70% to capture':'25% to contain'
  if(nightView&&onForms()){captureBar(dispatches[mission-1][0]+'  '+pct+'%',tag,pct);return}
  const x=W*.14,y=team.some(p=>p.y>H-119)?H*.21:H-64,w=W-2*x
  g.save()
@@ -3534,7 +3534,8 @@ function drawDropFloor(){
   if(!c.down){
    const k=clamp(1-(c.lands-T)/dropFlight,0,1)
    g.globalAlpha=.5+.5*k
-   circle(c.x,c.y,dropRing,'#ffd4771f','#ffe2a0',1.6);circle(c.x,c.y,dropRing+58*(1-k),null,'#fff3c8',2)
+   // The Dominion's own mark says whose this is before it lands.
+   const r=dropRing*(1.3-.3*k);glow(c.x,c.y,r*1.3,'#ffcf7a66');g.drawImage(dominionSeal(),c.x-r,c.y-r,2*r,2*r)
    continue
   }
   g.globalAlpha=1
@@ -3655,13 +3656,13 @@ function middleWatch(dt,local,both,recovering){
   if(due(15))note('Varn   “They’ll come for the light. So will we.”',2.7)
   if(both&&due(20))makeFormation(0)
   if(relayActive()){
-   const s=team[0].signalTime||0,was=duty?.held||0
+   const s=team[0].signalTime||0
    if(duty){
-    duty.held=s
     // Every second and a half of light brings something out of the dark.
-    if(was<1.4&&s>=1.4)skirls(6,1,.3)
-    if(was<2.8&&s>=2.8){skirls(5,3,.4);if(!recovering)heavy(3,1)}
-    if(was<4&&s>=4)skirls(5,2,.4)
+    // Each comes once, however often he has to step out.
+    if(!duty.sent&&s>=1.4){duty.sent=1;skirls(6,1,.3)}
+    if(duty.sent===1&&s>=2.8){duty.sent=2;skirls(5,3,.4);if(!recovering)heavy(3,1)}
+    if(duty.sent===2&&s>=4){duty.sent=3;skirls(5,2,.4)}
    }
   }
   if(both&&due(46))makeFormation(3)
@@ -3691,12 +3692,13 @@ function middleWatch(dt,local,both,recovering){
  }
  if(duty&&duty.w===wave&&!duty.done&&T>=duty.ends){
   duty.done=-T
-  if(wave===3)order(T,'The Lures withdrew.')
+  if(wave===3){for(const e of foes)if(e.marked){fallen.push({e:{...e,hit:0},t:.42});e.hp=0}order(T,'The Lures withdrew.')}
  }
 }
 // Ranks come over the broken wall with a gap to slip through.
 function surge(i,recovering){
- const ranks=[1,2,2][i]
+ // One rank is plenty for a man on his own.
+ const alone=team.some(p=>!p.hp),ranks=alone?1:[1,2,2][i]
  for(let r=0;r<ranks;r++)for(const side of i===2?r?[3]:[2]:[2]){
   const gap=1+Math.floor(planRoll()*6)
   for(let j=0;j<9;j++)if(j!==gap&&j!==gap+1){
@@ -3774,7 +3776,13 @@ function drawBlackout(v){
  g.restore()
  g.save();clipStone(v)
  for(const z of zones)ground(z)
- for(const e of foes){if(e.mode===1)warning(e);if(e.type>2)packSigns(e)}
+ for(const e of foes){
+  if(e.mode===1)warning(e)
+  if(e.type>2)packSigns(e)
+  // The lane of a charge already under way, and a Skirl about to spring.
+  if(e.type===1&&e.mode===2){const l=Math.min(150,e.remaining??150);line(e.x,e.y,e.x+e.ux*l,e.y+e.uy*l,PERIL_INK+'88',2*laneHalfWidth(e))}
+  if(e.type===0&&e.gather>0){const l=e.reach*(1-e.gather/.43);line(e.x,e.y,e.x+e.lx*l,e.y+e.ly*l,PERIL_INK+'b0',6);glow(e.x+e.face*8,e.y-10*v.ay,15*v.ax,'#ff5a3cff',v.sx/v.sy)}
+ }
  if(relayActive())drawSignal()
  g.restore()
 }
@@ -5380,7 +5388,7 @@ function follower(p){
   x+=(other.x-p.x)*.006*weight;y+=(other.y-p.y)*.006*weight
  }
  // Side by side they read as two men. Any closer and they become one shape.
- if(onForms()&&Math.abs(p.x-other.x)<74&&Math.abs(p.y-other.y)<50){const s=Math.sign(p.x-other.x)||(p.i?1:-1);x+=(p.x<80&&s<0||p.x>W-80&&s>0?0:s)*1.5;y+=(Math.sign(p.y-other.y)||1)*.8}
+ if(onForms()&&Math.abs(p.x-other.x)<84&&Math.abs(p.y-other.y)<54){const s=Math.sign(p.x-other.x)||(p.i?1:-1);x+=(p.x<80&&s<0||p.x>W-80&&s>0?0:s)*2.3;y+=(Math.sign(p.y-other.y)||1)*.8}
  let sep=dist(p,other);if(sep<61){x+=(p.x-other.x)*.032;y+=(p.y-other.y)*.032}
  let m=Math.max(1,len(x,y));return [x/m,y/m]
 }
@@ -5917,8 +5925,8 @@ function tidePlate(view,phase){
   wash([[0,'#02071e'],[.28,'#026457'],[.42,'#064b52'],[1,'#071623']],'color')
   wash([[0,'#0409268c'],[.3,'#01091775'],[1,'#020412ac']])
  }else if(phase===2){
-  wash([[0,'#a44890'],[.25,'#ff9356'],[.45,'#cc7787'],[1,'#522951']],'color')
-  wash([[0,'#6c3a6666'],[.26,'#ff906978'],[.5,'#fa716c33'],[1,'#33182920']],'screen')
+  wash([[0,'#a44890'],[.24,'#ff9356'],[.33,'#f08f74'],[.47,'#a77aa6'],[.7,'#6d5f9c'],[1,'#3d3368']],'color')
+  wash([[0,'#6c3a6666'],[.26,'#ff906978'],[.36,'#ff9a7c50'],[.55,'#c690b840'],[1,'#33203a20']],'screen')
   const x=w/2+plate*.13
   const flare=a.createRadialGradient(x,h*.26,0,x,h*.26,h*.32)
   for(const [k,c] of [[0,'#ffffeb'],[.08,'#fff7ab'],[.31,'#ffac56c7'],[1,'#ff4d1500']])flare.addColorStop(k,c)
@@ -5945,9 +5953,6 @@ function tidePlate(view,phase){
   for(const [k,c] of [[0,'#03091f80'],[.24,'transparent'],[.76,'transparent'],[1,'#03091f80']])e.addColorStop(k,c)
   b.fillStyle=e;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'
  }
- const sea=paintLayer(w*scale,h*scale)
- a=sea.getContext('2d');a.scale(sea.width/w,sea.height/h)
- a.drawImage(tide,(w-span)*.5,top,span,h*1.09)
  const bank=paintLayer(992,1586),p=bank.getContext('2d')
  p.drawImage(images.stone,0,0,992,1586)
  stoneLight(p,phase,992,1586,.246,.94)
@@ -5955,7 +5960,7 @@ function tidePlate(view,phase){
  b.scale(land.width/w,land.height/h)
  headland(b,{w,h,plate,left,phase,tide,bank,cut})
  shade(b,'source-atop')
- return {sea,land,tide,rect:[(w-span)*.5,top,span,h*1.09],shade}
+ return {land,tide,rect:[(w-span)*.5,top,span,h*1.09],shade}
 }
 // The same light on the painted stone and on the rock around it.
 function stoneLight(p,phase,w,h,from,to,haze='7c'){
@@ -6011,7 +6016,7 @@ function headland(b,{w,h,plate,left,phase,tide,bank,cut}){
  if(open)for(const [side,flip,x,y,span,dim] of headlandRocks){
   const [X,Y]=at(x,y),W=span*u,H=W*rock[side].height/rock[side].width
   b.save();b.translate(X,Y);b.scale(flip?-1:1,1)
-  b.drawImage(surf[side],0,0,W,H)
+  b.globalAlpha=phase===2?.55:1;b.drawImage(surf[side],0,0,W,H);b.globalAlpha=1
   // Each step nearer the water stands darker against the one behind it.
   const im=rock[side],tone=paintLayer(im.width,im.height),s=tone.getContext('2d')
   s.drawImage(im,0,0);s.globalCompositeOperation='source-atop'
@@ -6044,8 +6049,8 @@ function headland(b,{w,h,plate,left,phase,tide,bank,cut}){
 }
 // [which rock, mirrored, x, y on the court painting, width, how dark its foot]
 const headlandRocks=[
- [0,false,925,372,540,'70'],[0,false,890,740,760,'88'],[0,false,800,1090,960,'a8'],
- [1,false,-430,690,500,'70'],[1,false,-650,900,770,'88'],[1,false,-690,1160,900,'a8']
+ [0,false,900,377,540,'70'],[1,true,1672,672,900,'88'],[0,false,730,1010,1080,'a8'],
+ [1,false,-372,662,520,'70'],[0,true,206,860,860,'88'],[1,false,-720,1060,960,'a8']
 ]
 // Paint cannot move, so slide two copies of it and trade one for the other
 // while neither is looking. Works for the swell and the cloud bank alike.
@@ -6061,21 +6066,28 @@ function blend(key,a,b,weight,part,mask){
  if(mask){p.globalAlpha=1;p.globalCompositeOperation='destination-in';p.drawImage(mask,0,0,tile.width,tile.height)}
  blended[key]={a,b,step,tile};return tile
 }
-//            across, down, seconds. The far water barely stirs.
-const currents={sky:[30,0,13],far:[-20,3,8],near:[-26,15,5.6]}
+// The rows each current covers, then across, down and seconds.
+const currents={sky:[.05,.34,30,0,13],far:[.34,.65,-20,3,8],near:[.43,1,-26,15,5.6]}
+// Composed at the size of the painting, then put on the screen once. That is
+// a fraction of the pixels, and the painting has no more detail to give.
+let tideSheet
 function runTide(v,a,b,weight,t){
- const [x,y,w,h]=(a||b).rect,k=w/1962
- g.save();g.imageSmoothingQuality='low'
- for(const key of ['sky','far','near']){
+ const [x,y,w,h]=(a||b).rect,W=images.horizon.width,H=images.horizon.height,k=W/w
+ if(tideSheet?.width!==W||tideSheet.height!==H)tideSheet=paintLayer(W,H)
+ const p=tideSheet.getContext('2d'),all=blend('tide',a,b,weight,'tide')
+ // A phone sees a narrow slice of it. Leave the rest alone.
+ const from=Math.max(0,Math.floor(-x*k)-2),wide=Math.min(W,Math.ceil((v.w-x)*k)+2)-from
+ p.globalAlpha=1;p.drawImage(all,from,0,wide,H,from,0,wide,H)
+ for(const key in currents){
   if(key==='near'&&!v.wide)continue
-  const tile=blend(key,a,b,weight,'tide',tideChart()[key]),[dx,dy,period]=currents[key],f=t/period%1,m=(f+.5)%1
-  const heave=key==='sky'?0:v.h*.0016*Math.sin(t*1.1+(key==='far'?1:0))
+  const [top,foot,dx,dy,period]=currents[key],tile=blend(key,a,b,weight,'tide',tideChart()[key]),f=t/period%1,m=(f+.5)%1
+  const Y=Math.floor(top*H),n=Math.ceil((foot-top)*H)
   // One copy is always whole. The other jumps back only while it is hidden.
-  const lead=1-Math.abs(2*f-1)
-  g.globalAlpha=1;g.drawImage(tile,x+(f-.5)*dx*k,y+(f-.5)*dy*k+heave,w,h)
-  g.globalAlpha=1-lead;g.drawImage(tile,x+(m-.5)*dx*k,y+(m-.5)*dy*k+heave,w,h)
+  p.globalAlpha=1;p.drawImage(tile,from,Y,wide,n,from+(f-.5)*dx,Y+(f-.5)*dy,wide,n)
+  p.globalAlpha=Math.abs(2*f-1);p.drawImage(tile,from,Y,wide,n,from+(m-.5)*dx,Y+(m-.5)*dy,wide,n)
  }
- g.restore()
+ p.globalAlpha=1
+ g.save();g.globalAlpha=1;g.imageSmoothingQuality='low';g.drawImage(tideSheet,from,0,wide,H,x+from/k,y,wide/k,h);g.restore()
 }
 // The sail and both jets move in the same frame of reference. The rocket
 // nozzles are measured on the source drawing, so thrust always runs aft.
@@ -6103,15 +6115,20 @@ function skyTraffic(v,time){
  for(const [t,c] of [[0,'#020723ff'],[.7,'#071331d1'],[1,'#00336200']])shadow.addColorStop(t,c)
  g.fillStyle=shadow;g.fillRect(-r,-r,2*r,2*r)
  // In eclipse the sea lights it from below. It stays a world, never a hole.
- g.globalAlpha*=witch*.62;g.fillStyle='#04121f';g.fillRect(-r,-r,2*r,2*r)
+ g.globalAlpha*=witch*.76;g.fillStyle='#04121f';g.fillRect(-r,-r,2*r,2*r)
  const under=g.createRadialGradient(r*.1,r*1.25,r*.35,r*.1,r*1.1,r*1.75)
  under.addColorStop(0,'#3fd8b0d8');under.addColorStop(.45,'#1c7d7a88');under.addColorStop(1,'#0a2c4000')
  g.globalCompositeOperation='screen';g.globalAlpha=(1-sun*.68)*witch*.7;g.fillStyle=under;g.fillRect(-r,-r,2*r,2*r)
- g.globalAlpha=(1-sun*.68)*witch*.42;g.drawImage(images.orb,-r,-r,2*r,2*r)
+ g.globalAlpha=(1-sun*.68)*witch*.24;g.drawImage(images.orb,-r,-r,2*r,2*r)
  g.restore()
- g.beginPath();g.arc(0,0,r,-PI*.93,-.39)
- g.strokeStyle=witch>.55?'#a9ffe9':'#d3eaff';g.lineWidth=r*.017;g.stroke()
- g.globalAlpha*=.42+.55*witch;glow(-r*.56,-r*.81,r*.42,witch>.55?'#61ffd5a8':'#63a4ffa8')
+ // The lit limb thins to nothing at both ends.
+ const alpha=g.globalAlpha
+ g.strokeStyle=witch>.55?'#b9ffee':'#d3eaff';g.lineCap='butt'
+ for(let i=0;i<28;i++){
+  const k=Math.sin(PI*(i+.5)/28),q=-PI*1.02+i*PI*.84/28
+  g.globalAlpha=alpha*k*k*(.75+.25*witch);g.lineWidth=r*(.012+.034*k*(1+witch));g.beginPath();g.arc(0,0,r*.992,q,q+PI*.84/28+.012);g.stroke()
+ }
+ g.globalAlpha=alpha
  rings(true);g.restore()
  const width=plate*(wide?.28:.288),z=width/1774
  g.save();g.translate(w*.5+plate*((wide?.39:.245)-.14*Math.sin(time*.033)),h*((wide?.145:.169)+.014*Math.sin(time*.114)+.004*Math.sin(time*.47)))
@@ -6144,9 +6161,9 @@ function weather(v,t){
  for(let i=0;i<66;i++){
   const u=(i*.618034)%1,x=w*u+h*.008*Math.sin(i*32+t*.62)
   const f=(i*.314159+t*.061)%1
-  const y=.283+f*f*.45
+  const y=.311+f*f*.42
   if(y>.335&&Math.abs(x-w/2)<plate*.56)continue
-  if(y>.277&&x>w/2+plate*.045&&x<w/2+plate*.55)continue
+  if(x>w/2+plate*.045&&x<w/2+plate*.55)continue
   const length=h*(.004+.021*f)*(.85+.3*Math.sin(i+t*1.6))
   g.lineWidth=h*(.0007+.001*f)
   g.globalAlpha=(.11+.095*Math.sin(i*19+2*t))*Math.sin(PI*f)
@@ -6388,19 +6405,13 @@ function paintedSky(v){
  // The coast is already cached at display density. Bilinear sampling
  // avoids a full high-quality resample for each fractional camera step.
  g.imageSmoothingQuality='low'
- for(let i=0;i<=1;i++){
-  if((i&&!weight)||(!i&&weight===1))continue
-  const k=phase+i,tex=plates[k]??(plates[k]=stagePlate(v,k))
-  g.globalAlpha=i?weight:1;g.drawImage(tex.sea||tex,0,0,w,h)
- }
- const clock=reduced.matches?0:T
+ for(let i=0;i<=1;i++)if(i?weight:weight<1)plates[phase+i]??=stagePlate(v,phase+i)
+ const clock=reduced.matches?0:T,a=weight<1?plates[phase]:null,b=weight?plates[phase+1]:null
  if(shore){
-  const a=weight===1?null:plates[phase],b=weight?plates[phase+1]:null
-  g.globalAlpha=1;runTide(v,a,b,weight,clock)
-  ;(a||b).shade(g)
+  runTide(v,a,b,weight,clock);(a||b).shade(g)
   g.save();skyTraffic(v,clock);weather(v,clock);g.restore()
-  g.globalAlpha=1;g.drawImage(weight&&a?blend('land',a,b,weight,'land'):(a||b).land,0,0,w,h)
- }
+  g.globalAlpha=1;g.drawImage(a&&b?blend('land',a,b,weight,'land'):(a||b).land,0,0,w,h)
+ }else for(const [t,k] of [[a,1],[b,weight]])if(t){g.globalAlpha=k;g.drawImage(t,0,0,w,h)}
  g.globalAlpha=1
  const shade=g.createLinearGradient(0,h*.3,0,h)
  shade.addColorStop(0,'#06152900');shade.addColorStop(.53,'#030d22');shade.addColorStop(1,'#02061a')
@@ -6428,7 +6439,7 @@ function paintedSky(v){
    glow(x,y,h*(.0022+.0015*Math.cos(j)),'#b4ffd0')
   }
  }
- const seaY=h*(shore?.276:.306)
+ const seaY=h*.309
  if(!reduced.matches)for(let j=0;j<41;j++){
   const t=j/41*(sun>.3?.34:1),xx=w*.5+plate*((sun*.31-.14)+.11*((j*61%41)/41-.5)*(.5+t)+.006*Math.sin(j*3+clock*.7))
   g.globalAlpha=.6*(1-sun)*(.24+.2*Math.sin(3*clock+5*j))*(1-.7*v.witch)
@@ -6615,10 +6626,10 @@ function packFoe(e,ghost=0){
  const skin=coat(im,e),frames=pose<0?a.n:1
  const cw=im.width/frames,size=(e.kid?.68:1)*(e.type?1:.86+.075*(e.id*5%6)),w=a.w*size*(pose===0?1.15:pose===1?.93:pose===2?1.08:1),h=w*im.height/cw
  const flip=(e.type===2||e.type===3?-1:1)*e.face
- let lift=0,sx=1,sy=1,turn=0,seen=1
+ let lift=0,sx=1,sy=1,turn=0,seen=1,climb=1
  if(wall>5&&e.type){ // Heavy creatures climb into sight. Only Skirls vault.
-  seen=clamp(1-wall/45,0,1)
-  if(!seen)return
+  climb=clamp(1-wall/45,0,1)
+  if(climb<.04)return
  }else if(wall>5){ // Up from the dark and over the rail.
   const k=clamp(wall/58,0,1)
   seen=clamp(3.2-k*3.2,0,1);lift+=34*Math.sin(PI*Math.min(1,k*1.05))*(e.type?.5:1);turn+=(.5-k)*.82;sx*=1.05
@@ -6654,7 +6665,11 @@ function packFoe(e,ghost=0){
   g.save();g.translate(e.x,e.y+9*v.ay);g.scale(flip*v.ax*(e.scale||1),-.5*v.ay*(e.scale||1))
   g.globalAlpha=.2;g.drawImage(skin,f*cw,0,cw,im.height,-w/2,-h*.97,w,h);g.restore()
  }
- g.save();g.translate(e.x,e.y+(e.type===3?0:12*v.ay*.4));g.scale(v.ax*(e.scale||1),v.ay*(e.scale||1))
+ g.save()
+ if(climb<1){ // Hauls itself up over the edge, solid, head first.
+  g.beginPath();g.rect(e.x-240,e.y-500,480,506);g.clip();lift-=h*.92*(1-climb)
+ }
+ g.translate(e.x,e.y+(e.type===3?0:12*v.ay*.4));g.scale(v.ax*(e.scale||1),v.ay*(e.scale||1))
  g.translate(0,-lift);g.rotate(turn*flip);g.scale(flip*sx,sy)
  const x=-w/2,y=e.type===3?-h*.5:-h*.93
  if(ghost){
@@ -6796,7 +6811,7 @@ function drawFloorForms(v){
  }
  for(const s of shells){
   const k=clamp(s.t/.72,0,1)
-  g.globalAlpha=.75;circle(s.X,s.Y,66*(1.25-.25*k),null,'#ffcf7a',2);circle(s.X,s.Y,66*(1-k),null,'#ffcf7a99',1.4)
+  g.globalAlpha=.75;circle(s.X,s.Y,66*(1.25-.25*k),null,'#a9d8ff70',1.4);glow(s.X,s.Y,60*k,'#9fd0ff50')
  }
  g.globalAlpha=1;g.globalCompositeOperation='source-over'
 }
