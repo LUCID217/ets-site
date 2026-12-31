@@ -4,8 +4,8 @@ A test page for the newest Ebon Dawn build. The address stays the same; only the
 
 | Page | File in the ebon-dawn repo | From |
 |---|---|---|
-| `/preview/ebon-dawn/` | `play/Export_Test_90s.html` | `claude/ebon-dawn-night-one-loop-qes6xk` `7f4c4d2` (90 seconds, then the report) |
-| `/preview/ebon-dawn/full/` | `play/Ebon_Dawn_Campaign.html` | `claude/ebon-dawn-night-one-loop-qes6xk` `7f4c4d2` (the full game) |
+| `/preview/ebon-dawn/` | `play/Export_Test_90s.html` | `claude/ebon-dawn-night-one-loop-qes6xk` `4d5f180` (90 seconds, then the report) |
+| `/preview/ebon-dawn/full/` | `play/Ebon_Dawn_Campaign.html` | `claude/ebon-dawn-night-one-loop-qes6xk` `4d5f180` (the full game) |
 
 Anyone with the link can open it, and this repository is public.
 
