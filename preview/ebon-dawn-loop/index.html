@@ -862,10 +862,11 @@ async function bootArt(){
  await reserveReady
  allFleetsReady=true;releaseCourt()
  if(QUICK&&mode==='preview')draw()
- requestPicture('night');if(innerWidth>innerHeight)requestPicture('wings').then(()=>{if(mode==='preview'&&team)draw()})
+ requestPicture('night').then(()=>{if(mode==='preview'&&team)draw()});if(innerWidth>innerHeight)requestPicture('wings').then(()=>{if(mode==='preview'&&team)draw()})
  const ready=Promise.all(court.map(requestPicture))
  const detail=Promise.all(first.map(requestPicture)).then(()=>{paintOperators();performance.mark('bay-detail')})
  await ready
+ if(mode==='preview'&&team)draw() // The opening page sharpens as soon as the full painting lands.
  const others=Promise.all(next.map(requestPicture))
  const background=Promise.all(later.map(requestPicture))
  await others
