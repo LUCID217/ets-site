@@ -307,3 +307,8 @@ em{color:#f1cf96;font-weight:500}
  .bar .brand{font-size:.88rem}
 }
 @media(prefers-reduced-motion:reduce){#wind{display:none}}
+
+/* The two covers on the horizon. */
+.poster.cinderwrought .jacket{object-position:center 20%}
+.poster.cinderwrought h3{color:#ffe1ad;font-weight:600}
+.poster.cyber-dolls h3{font:italic 800 clamp(1.5rem,3vw,3.4rem)/1 Manrope,sans-serif;text-transform:uppercase;color:#f6feff;text-shadow:-2px 2px #03738c,2px -1px #cc3370,0 2px 12px #020e19}

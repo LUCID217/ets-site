@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { PAGES, files, make } from '../tools/share-pages.mjs';
+import { PAGES, PREVIEWS, files, make } from '../tools/share-pages.mjs';
 const root = new URL('..', import.meta.url).pathname, read = p => fs.readFileSync(root + p, 'utf8');
 const c = vm.createContext({ window: {} });
 vm.runInContext(read('assets/games.js'), c);
@@ -24,6 +24,34 @@ test('every picture named in the game list exists, with alt text in all five lan
     for (const l of ['en', 'es', 'pt-BR', 'id', 'fil']) {
       const a = ETS_ALTS[g.id][l];
       assert.ok(a.length >= need && a.every(Boolean), g.id + ' ' + l);
+    }
+  }
+});
+
+test('upcoming booklets have shareable pages, translated illustrations and no play shortcut', () => {
+  const previews = ETS_GAMES.filter(g => g.preview);
+  assert.deepEqual([...previews.map(g => g.id)].sort(), PREVIEWS.map(p => p.id).sort());
+  for (const p of PREVIEWS) {
+    const g = previews.find(x => x.id === p.id);
+    assert.notEqual(g.status, 'live');
+    assert.equal(g.playUrl, undefined);
+    assert.equal(g.cover, p.image);
+    assert.equal(files(p).length, 1);
+    const [[to, from, url]] = files(p);
+    assert.equal(url, '/games/' + g.id + '/');
+    const html = read(to);
+    assert.equal(html, make(read(from), p, url));
+    assert.equal(html.match(/data-g-play hidden/g)?.length, 2);
+    assert.equal(g.preview.length, 3);
+    for (const src of [p.image, ...g.preview]) assert.ok(fs.existsSync(root + src.slice(1)), src);
+    for (const lang of ['en', 'es', 'pt-BR', 'id', 'fil']) {
+      const { pages, book, read: label, slogan, short } = g.text[lang];
+      assert.ok(book && label && slogan && short);
+      assert.equal(pages.length, g.preview.length);
+      pages.forEach((page, i) => {
+        assert.ok(page.length === 3 && page.every(Boolean));
+        assert.ok(ETS_ALTS[g.id][lang][i + 1]);
+      });
     }
   }
 });

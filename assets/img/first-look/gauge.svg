@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+<defs>
+ <radialGradient id="paper"><stop stop-color="#fff2cc"/><stop offset="1" stop-color="#d6b078"/></radialGradient>
+ <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#764020" opacity=".3"/></pattern>
+ <linearGradient id="pipe" x2="0" y2="1"><stop stop-color="#774124"/><stop offset=".32" stop-color="#f9d89a"/><stop offset=".7" stop-color="#99542c"/><stop offset="1" stop-color="#4e2c23"/></linearGradient>
+</defs>
+<path fill="url(#paper)" d="M0 0h800v450H0z"/>
+<path fill="url(#hatch)" opacity=".42" d="M0 0h800v450H0z"/>
+<path d="M17 17H783V433H17ZM40 24H760L776 40V410L760 426H40L24 410V40Z" fill="none" stroke="#633b26" stroke-width="2"/>
+<g stroke="#4b2a1c" stroke-width="4" fill="url(#pipe)">
+ <path d="M0 185H800V265H0"/>
+ <path d="M85 167h24v116H85zM119 167h24v116h-24zM657 167h24v116h-24zM691 167h24v116h-24z"/>
+ <circle cx="400" cy="225" r="191"/>
+ <circle cx="400" cy="225" r="178" fill="url(#hatch)"/>
+ <circle cx="400" cy="225" r="161" fill="url(#paper)"/>
+ <circle cx="400" cy="225" r="154" fill="none" stroke-width="2"/>
+ <path fill="none" stroke="#ac331b" stroke-width="15" d="M505 140A135 135 0 0 1 517 292"/>
+<path transform="rotate(-120 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(-114 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-108 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-102 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-96 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-90 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(-84 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-78 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-72 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-66 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-60 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(-54 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-48 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-42 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-36 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-30 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(-24 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-18 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-12 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(-6 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(0 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(6 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(12 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(18 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(24 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(30 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(36 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(42 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(48 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(54 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(60 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(66 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(72 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(78 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(84 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(90 400 225)" d="M400 84v23" stroke-width="5"/>
+<path transform="rotate(96 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(102 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(108 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(114 400 225)" d="M400 84v12" stroke-width="2"/>
+<path transform="rotate(120 400 225)" d="M400 84v23" stroke-width="5"/>
+
+ <path fill="#a22818" stroke="#8b2612" d="M354 244L527 175L361 259Z"/>
+ <circle cx="400" cy="225" r="19"/>
+ <path d="M363 300h74m-58 7h42M346 320q53 26 108 0" fill="none" stroke-width="2"/>
+ <path d="M382 149l18-18 18 18-18 18Z" fill="none" stroke-width="2"/>
+</g>
+</svg>

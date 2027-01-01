@@ -122,3 +122,47 @@
  .binding .turn{width:100%;justify-content:space-between}
  .manual{scroll-margin-top:0;padding-top:24px}
 }
+
+/* Story booklets for projects on the horizon. */
+.first-look .panorama{width:65%;right:0;object-position:50% 41%;mask-image:none}
+.first-look .backdrop:before{background:linear-gradient(0deg,var(--ink),transparent 31%),linear-gradient(90deg,var(--ink) 35%,#070f19c4 44%,transparent 64%)}
+.first-look .pitch h1{font-size:min(6.35vw,7rem);margin-block:18px 14px}
+.first-look .pitch .eyebrow{font-size:.72rem;letter-spacing:.13em}
+.first-look .slogan{font:600 clamp(1.5rem,2vw,2.25rem)/1.2 var(--display);margin-bottom:14px;color:var(--accent);text-wrap:balance}
+.first-look .chapters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.first-look .advice{font:italic 600 clamp(1.2rem,1.5vw,1.65rem)/1.25 var(--display);color:var(--stamp)}
+.first-look .more{padding-bottom:5vw}
+[data-game="cinderwrought"]{--accent:#ffc17a;--stamp:#883920}
+[data-game="cinderwrought"] .pitch h1{color:#ffe1ad;text-shadow:0 2px #93532d,0 8px 28px #ff8b2424;letter-spacing:-.05em;font-weight:600}
+[data-game="cinderwrought"] .panorama{object-position:center 19%}
+[data-game="cinderwrought"] .illustration img{object-fit:cover;object-position:center 20%}
+[data-game="cinderwrought"] .leaf:after{outline:1px solid #8e754643;outline-offset:3px}
+[data-game="cyber-dolls"]{--accent:#8bf5ff;--stamp:#8bf5ff;--bookface:Orbit,sans-serif}
+[data-game="cyber-dolls"] .pitch h1{font:400 min(5.28vw,5.75rem)/1 Orbit,sans-serif;text-transform:uppercase;letter-spacing:-.045em;color:#f6feff;text-shadow:-2px 2px #03738c,2px -1px #cc3370,0 0 34px #43eafa42}
+[data-game="cyber-dolls"] .slogan{font:700 clamp(1.05rem,1.35vw,1.55rem)/1.4 Manrope,sans-serif}
+[data-game="cyber-dolls"] .spread{background:linear-gradient(120deg,#162e40,#0a1723);box-shadow:0 0 0 1px #70d5ef63,0 4px #173c4b,0 7px #0e2231,0 20px 40px #0004}
+[data-game="cyber-dolls"] .illustration{background:linear-gradient(90deg,transparent 85%,#050f1c77)}
+[data-game="cyber-dolls"] .illustration img{transform:none;box-shadow:0 0 0 1px #70d5ef80,0 5px 20px #040c1944}
+[data-game="cyber-dolls"] .leaf{background:linear-gradient(115deg,#16364a44,#0a1627)}
+[data-game="cyber-dolls"] .leaf:after{border-color:#79e2ff36}
+[data-game="cyber-dolls"] .leaf h3{font-weight:400;letter-spacing:-.03em}
+[data-game="cyber-dolls"] .leaf p{color:#f2fbff;font:500 clamp(1rem,1.22vw,1.38rem)/1.6 Manrope,sans-serif}
+[data-game="cyber-dolls"] .advice{border-color:#79e2ff54;color:#ffbfd9}
+@media(min-width:761px){
+ .first-look .pitch{max-width:46vw}
+ .first-look .pitch .eyebrow,.first-look .slogan{max-width:41vw}
+}
+@media(min-width:1350px){.first-look .more div{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:2200px){
+ .first-look .panorama{right:calc(50% - 1100px);width:1400px;mask-image:linear-gradient(90deg,transparent,#000 28%,#000 85%,transparent)}
+}
+@media(max-width:760px){
+ .first-look .backdrop .panorama{width:100%;height:58vw}
+ .first-look .backdrop:before{background:linear-gradient(transparent 21vw,#070f1985 38vw,var(--ink) 57vw)}
+ .first-look .pitch h1{font-size:12vw;margin-block:14px 10px}
+ [data-game="cyber-dolls"] .pitch h1{font-size:10vw}
+ .first-look .pitch .eyebrow{font-size:.65rem;letter-spacing:.08em;text-wrap:balance}
+ .first-look .chapters button{display:block;font-size:.8rem;overflow-wrap:anywhere}
+ .first-look .chapters button:before{display:block;margin-bottom:4px}
+ .first-look .onward{letter-spacing:.08em}
+}

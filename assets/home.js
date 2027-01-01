@@ -18,7 +18,6 @@ function showPlate(step=0){
 $('.prev').onclick=()=>showPlate(-1);
 $('.next').onclick=()=>showPlate(1);
 $('.gallery').onkeydown=e=>{if(e.key==='ArrowLeft')showPlate(-1);if(e.key==='ArrowRight')showPlate(1)};
-const art={'cinderwrought':'panel-2.webp'};
 const order=['ebon-dawn','stop-the-spuds','solar-surfer','monster-fusion-tycoon','orbit-rush'];
 const liveGames=ETS_GAMES.filter(g=>g.status==='live').sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 let current=0;
@@ -48,7 +47,7 @@ $('.feature').onkeydown=e=>{
   if(e.target.closest('.marks'))$$('.marks button')[current].focus();
  }
 };
-let list='live';
+let list=location.hash==='#upcoming'?'upcoming':'live';
 function games(){
  const cards=$('#cards');
  cards.replaceChildren();
@@ -58,26 +57,31 @@ function games(){
  group.forEach(g=>{
   const name=I.pick(g.text,'name'), soon=g.status==='soon';
   const card=element(cards,'article','game '+g.status);
-  const link=element(card,g.status==='future'?'div':'a','case');
-  if(g.status!=='future')link.href=I.withLang(page(g)+(soon?'#notify':''));
+  const linked=g.status!=='future'||g.preview;
+  const link=element(card,linked?'a':'div','case');
+  if(linked)link.href=I.withLang(page(g));
   const poster=element(link,'div','poster '+g.id);
   const picture=element(poster,'img','jacket');
-  picture.alt=ETS_ALT(g,0);picture.loading='lazy';picture.src=art[g.id]?'/assets/img/'+art[g.id]:g.cover;
+  picture.alt=ETS_ALT(g,0);picture.loading='lazy';picture.src=g.cover;
   const h=element(poster,'h3','');
   title(h,g,'stacked');
   const info=element(link,'div','caption');
-  element(info,'span','',playable?I.pick(g.text,'genre').split(' · ')[0]:t(soon?'card.notify':'pill.future'));
-  if(g.status!=='future')element(info,'span','open','↗').setAttribute('aria-hidden','true');
+  element(info,'span','',playable?I.pick(g.text,'genre').split(' · ')[0]:t(soon?'soon.eyebrow':'pill.future'));
+  if(linked)element(info,'span','open','↗').setAttribute('aria-hidden','true');
   if(!playable)element(card,'p','',I.pick(g.text,'short'));
  });
  $$('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.list===list)));
  $('.note').textContent=t(playable?'home.free':'future.note');
 }
-$$('.filters button').forEach(btn=>btn.onclick=()=>{list=btn.dataset.list;games()});
+$$('.filters button').forEach(btn=>btn.onclick=()=>{
+ list=btn.dataset.list;
+ history.replaceState(history.state,'',location.pathname+location.search+(list==='live'?'#games':'#upcoming'));
+ games();
+});
 function checks(){
  const box=$('[data-notify-games]'), picked=$$('[data-notify-games] input:checked').map(i=>i.value);
  box.replaceChildren();
- ETS_GAMES.filter(g=>g.status!=='future').forEach(g=>{
+ ETS_GAMES.filter(g=>g.status!=='future'||g.preview).forEach(g=>{
   const label=element(box,'label',''), input=element(label,'input','');
   input.type='checkbox';input.name='games';input.value=g.text.en.name; // saved in English so signups are easy to sort
   input.checked=picked.includes(input.value);
