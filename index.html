@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-4225319301425282">
 <title>Ebon Tide Studios — Independent Games from Melbourne</title>
-<meta name="description" content="Discover free browser games and the world of Ebon Tide, from an independent studio in Melbourne, Australia.">
+<meta name="description" content="Five free games from Melbourne. Explore the Ebon Tide universe and get a first look at our plans for D Group comics and the novels.">
 <meta name="theme-color" content="#0a1c2a">
 <link rel="icon" href="/assets/img/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta property="og:title" content="Ebon Tide Studios">
-<meta property="og:description" content="Free browser games and the world of Ebon Tide, from an independent studio in Melbourne, Australia.">
+<meta property="og:description" content="Play Ebon Dawn and four more free browser games. Discover Ebon Tide through games, D Group comics and novels.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ebontidestudios.com/assets/img/og.jpg">
-<link rel="preload" as="image" imagesrcset="/assets/img/hope-2304.webp 2304w, /assets/img/hope-3840.webp 3840w" imagesizes="(max-width: 700px) 104vw, (min-width: 2560px) 1700px, 66vw" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/img/covers/ebon-dawn-wide.webp" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/tide.css">
 <script defer src="/assets/i18n.js"></script>
@@ -23,7 +23,7 @@
 <script defer src="/assets/solar-wind.js"></script>
 <script defer src="/assets/track.js"></script>
 </head>
-<body id="top">
+<body id="top" class="harbour">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.2" ry="9.4"/><path d="M2.8 12h18.4"/></symbol>
@@ -51,53 +51,58 @@
 </div>
 </header>
 <main>
-<section class="hero" aria-labelledby="headline">
- <div class="art" aria-hidden="true">
-  <div class="sloop">
-   <img src="/assets/img/hope-2304.webp" srcset="/assets/img/hope-2304.webp 2304w, /assets/img/hope-3840.webp 3840w" sizes="(max-width: 700px) 104vw, (min-width: 2560px) 1700px, 66vw" fetchpriority="high" alt="" width="3840" height="2560">
-   <canvas id="wind"></canvas>
-  </div>
-  <div class="spray"></div>
- </div>
+<section class="feature" aria-labelledby="headline">
+ <img class="panorama" src="/assets/img/covers/ebon-dawn-wide.webp" fetchpriority="high" alt="">
+ <div class="spray" aria-hidden="true"></div>
  <div class="wrap">
-  <div class="intro">
-   <div class="eyebrow"><svg><use href="#star"/></svg><span data-t="indie">Independent game studio</span></div>
-   <h1 id="headline">Still we <em>sail.</em></h1>
-   <p data-t="intro">Original games and stories from Melbourne, Australia.</p>
-   <div class="actions">
-    <a class="btn primary" href="#games"><svg><use href="#gamepad"/></svg><span data-t="explore">Explore games</span></a>
-    <a class="btn" href="#world"><svg><use href="#compass"/></svg><span data-t="ourworld">Our world</span></a>
-   </div>
+  <div class="issue"><svg aria-hidden="true"><use href="#star"/></svg><span data-t="feature">Featured game</span></div>
+  <div aria-live="polite" aria-atomic="true">
+   <h1 id="headline">Ebon Dawn</h1>
+   <p class="hook">Two men, one night, and the Pack is coming up the rocks. Make it to dawn.</p>
   </div>
+  <div class="actions">
+   <a class="btn primary" id="startGame" href="/play/ebon-dawn/"><svg aria-hidden="true"><use href="#play"/></svg><span data-t="hero.play">Play now</span></a>
+   <a class="btn" id="guide" href="/games/ebon-dawn/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.8 2 4.5v14c4-.7 7-.5 10 1.5 3-2 6-2.2 10-1.5v-14C18 3.8 15 4 12 6Zm0 0v14"/></svg><span data-t="guide">Game guide</span></a>
+  </div>
+  <div class="turn"><button type="button" class="round earlier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="marks"></div><button type="button" class="round later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
  </div>
- <div class="rule wrap" aria-hidden="true"><span></span>
- <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1">
-   <circle cx="40" cy="40" r="25"/><circle cx="40" cy="40" r="21" stroke-dasharray="1 3.12"/>
-   <path d="m21 21 19 12 19-12-12 19 12 19-19-12-19 12 12-19Z"/>
-   <path d="m40 1 5 34 30 5-30 5-5 34-5-34-30-5 30-5Z" fill="#0a1c2a"/>
-   <path d="M40 1v39l5-5Zm35 39H40l5 5ZM40 79V40l-5 5ZM5 40h35l-5-5Z" fill="currentColor"/>
- </svg><span></span></div>
 </section>
 <section class="wrap collection" id="games">
  <div class="collectionHead">
-  <h2 data-t="games.title">Our games</h2>
+  <div><h2 data-t="games.title">Our games</h2><p class="note" data-t="home.free">Free in your browser. No download.</p></div>
   <div class="filters" role="group" aria-label="Games">
    <button data-list="live" aria-pressed="true" data-t="hero.play">Play now</button>
    <button data-list="upcoming" aria-pressed="false" data-t="future.eyebrow">On the horizon</button>
   </div>
  </div>
  <div id="cards" aria-live="polite"></div>
- <p class="note" data-t="home.free">Free in your browser. No download.</p>
 </section>
 <section id="world">
+ <div class="voyage wrap">
+  <div class="sloop">
+   <img src="/assets/img/hope-2304.webp" srcset="/assets/img/hope-1280.webp 1280w, /assets/img/hope-2304.webp 2304w, /assets/img/hope-3840.webp 3840w" sizes="(max-width: 800px) 100vw, 54vw" loading="lazy" alt="" width="3840" height="2560">
+   <canvas id="wind"></canvas>
+  </div>
+
+  <div class="copy">
+   <div class="issue"><svg aria-hidden="true"><use href="#star"/></svg><span data-t="nameplate"></span></div>
+   <h2>Still we <em>sail.</em></h2>
+   <p data-t="voyage"></p>
+   <a class="btn" href="/world/"><svg aria-hidden="true"><use href="#compass"/></svg><span data-t="world.go"></span></a>
+  </div>
+ </div>
+ <div class="wrap stories">
+  <a href="/world/#d-group"><img src="/assets/img/shots/ebon-dawn-2.webp" loading="lazy" alt=""><small data-t="comic"></small><strong>D Group</strong><span aria-hidden="true">↗</span></a>
+  <a href="/world/#novels"><img src="/assets/img/tide/sailors-log-lg.webp" loading="lazy" alt=""><small data-t="novels"></small><strong>Ebon Tide</strong><span aria-hidden="true">↗</span></a>
+ </div>
  <div class="wrap split">
   <div class="gallery">
    <img class="plate" alt="" loading="lazy" width="960" height="540" src="/assets/img/tide/tides-fang.webp">
    <div class="plate-nav"><button class="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span aria-live="polite"></span><button class="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
   </div>
-  <div class="copy"><div class="eyebrow"><svg><use href="#star"/></svg><span data-t="nameplate"></span></div>
+  <div class="copy"><div class="eyebrow"><svg><use href="#star"/></svg><span data-t="archive"></span></div>
    <h2 data-t="spaceTitle"></h2><p data-t="spaceText"></p>
-   <a class="btn" href="/world/"><svg><use href="#compass"/></svg><span data-t="world.go"></span></a>
+   <a class="btn" href="/games/solar-surfer/"><svg aria-hidden="true"><use href="#gamepad"/></svg>Solar Surfer</a>
   </div>
  </div>
 </section>

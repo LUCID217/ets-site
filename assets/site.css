@@ -374,3 +374,26 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
 @media (min-width: 2400px) {
   .w-hero .art, .s-hero .art { left: calc(50% - 1050px); right: calc(50% - 1050px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
 }
+
+/* Stories in the Ebon Tide universe */
+.story {scroll-margin-top:56px;text-align:center}
+.story .s-btn {margin-top:28px}
+.story .strip {display:grid;grid-template-columns:1.05fr .82fr 1.3fr;gap:7px;padding:7px;background:#f0dfbc;box-shadow:0 15px 55px #0006}
+.strip figure {margin:0;position:relative;min-height:clamp(290px,30vw,415px);isolation:isolate;border:3px solid #161818;text-align:left;overflow:hidden;background:#07101b}
+.strip img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:contrast(1.16) saturate(.86)}
+.strip figure:first-child img {object-position:78% top}
+.strip figure:nth-child(2) img {object-position:57% center}
+.strip figure:before {content:"";position:absolute;inset:0;background:radial-gradient(#0004 .75px,transparent 1px) 0 0 / 4px 4px;pointer-events:none}
+.strip figcaption {position:relative;display:inline-block;background:#ffe7ae;border:2px solid #231e16;padding:8px 12px;color:#241911;font:800 .92rem/1.45 var(--sans);margin:15px;max-width:25ch}
+.strip figure:last-child {display:flex;align-items:flex-end;justify-content:flex-end}
+#novels {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%}
+#novels img {width:100%;height:auto;border-radius:5px}
+#novels header {margin:0}
+#novels p+p {margin-top:16px}
+#crew {scroll-margin-top:75px}
+@media(max-width:760px){
+ .story .strip,#novels {grid-template-columns:1fr;gap:6px}
+ .strip figure {min-height:48vw}
+ .strip figcaption {margin:8px;font-size:.81rem}
+ #novels header {margin-top:22px}
+}

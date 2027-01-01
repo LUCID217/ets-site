@@ -48,22 +48,51 @@
  </div>
 </div>
 </header>
-<div class="backdrop" aria-hidden="true"></div>
 <main data-game-page>
 <div data-g-only>
+ <div class="marquee">
+ <div class="backdrop" aria-hidden="true"><img class="panorama" alt="" fetchpriority="high"></div>
  <section class="wrap stage">
+  <a href="/#games" class="return"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-t="games.title"></span></a>
   <div class="pitch">
    <div class="eyebrow"><svg><use href="#star"/></svg><span data-g="genre"></span></div>
    <h1></h1>
    <p class="lead" data-g="tagline"></p>
    <div class="actions">
     <a class="btn primary big" data-g-play><svg aria-hidden="true"><use href="#play"/></svg><span data-t="hero.play">Play now</span></a>
+    <a class="btn" href="#manual" data-guide><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.8 2 4.5v14c4-.7 7-.5 10 1.5 3-2 6-2.2 10-1.5v-14C18 3.8 15 4 12 6Zm0 0v14"/></svg><span data-t="guide"></span></a>
     <a class="btn primary big" href="#notify" data-g-soon data-t="card.notify" hidden>Notify me</a>
    </div>
    <p class="free" data-g-free data-t="home.free">Free in your browser. No download.</p>
   </div>
+ </section>
+ </div>
+ <section class="wrap media">
+  <h2 data-t="gallery"></h2>
+  <div class="screens">
   <div class="screen" data-g-screen></div>
   <div class="reel" data-g-shots></div>
+  </div>
+ </section>
+ <section class="wrap manual" id="manual" data-manual hidden>
+  <div class="binding">
+   <h2 id="manualTitle"></h2>
+   <div class="turn"><button type="button" class="round earlier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="count"></span><button type="button" class="round later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="spread" tabindex="0" role="group" aria-labelledby="manualTitle">
+   <div class="illustration"><img loading="lazy" alt=""><span class="folio"></span></div>
+   <div class="leaf" aria-live="polite" aria-atomic="true">
+    <small></small>
+    <h3></h3>
+    <p></p>
+    <div class="advice"><b></b><span></span></div>
+   </div>
+  </div>
+  <div class="chapters"></div>
+  <div class="actions endpaper">
+   <a class="btn primary" data-g-play><svg aria-hidden="true"><use href="#play"/></svg><span data-t="hero.play">Play now</span></a>
+   <a class="textlink onward" href="/world/#d-group" hidden></a>
+  </div>
  </section>
  <section class="wrap how" data-g-how-wrap>
   <h2 data-t="game.how">How to play</h2>

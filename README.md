@@ -27,9 +27,9 @@ The site speaks English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 
 ## Pages
 
-- **Home (`/`):** GPT's design (23 Dec 2026): the ship painting with its moving solar wind, "Our games" (live games, and everything else under On the horizon), the Ebon Tide gallery, the studio, then the signup and contact forms. `assets/tide.css`, `assets/tide.js` (header, language, sound), `assets/home.js` (cards, gallery), `assets/solar-wind.js`. Play on a card opens the game's own page. Keep the painting and the `#wind` canvas together in the same 3:2 frame.
-- **Game pages (`/games/<id>/`):** the gameplay video, the pitch and Play, four action shots, how to play, the other games, signup. `games/game.html`, `assets/game.css`, `assets/game.js`. `/links/` (the social bio page) still sends Play straight into the game.
-- **World (`/world/`):** where the Ebon Tide images and lore live. To add a picture, copy a `<figure class="plate">` block in `world/index.html` (add `wide` to make it full width) and add its caption to `assets/i18n.js` as a `cap.*` line.
+- **Home (`/`)** opens on a featured game, with links to play or open its booklet. The shelf leads to each game page. Keep the ship painting and `#wind` in the same 3:2 frame in the universe section.
+- **Game pages (`/games/<id>/`)** use `games/game.html`, `assets/game.css` and `assets/game.js`. The illustrated manual pairs the four translated control tips in `games.js` with `<id>.book` and `<id>.0` through `<id>.3` in `i18n.js`. The illustration numbers in `game.js` refer to the poster (0) and four screenshots (1–4). Games without a booklet retain the plain controls section.
+- **World (`/world/`)** introduces D Group comics at `#d-group` and the novels at `#novels`. The gallery still uses `figure.plate` and translated captions in `assets/i18n.js`.
 
 ## Add a new game
 
