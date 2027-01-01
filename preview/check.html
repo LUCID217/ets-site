@@ -1,13 +1,17 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Checker</title>
 <style>body{margin:0;background:#888;font:12px monospace}#v{transform-origin:0 0;border:0;background:#fff;display:block}pre{white-space:pre-wrap;padding:8px;background:#fff;margin:0}</style>
-<iframe id="v"></iframe><pre id="o"></pre>
+<iframe id="v" aria-hidden="true"></iframe><pre id="o"></pre>
 <script>
 localStorage.setItem('ets.notrack','1');
 const q=new URLSearchParams(location.search), f=document.getElementById('v'), o=document.getElementById('o'), say=s=>o.textContent+=s+'\n';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const size=(w,h,s)=>{f.width=w;f.height=h;f.style.transform='scale('+s+')';f.style.marginBottom=(h*s-h)+'px'};
 const open=u=>new Promise(r=>{f.onload=()=>r();f.src=u});
-if(q.get('p')){ // look: ?p=/&w=3440&h=1440&s=.5&y=0&click=sel
+if(q.get('wall')){ // many pages side by side: ?wall=/a,/b&w=375&h=2600&s=.5&y=0
+ f.remove();document.body.style.cssText='margin:0;background:#888;white-space:nowrap;overflow-x:hidden';const S=+q.get('s')||1,w=+q.get('w'),h=+q.get('h');
+ Promise.all(q.get('wall').split(',').map(async(p,i)=>{const b=document.createElement('div');b.style.cssText=`display:inline-block;overflow:hidden;vertical-align:top;margin:0 6px 6px 0;width:${w*S}px;height:${h*S}px`;const e=document.createElement('iframe');e.setAttribute('aria-hidden','true');e.width=w;e.height=h;e.style.cssText=`border:0;background:#fff;transform-origin:0 0;transform:scale(${S})`;b.append(e);document.body.append(b);
+  const u=p.split('~');await new Promise(r=>{e.onload=r;e.src=u[0]});const d=e.contentDocument;d.querySelectorAll('img').forEach(x=>x.loading='eager');await wait(1200);for(const c of u.slice(1)){d.querySelector(c).click();await wait(500)}e.contentWindow.scrollTo({top:+q.get('y')||0,behavior:'instant'})})).then(()=>wait(900)).then(()=>{document.title='ready';o.textContent='ready'});
+}else if(q.get('p')){ // look: ?p=/&w=3440&h=1440&s=.5&y=0&click=sel
  (async()=>{size(+q.get('w'),+q.get('h'),+q.get('s')||1);await open(q.get('p'));const d=f.contentDocument;
   d.querySelectorAll('img').forEach(i=>i.loading='eager');await wait(900);
   if(q.get('click'))for(const c of q.get('click').split('|')){d.querySelector(c).click();await wait(500)}
