@@ -1,9 +1,0 @@
-<!doctype html><meta name="robots" content="noindex"><title>Counter burst test</title>
-<button onclick="go(60)">60 at once</button> <button onclick="go(400)">400 at once</button><pre id="o">ready</pre>
-<script>
-async function go(n){const t=performance.now(),s={};const tag='burst-'+n+'-'+Math.random().toString(36).slice(2,6);
-const r=await Promise.all(Array.from({length:n},()=>fetch('/api/hit',{method:'POST',body:JSON.stringify({e:'skip',game:tag})}).then(r=>r.status,()=>'failed')));
-r.forEach(x=>s[x]=(s[x]||0)+1);const ms=Math.round(performance.now()-t);
-const d=await (await fetch('/api/stats?days=1')).json();let c=0;for(const k in d.days)for(const q in d.days[k])if(q.endsWith('|'+tag))c+=d.days[k][q];
-document.getElementById('o').textContent=JSON.stringify({tag,answers:s,ms,counted:c});}
-</script>
