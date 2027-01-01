@@ -65,3 +65,36 @@
   for = "/play/monster-fusion-tycoon/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Ebon Dawn test link (preview branch only, never merged): always the newest copy, kept out of search.
+[[headers]]
+  for = "/preview/ebon-dawn/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    # Only the game's own inline code runs, which keeps Netlify's preview bar off the weapon buttons.
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
+
+[[headers]]
+  for = "/preview/ebon-dawn-loop/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    # Only the game's own inline code runs, which keeps Netlify's preview bar off the weapon buttons.
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
+
+[[headers]]
+  for = "/preview/ebon-dawn-drops/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    # Only the game's own inline code runs, which keeps Netlify's preview bar off the weapon buttons.
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
+
+# Ebon Dawn for fresh testers (preview branch only, never merged).
+[[headers]]
+  for = "/preview/ebon-dawn-testers/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "script-src 'unsafe-inline' blob:; worker-src blob:"
