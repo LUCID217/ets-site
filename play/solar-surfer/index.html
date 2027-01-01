@@ -4,7 +4,67 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Ebon Tide</title>
-		<script>
+		<script id="ets-players">/* Players per day (ets-site tools/players.js, put in by tools/players.mjs). Once a day it tells our own site "new" or
+ * "returning" and which game, at the moment that person really starts to play. Opening the page isn't enough.
+ * The days are kept in this browser only: no cookie, no ID, nothing about the player. Any failure is silent. */
+(function (w, d) {
+  try {
+    var S = w.localStorage, GAME = (w.location.pathname.match(/^\/play\/([a-z0-9-]+)\//) || [])[1], KEY = 'ets.days';
+    if (!GAME || !S) return;
+    if (/[?&]notrack=1(&|$)/.test(w.location.search)) S.setItem('ets.notrack', '1');
+    if (S.getItem('ets.notrack') === '1') return;
+    // Someone with a save from before this count existed has played before. Looked at now, before the game makes one.
+    var SAVES = { 'monster-fusion-tycoon': 'mft_save', 'orbit-rush': 'orbitRush.save.v1', 'stop-the-spuds': 'sts.played', 'solar-surfer': 'ss.played', 'ebon-dawn': 'ets.ebondawn.field.01' };
+    // Has play begun? A run or a night is under way. Monster Fusion and the Spuds' map are played from their first screen,
+    // so there it's the player's first touch once that screen is up.
+    var id = function (x) { return d.getElementById(x); }, touched = false;
+    var PLAYING = {
+      'orbit-rush': function () { return d.body.classList.contains('inrun'); },
+      'ebon-dawn': function () { return !id('hud').hidden; },
+      'solar-surfer': function () { return !!(w.ssRuns && w.ssLoad.gone()); },
+      'stop-the-spuds': function () { return touched && !!w.stsLoadMs; },
+      'monster-fusion-tycoon': function () { var s = id('start'); return touched && (!s || s.classList.contains('gone')); }
+    };
+    if (!PLAYING[GAME]) return;
+    var day = function () { var t = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); };
+    var read = function () {
+      var r; try { r = JSON.parse(S.getItem(KEY)); } catch (e) {}
+      r = r && typeof r === 'object' ? r : {};
+      ['first', 'last', 'open'].forEach(function (k) { if (!r[k] || typeof r[k] !== 'object') r[k] = {}; });
+      // The first version wrote a first day for anyone who opened the page. Only a counted day is one.
+      for (var k in r.first) if (r.first[k] !== 'before' && !r.last[k]) { delete r.first[k]; r.open[k] = 1; }
+      return r;
+    };
+    var r = read();
+    for (var g in SAVES) if (SAVES[g] in S && !r.open[g] && !r.last[g]) { r.first[g] = 'before'; r.first.all = r.first.all || 'before'; }
+    r.open[GAME] = 1;   // from now on a save may be from a visit without play, so it no longer proves anything
+    S.setItem(KEY, JSON.stringify(r));
+    // True once today is counted, so there is nothing left to wait for.
+    var count = function () {
+      try {
+        var r = read(), t = day();
+        if (r.last[GAME] === t) return true;
+        if (d.visibilityState === 'hidden' || w.navigator.onLine === false || !PLAYING[GAME]()) return false;
+        var kind = function (k) { r.first[k] = r.first[k] || t; return r.first[k] === t ? 'new' : 'back'; };
+        var hit = { e: kind(GAME), game: GAME, day: t, by: 'play' };
+        if (r.last.all !== t) hit.all = kind('all');
+        if (!w.navigator.sendBeacon || !w.navigator.sendBeacon('/api/hit', JSON.stringify(hit))) return false;
+        r.last[GAME] = r.last.all = t;
+        S.setItem(KEY, JSON.stringify(r));
+        return true;
+      } catch (e) { return false; }
+    };
+    // One small look a second, only after the page has loaded and only until today is counted.
+    var waiting = 0, look = function () { waiting = 0; if (d.visibilityState !== 'hidden' && !count()) wait(); };
+    var wait = function () { if (!waiting) waiting = w.setTimeout(look, 1000); };
+    var touch = function () { touched = true; };
+    d.addEventListener('pointerdown', touch, true); d.addEventListener('keydown', touch, true);
+    if (d.readyState === 'complete') wait(); else w.addEventListener('load', wait);
+    // Back from another app, or a game left open overnight and picked up again: a new day's play.
+    d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible' && d.readyState === 'complete') { touched = false; wait(); } });
+  } catch (e) {}
+})(window, document);</script>
+<script>
 // Solar Surfer (brief 007): ask the browser for the fast graphics chip.
 // Chrome on Windows may ignore this and use the chip set in Windows settings.
 (function () {
@@ -336,7 +396,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-0c73439879.js" defer></script>
+		<script src="build/ss-bb52d40a3d.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -432,6 +492,10 @@ window.ssSplit = (function () {
 			if (m.at > from.at) out.push(line(m.name, from, m));
 			from = m;
 		}
+		// Asked for, first byte, last byte (seconds from the start of the visit)
+		const page = performance.getEntriesByType('navigation')[0];
+		const short = (n) => (/programs/.test(n) ? 'list' : /\.wasm/.test(n) ? 'engine' : /\.pck/.test(n) ? 'pack' : 'script');
+		if (page) out.push('files: page ' + s(page.responseStart) + '-' + s(page.responseEnd) + files.filter((r) => !/audio/.test(r.name)).map((r) => ' · ' + short(r.name) + ' ' + s(r.startTime) + '-' + s(r.responseStart) + '-' + s(r.responseEnd)).join(''));
 		const read = marks.find((m) => m.name === 'run read');
 		if (looks.length) out.push('drawn in ' + looks.length + ' looks: ' + looks.map((t, i) => s(t - (i ? looks[i - 1] : read ? read.at : t))).join(', '));
 		const p = (window.ssPrograms && window.ssPrograms.stats) || {};
@@ -835,6 +899,7 @@ window.ssLoad = (function () {
 		show(lore, captionsJson) {
 			this.recover();
 			if (failure) return;
+			window.ssRuns = (window.ssRuns || 0) + 1;  // the site's player count (ets-site tools/players.js)
 			window.ssSplit.mark('menu or run asked for');
 			// The game's own words for the captions (tr()), if it sends them
 			try {
@@ -1193,15 +1258,18 @@ window.ssPrograms = (function () {
 		// programs are built. on(share built) is called on the way.
 		api.hold = (on) => {
 			const all = wanted.length, from = performance.now();
-			// Without that extension the only way to know is to stand and wait: one a time
-			const built = (e) => e.program && (gl.isContextLost() || real.getProgramParameter(e.program, together ? COMPLETE : gl.LINK_STATUS) !== false);
+			// Without that extension (a Galaxy S24 in Chrome) the only way to know is to stand
+			// and wait. Each is quick then, so as many as fit in a slice of the page's time.
+			// Any answer means it is done, also that the card refused it: Godot builds that one itself.
+			const built = (e) => e.program && (gl.isContextLost() || real.getProgramParameter(e.program, together ? COMPLETE : gl.LINK_STATUS) !== false || !together);
 			const look = () => {
-				let asked = 0;
-				wanted = wanted.filter((e) => (!together && asked++) || !built(e));
+				const until = performance.now() + 2 * SLICE_MS;
+				if (together) wanted = wanted.filter((e) => !built(e));
+				else while (wanted.length && performance.now() < until && built(wanted[0])) wanted.shift();
 				if (wanted.length && performance.now() - from < WAIT_MS) {
 					held = held || [];
 					on(1 - wanted.length / all);
-					setTimeout(look, 30);
+					setTimeout(look, together ? 15 : 0);
 					return;
 				}
 				const go = held || [];
@@ -1461,12 +1529,6 @@ function installChambers(engine) {
             for (const key of new Set(['menu', 'crew_' + rider, 'vessel_' + board,
                 'crew_korr', 'title', 'market', 'coin', 'mark', ...Object.keys(packs)])) request(key);
             window.ssLoad.prepareStory();
-            const tracks = JSON.parse(trackList);
-            for (let i = 1; i < tracks.length; ++i) {
-                const url = 'music/' + tracks[(trackIndex + i) % tracks.length];
-                jobs.set(url, [url]);
-                request(url);
-            }
         },
         need(key, label) {
             message(label);
@@ -1532,6 +1594,13 @@ function installChambers(engine) {
         if (document.hidden) decks.forEach(d => d.pause());
         else resume();
     });
+    // The song plays while it downloads, and most players never skip it. Someone who
+    // does gets one song ahead, never all six: they are 30 MB together.
+    function readyNext() {
+        const tracks = JSON.parse(trackList), url = 'music/' + tracks[(trackIndex + 1) % tracks.length];
+        jobs.set(url, [url]);
+        request(url);
+    }
     window.ssMusic = {
         init(list, index) { trackList = list; trackIndex = index; },
         volume(value) { volume = Math.max(0, Math.min(1, value)); decks.forEach(d => gain(d, d.level)); },
@@ -1557,24 +1626,29 @@ function installChambers(engine) {
             if (current) gain(current, 1);
             gain(d, 0);
             d.file = file;
+            const skipped = !!current;
             d.onplaying = () => {
                 if (pending !== d || !wanted) return;
                 pending = null;
                 current = d;
                 fade(d, seconds);
+                if (skipped) readyNext();
             };
-            if (current && !songs.has(file)) message('Music');
+            // The old song plays on until the new one starts. Say so only if that takes a moment.
+            if (skipped && !songs.has(file)) setTimeout(() => { if (pending === d && wanted) message('Music'); }, 800);
+            const waiting = queue.indexOf(file);
+            if (waiting >= 0) queue.splice(waiting, 1);  // it streams now, so don't fetch it twice
             d.src = songs.get(file) || file;
             resume();
         }
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-0c73439879","experimentalVK":false,"fileSizes":{"build/ss-0c73439879.pck":5379452,"build/ss-0c73439879.wasm":21966551},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-bb52d40a3d","experimentalVK":false,"fileSizes":{"build/ss-bb52d40a3d.pck":5379452,"build/ss-bb52d40a3d.wasm":21968013},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-7b747ec115a6ef08.wasm", 7905989], ["build/engine-5d55d875f297ace2.wasm", 7940298], ["build/engine-24fff4dc7f6cc43f.wasm", 4762492]]};
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-06f65266dbdff650.wasm", 7905904], ["build/engine-7fc1598712a19ae4.wasm", 7939526], ["build/engine-76951ce15c5b77f8.wasm", 4761596]]};
 const PROGRAMS = "build/programs-f6581a210f8eb1f9.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.

@@ -42,6 +42,18 @@ test('Orbit Rush: every path is inside its folder, and every file it names is th
   assert.equal(m.id, '/' + or); assert.equal(m.scope, './'); for (const i of m.icons) assert.ok(fs.existsSync(root + or + i.src), i.src);
 });
 
+test('Ebon Dawn: only one night is open, every picture is in its folder, and its files are cached right', () => {
+  const ed = 'play/ebon-dawn/', page = read(ed + 'index.html');
+  assert.match(page, /\bconst openNights\s*=\s*1\b/, 'the site promises one night');
+  assert.doesNotMatch(page, /["'(]\.\.\//);
+  const [, id] = page.match(/'(build\/[0-9a-f]{12})\//), sizes = JSON.parse(page.match(/const artSizes=(\{.*?\});/)[1]);
+  for (const n of Object.keys(sizes)) assert.ok(['webp', 'art'].some(d => fs.existsSync(`${root}${ed}${id}/${d}/${n}.webp`)), n);
+  assert.ok(fs.existsSync(root + ed + 'icon.png'));
+  assert.ok(fs.statSync(root + ed + 'index.html').size < 1.6e6, 'the first page must stay light enough for a slow phone');
+  const toml = read('netlify.toml');
+  for (const [p, v] of [['', 'no-cache'], ['index.html', 'no-cache'], ['build/*', 'public, max-age=31536000, immutable']]) assert.ok(toml.includes(`for = "/play/ebon-dawn/${p}"\n  [headers.values]\n    Cache-Control = "${v}"`), p);
+});
+
 test('each game says which commit it was built from', () => {
-  for (const g of ['monster-fusion-tycoon', 'orbit-rush', 'stop-the-spuds']) assert.match(read(`play/${g}/GAME_COMMIT`).trim(), /^[0-9a-f]{40}$/, g);
+  for (const g of ['monster-fusion-tycoon', 'orbit-rush', 'stop-the-spuds', 'ebon-dawn']) assert.match(read(`play/${g}/GAME_COMMIT`).trim(), /^[0-9a-f]{40}$/, g);
 });

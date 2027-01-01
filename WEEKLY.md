@@ -16,12 +16,13 @@ bash tools/week.sh send                       # push, and get the preview link
 | Orbit Rush | orbit-rush | the repo, on the branch you want |
 | Solar Surfer | ebon-tide-_-solar-surfer | the folder with the finished web build |
 | Stop the Spuds | Stop-the-Spuds | the folder with the finished web build (`BROTLI=1 bash tools/build_web.sh builds/web` there) |
-| Ebon Dawn | ebon-dawn | the folder with the finished web build. Not public yet: a build added here opens for anyone with the address |
+| Ebon Dawn | ebon-dawn | the repo, on the branch you want. It stops if more than one night is open, because the site's words promise one |
 
 The game's source stays in its own repo. Merging there publishes nothing and costs nothing. `play/<game>/GAME_COMMIT` says which commit is in.
 
 ## Good to know
 
+- `add` also puts the players-per-day count (`tools/players.js`) into the page. Numbers are on `/stats/`; previews count apart from the real ones.
 - Only `week` goes live. A test you don't want in the merge gets its own branch and draft, as before.
 - After the merge, `start` begins a fresh week by itself.
 - Netlify charges 15 credits for each time the site goes live, whatever is in it.

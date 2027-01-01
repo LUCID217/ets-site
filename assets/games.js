@@ -5,7 +5,7 @@
  * Fields:
  *   id        url name, lowercase-with-dashes. The page will be /games/<id>/
  *   status    'live' (has a Play button), 'soon' ("Coming soon" + notify signup) or 'future'
- *             (listed under Future projects on the home page, no button, no game page link)
+ *             (in planning). A preview adds a public story booklet without enabling play.
  *   featured  true for the game shown big at the top of the home page (one game)
  *   playUrl   where Play goes. ?lang=<code> is added automatically.
  *   cover     16:10 card art.
@@ -265,28 +265,160 @@ window.ETS_GAMES = [
     }
   },
   {
+    id: 'ebon-dawn',
+    status: 'live',
+    playUrl: '/play/ebon-dawn/',
+    theme: { glow: '#e8833a', sky: ['#2f5fb8', '#8a4fc0', '#e8743a', '#1f8f96'], bg: 'linear-gradient(165deg, #0c1c44, #3a2468 55%, #e8743a)', a1: '#ffd98a', a2: '#f08a3c', edge: '#8f2f1c', btnInk: '#3a1206', hot: '#d9482b', font: 'Fraunces' },
+    logo: { stacked: [900, 549], line: [700, 117] },
+    cover: '/assets/img/covers/ebon-dawn.webp',
+    wide: '/assets/img/covers/ebon-dawn-wide.webp',
+    poster: '/assets/img/shots/ebon-dawn-1.webp',
+    hd: [1920, 1920, 1920, 1920, 1920],
+    music: '/media/music/ebon-dawn.m4a',
+    shots: [2, 3, 4, 5].map(function (n) { return '/assets/img/shots/ebon-dawn-' + n + '.webp'; }),
+    text: {
+      en:      { name: 'Ebon Dawn', genre: 'Survival shooter · Free', short: 'A top-down survival shooter: two officers hold a ruined court above the sea against the Huntress’s Pack until the sun comes up.',
+                 hook: 'Two men, one night, and the Pack is coming up the rocks. Make it to dawn.',
+                 tagline: 'William Kane hits hard up close. Edward Varn picks his shots from range. Keep them together, get a fallen man back on his feet and hold the court until sunrise. One night, start to finish. No ads, nothing to buy.',
+                 how: [['Move, they fire', 'Drag anywhere, or use WASD or the arrow keys. Both men aim and shoot by themselves.'],
+                       ['Never leave him', 'If one of them goes down, get to him and stay close until he is up again.'],
+                       ['Take what you are issued', 'Every pick changes how they fight, and the picks stack until morning.'],
+                       ['Face the Great Breakhorn', 'It comes just before sunrise. When its gold ring opens, step inside and hit it hard.']] },
+      es:      { genre: 'Shooter de supervivencia · Gratis', short: 'Un shooter de supervivencia visto desde arriba: dos oficiales defienden un patio en ruinas sobre el mar contra la Jauría de la Cazadora hasta que sale el sol.',
+                 hook: 'Dos hombres, una noche y la Jauría subiendo por las rocas. Llega al amanecer.',
+                 tagline: 'William Kane golpea fuerte de cerca. Edward Varn elige sus disparos desde lejos. Mantenlos juntos, levanta al que caiga y resiste hasta que salga el sol. Una noche, de principio a fin. Sin anuncios y sin compras.',
+                 how: [['Tú mueves, ellos disparan', 'Arrastra en cualquier parte, o usa WASD o las flechas. Los dos apuntan y disparan solos.'],
+                       ['No lo abandones', 'Si uno cae, ve hasta él y quédate cerca hasta que se levante.'],
+                       ['Aprovecha el equipo', 'Cada elección cambia su forma de luchar, y se acumulan hasta la mañana.'],
+                       ['Enfréntate al Gran Breakhorn', 'Llega justo antes del amanecer. Cuando se abra su anillo dorado, entra y golpea fuerte.']] },
+      'pt-BR': { genre: 'Tiro de sobrevivência · Grátis', short: 'Um jogo de tiro e sobrevivência visto de cima: dois oficiais defendem um pátio em ruínas sobre o mar contra a Matilha da Caçadora até o sol nascer.',
+                 hook: 'Dois homens, uma noite e a Matilha subindo pelas pedras. Chegue ao amanhecer.',
+                 tagline: 'William Kane bate forte de perto. Edward Varn escolhe os tiros de longe. Mantenha os dois juntos, levante quem cair e resista até o sol nascer. Uma noite, do começo ao fim. Sem anúncios e sem compras.',
+                 how: [['Você move, eles atiram', 'Arraste em qualquer lugar, ou use WASD ou as setas. Os dois miram e atiram sozinhos.'],
+                       ['Não o deixe para trás', 'Se um deles cair, vá até ele e fique perto até ele se levantar.'],
+                       ['Use o equipamento', 'Cada escolha muda o jeito deles de lutar, e todas se acumulam até de manhã.'],
+                       ['Encare o Grande Breakhorn', 'Ele chega pouco antes do nascer do sol. Quando o anel dourado abrir, entre e bata forte.']] },
+      id:      { genre: 'Shooter bertahan hidup · Gratis', short: 'Shooter bertahan hidup dari sudut atas: dua perwira mempertahankan pelataran tua di atas laut dari Kawanan sang Pemburu sampai matahari terbit.',
+                 hook: 'Dua orang, satu malam, dan Kawanan memanjat karang. Bertahanlah sampai fajar.',
+                 tagline: 'William Kane menghantam keras dari dekat. Edward Varn membidik dengan sabar dari jauh. Jaga mereka tetap bersama, bangunkan yang jatuh, dan bertahanlah sampai matahari terbit. Satu malam, dari awal sampai akhir. Tanpa iklan, tanpa pembelian.',
+                 how: [['Kamu bergerak, mereka menembak', 'Geser di mana saja, atau pakai WASD atau tombol panah. Keduanya membidik dan menembak sendiri.'],
+                       ['Jangan tinggalkan dia', 'Jika salah satu jatuh, datangi dia dan tetap di dekatnya sampai dia bangkit.'],
+                       ['Pakai perlengkapanmu', 'Setiap pilihan mengubah cara mereka bertarung, dan semuanya menumpuk sampai pagi.'],
+                       ['Hadapi Great Breakhorn', 'Ia datang tepat sebelum matahari terbit. Saat cincin emasnya terbuka, masuk dan serang sekuatnya.']] },
+      fil:     { genre: 'Survival shooter · Libre', short: 'Isang survival shooter na kita mula sa itaas: dalawang opisyal ang nagtatanggol sa guhong patyo sa ibabaw ng dagat laban sa Pack ng Huntress hanggang sumikat ang araw.',
+                 hook: 'Dalawang lalaki, isang gabi, at umaakyat na sa bato ang Pack. Umabot sa bukang-liwayway.',
+                 tagline: 'Malakas si William Kane sa malapitan. Matiyagang pumipili ng tira si Edward Varn mula sa malayo. Panatilihin silang magkasama, ibangon ang bumagsak at magtagal hanggang sumikat ang araw. Isang gabi, mula simula hanggang wakas. Walang ads, walang bibilhin.',
+                 how: [['Ikaw ang gagalaw, sila ang babaril', 'Mag-drag kahit saan, o gamitin ang WASD o mga arrow key. Kusang tumututok at bumabaril ang dalawa.'],
+                       ['Huwag mo siyang iwan', 'Kapag may bumagsak, puntahan siya at manatili sa tabi niya hanggang makabangon.'],
+                       ['Gamitin ang ibinigay sa iyo', 'Binabago ng bawat pili ang paraan ng laban nila, at naiipon ang lahat hanggang umaga.'],
+                       ['Harapin ang Great Breakhorn', 'Dumarating ito bago sumikat ang araw. Kapag bumukas ang gintong bilog nito, pumasok at umatake nang todo.']] }
+    }
+  },
+  {
     id: 'cyber-dolls',
     status: 'soon',
     cover: '/assets/img/covers/cyber-dolls-anya.webp',
-    poster: '/assets/img/covers/cyber-dolls-anya-2.webp',
     theme: { glow: '#ff2d6f', sky: ['#7a2fb8', '#d83a78', '#ff5f8f', '#3a3fb0'], bg: 'linear-gradient(165deg, #12061f, #4a0f4f 50%, #ff2d6f)', a1: '#ff6fa8', a2: '#ff2d6f', edge: '#a3123f', btnInk: '#2a0010', hot: '#ff2d6f', font: 'Lilita One' },
+    preview: ["/assets/img/first-look/cup.svg", "/assets/img/covers/cyber-dolls-anya-2.webp", "/assets/img/first-look/signal.svg"],
     text: {
-      en:      { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature', short: 'A third-person shooter for mature players. Drop in from orbit, choose how you land, and fight monsters and aliens up close.' },
-      es:      { genre: 'Shooter en tercera persona · Adultos', short: 'Un shooter en tercera persona para jugadores adultos. Lánzate desde la órbita, elige cómo aterrizas y lucha cuerpo a cuerpo contra monstruos y alienígenas.' },
-      'pt-BR': { genre: 'Tiro em terceira pessoa · Adulto', short: 'Um jogo de tiro em terceira pessoa para jogadores adultos. Salte da órbita, escolha como pousar e enfrente monstros e alienígenas de perto.' },
-      id:      { genre: 'Shooter orang ketiga · Dewasa', short: 'Shooter orang ketiga untuk pemain dewasa. Terjun dari orbit, pilih caramu mendarat, dan lawan monster serta alien dari dekat.' },
-      fil:     { genre: 'Third-person shooter · Mature', short: 'Isang third-person shooter para sa mga mature na manlalaro. Bumagsak mula sa orbit, piliin kung paano ka lalapag, at labanan nang malapitan ang mga halimaw at alien.' }
+      'en': { name: 'Cyber Dolls', genre: 'Third-person shooter · Mature',
+        short: "Five androids protect the New Earth Republic. One of them is trying to become a regular at the café.",
+        slogan: "A friendlier face. A safer tomorrow.", read: "Open the file", book: "River District",
+        pages: [
+          ["The regular", "Four blocks by tram. Same café. Same order. Anya is waiting for the day they stop asking what she’ll have.", "That would mean somebody expects her back tomorrow."],
+          ["The call", "The name on her cup is Anya. The voice in her ear calls her Zero Eight Five. Her hand stops halfway to her mouth.", "She’s still smiling."],
+          ["The crossing", "Two bells mean stand clear. One means the tram is leaving. Anya knows the sound of every tram on this line.", "The tracks are empty. The bell rings again."]
+        ]
+      },
+      'es': { genre: 'Shooter en tercera persona · Adultos',
+        short: "Cinco androides protegen la República de la Nueva Tierra. Una de ellas quiere ser clienta habitual de un café.",
+        slogan: "Un rostro más amable. Un mañana más seguro.", read: "Abrir el archivo", book: "Distrito del Río",
+        pages: [
+          ["La clienta habitual", "Cuatro manzanas en tranvía. El mismo café. El mismo pedido. Anya espera el día en que dejen de preguntarle qué va a tomar.", "Eso querría decir que alguien espera que vuelva mañana."],
+          ["La llamada", "En el vaso pone Anya. La voz en su oído la llama Cero Ocho Cinco. Se le detiene la mano a medio camino de la boca.", "Sigue sonriendo."],
+          ["El cruce", "Dos campanadas para que te apartes. Una para anunciar la salida. Anya conoce el sonido de cada tranvía de esta línea.", "La vía está vacía. La campana vuelve a sonar."]
+        ]
+      },
+      'pt-BR': { genre: 'Tiro em terceira pessoa · Adulto',
+        short: "Cinco androides protegem a República da Nova Terra. Uma delas quer virar freguesa de um café.",
+        slogan: "Um rosto mais amigável. Um amanhã mais seguro.", read: "Abrir o arquivo", book: "Distrito do Rio",
+        pages: [
+          ["A freguesa", "Quatro quarteirões de bonde. O mesmo café. O mesmo pedido. Anya espera o dia em que parem de perguntar o que ela vai querer.", "Seria sinal de que alguém espera que ela volte amanhã."],
+          ["O chamado", "No copo está escrito Anya. A voz no ouvido a chama de Zero Oito Cinco. A mão para a meio caminho da boca.", "Ela ainda está sorrindo."],
+          ["A travessia", "Dois toques para sair da frente. Um quando o bonde parte. Anya conhece o som de cada bonde desta linha.", "Os trilhos estão vazios. A campainha toca de novo."]
+        ]
+      },
+      'id': { genre: 'Shooter orang ketiga · Dewasa',
+        short: "Lima android melindungi Republik Bumi Baru. Salah satunya ingin dikenal sebagai pelanggan tetap di sebuah kafe.",
+        slogan: "Wajah yang lebih ramah. Esok yang lebih aman.", read: "Buka berkas", book: "Distrik Sungai",
+        pages: [
+          ["Pelanggan tetap", "Empat blok naik trem. Kafe yang sama. Pesanan yang sama. Anya menanti hari ketika mereka tak perlu lagi bertanya mau pesan apa.", "Artinya, ada yang menunggunya kembali besok."],
+          ["Panggilan", "Di gelasnya tertulis Anya. Suara di telinganya memanggil Nol Delapan Lima. Tangannya berhenti sebelum gelas menyentuh bibir.", "Ia masih tersenyum."],
+          ["Perlintasan", "Dua denting berarti minggir. Satu berarti trem berangkat. Anya hafal bunyi setiap trem di jalur ini.", "Relnya kosong. Bel itu berbunyi lagi."]
+        ]
+      },
+      'fil': { genre: 'Third-person shooter · Mature',
+        short: "Limang android ang nagbabantay sa Republika ng Bagong Daigdig. Isa sa kanila ang gustong makilala bilang suki sa kapihan.",
+        slogan: "Mas magiliw na mukha. Mas ligtas na bukas.", read: "Buksan ang tala", book: "Distrito ng Ilog",
+        pages: [
+          ["Ang suki", "Apat na bloke sakay ng tram. Parehong kapihan. Parehong order. Hinihintay ni Anya ang araw na hindi na kailangang itanong kung ano ang gusto niya.", "Ibig sabihin, may umaasang babalik siya bukas."],
+          ["Ang tawag", "Anya ang nakasulat sa baso. Zero Eight Five ang tawag ng tinig sa tainga niya. Huminto ang kamay niya bago pa siya makahigop.", "Nakangiti pa rin siya."],
+          ["Ang tawiran", "Dalawang kalembang para tumabi ka. Isa kapag aalis na ang tram. Kabisa ni Anya ang tunog ng bawat tram sa linyang ito.", "Walang tram sa riles. Muling tumunog ang kampana."]
+        ]
+      }
     }
   },
   {
     id: 'cinderwrought',
     status: 'future',
+    cover: '/assets/img/panel-2.webp',
+    preview: ["/assets/img/panel-2.webp", "/assets/img/first-look/gauge.svg", "/assets/img/first-look/crane.svg"],
     text: {
-      en:      { name: 'Cinderwrought', genre: 'Action · Dieselpunk', short: 'A dieselpunk action game about two royal siblings and the volatile power that drives their empire.' },
-      es:      { genre: 'Acción · Dieselpunk', short: 'Un juego de acción dieselpunk sobre dos hermanos de la realeza y el poder inestable que mueve su imperio.' },
-      'pt-BR': { genre: 'Ação · Dieselpunk', short: 'Um jogo de ação dieselpunk sobre dois irmãos da realeza e o poder instável que move o império deles.' },
-      id:      { genre: 'Aksi · Dieselpunk', short: 'Game aksi dieselpunk tentang dua saudara bangsawan dan kekuatan tak stabil yang menggerakkan kekaisaran mereka.' },
-      fil:     { genre: 'Aksyon · Dieselpunk', short: 'Isang dieselpunk na action game tungkol sa dalawang magkapatid na maharlika at sa pabagu-bagong kapangyarihang nagpapatakbo sa kanilang imperyo.' }
+      'en': { name: 'Cinderwrought', genre: 'Action · Dieselpunk',
+        short: "High above Gallowsmere, a Lancer pilot hears a sound no engine should make.",
+        slogan: "Power leaves scars.", read: "Open the ledger", book: "The Gallowsmere ledger",
+        pages: [
+          ["The city", "Thrum lifts the palace trains, turns the canal pumps and keeps the imperial fleet in the air. The pipe that carries it uphill runs through somebody’s kitchen.", "That’s where you hear it first."],
+          ["The warning", "First you taste metal. Then every loose fitting in the room starts to sing. Down on the docks, the crews know a warning song of their own.", "Three beats. Listen for the third."],
+          ["The pilot", "A crane is coming down over a crowded tram. Vespera fires her Lancer’s jets. Across the gap, a young man is holding the crane up.", "His hand has started to shake."]
+        ]
+      },
+      'es': { genre: 'Acción · Dieselpunk',
+        short: "En el cielo de Gallowsmere, una piloto de Lancer oye un sonido que ningún motor debería hacer.",
+        slogan: "El poder deja cicatrices.", read: "Abrir el registro", book: "El registro de Gallowsmere",
+        pages: [
+          ["La ciudad", "El Thrum eleva los trenes del palacio, mueve las bombas del canal y mantiene en el aire a la flota imperial. La tubería que lo lleva cuesta arriba atraviesa la cocina de alguien.", "Ahí es donde se oye primero."],
+          ["El aviso", "Primero notas un sabor metálico. Después, cada pieza suelta de la habitación empieza a cantar. En los muelles, las cuadrillas tienen su propio canto de alarma.", "Tres tiempos. Escucha el tercero."],
+          ["La piloto", "Una grúa cae sobre un tranvía lleno. Vespera enciende los propulsores de su Lancer. Al otro lado del vacío, un joven sostiene la grúa.", "Le empieza a temblar la mano."]
+        ]
+      },
+      'pt-BR': { genre: 'Ação · Dieselpunk',
+        short: "Sobre Gallowsmere, uma piloto de Lancer ouve um som que nenhum motor deveria fazer.",
+        slogan: "O poder deixa cicatrizes.", read: "Abrir o livro", book: "O livro de Gallowsmere",
+        pages: [
+          ["A cidade", "O Thrum ergue os trens do palácio, aciona as bombas do canal e mantém a frota imperial no ar. O cano que leva tudo isso morro acima passa pela cozinha de alguém.", "É lá que o som começa."],
+          ["O aviso", "Primeiro vem o gosto de metal. Depois, cada peça solta na sala começa a cantar. Nas docas, os trabalhadores têm seu próprio canto de alerta.", "Três batidas. Escute a terceira."],
+          ["A piloto", "Um guindaste está caindo sobre um bonde lotado. Vespera aciona os propulsores do Lancer. Do outro lado do vão, um rapaz sustenta o guindaste.", "A mão dele começa a tremer."]
+        ]
+      },
+      'id': { genre: 'Aksi · Dieselpunk',
+        short: "Tinggi di atas Gallowsmere, seorang pilot Lancer mendengar suara yang tak semestinya keluar dari mesin mana pun.",
+        slogan: "Kekuatan meninggalkan bekas luka.", read: "Buka catatan", book: "Catatan Gallowsmere",
+        pages: [
+          ["Kota", "Thrum mengangkat kereta istana, menggerakkan pompa kanal, dan menerbangkan armada kekaisaran. Pipa yang mengalirkannya ke atas bukit melintasi dapur seseorang.", "Di situlah suara itu pertama kali terdengar."],
+          ["Peringatan", "Mulanya ada rasa logam di lidah. Lalu setiap sambungan longgar di ruangan mulai bernyanyi. Di dermaga, para pekerja punya lagu peringatan sendiri.", "Tiga ketukan. Dengarkan yang ketiga."],
+          ["Pilot", "Sebuah derek nyaris menimpa trem yang penuh sesak. Vespera menyalakan pendorong Lancer. Di seberang celah, seorang pemuda menahan derek itu.", "Tangannya mulai gemetar."]
+        ]
+      },
+      'fil': { genre: 'Aksyon · Dieselpunk',
+        short: "Sa himpapawid ng Gallowsmere, may narinig ang piloto ng Lancer na hindi dapat marinig sa anumang makina.",
+        slogan: "Nag-iiwan ng peklat ang kapangyarihan.", read: "Buksan ang tala", book: "Mga tala ng Gallowsmere",
+        pages: [
+          ["Ang lungsod", "Thrum ang nag-aangat sa mga tren ng palasyo, nagpapaandar sa mga bomba ng kanal at nagpapanatili sa armada sa himpapawid. Dumaraan sa kusina ng isang pamilya ang tubo nito paakyat.", "Doon mo unang maririnig ang tunog."],
+          ["Ang babala", "Una, may lasa ng bakal. Tapos, kumakanta ang bawat maluwag na dugtungan sa silid. Sa pantalan, may sarili ring awit ng babala ang mga manggagawa.", "Tatlong kumpas. Pakinggan ang pangatlo."],
+          ["Ang piloto", "Babagsak ang kreyn sa isang tram na puno ng pasahero. Pinaandar ni Vespera ang mga jet ng Lancer. Sa kabila ng puwang, may binatang bumubuhat sa kreyn.", "Nagsisimula nang manginig ang kamay niya."]
+        ]
+      }
     }
   }
 ];
@@ -322,19 +454,26 @@ window.ETS_ALTS = {
     id: ['Dave dengan rompi terang membalik sosis di panggangan, bos kentang mengacungkan stempel, dan pegawai kentang lari membawa berkas', 'Kentang berjas berbaris di halaman belakang melewati panggangan, penggoreng, dan jemuran putar', 'Peta pantai: dua jalan papan, bus, dan istana pasir', 'Peta pasar malam saat senja dengan lampu dan bianglala', 'Peta tanah merah dengan pompa bensin tua', 'Peta taman karavan saat matahari terbenam dengan sandal raksasa'],
     fil: ['Si Dave na naka-hi-vis, nagbabaligtad ng sausage sa ihawan habang may hawak na selyo ang boss na patatas at tumatakbo ang klerk na may mga papeles', 'Mga patatas na naka-suit na nagmamartsa sa bakuran, dumaraan sa mga ihawan, fryer at sampayan', 'Mapa ng dalampasigan: dalawang boardwalk, bus at kastilyong buhangin', 'Mapa ng perya sa dapit-hapon, may mga ilaw at Ferris wheel', 'Mapa ng pulang lupa, may lumang gasolinahan', 'Mapa ng caravan park sa paglubog ng araw, may higanteng tsinelas']
   },
+  'ebon-dawn': {
+    en: ['Kane and Varn in red coats and dark armour above a moonlit sea, with an antlered sea beast behind them', 'Kane and Varn fire both ways across a ruined court at night as the Pack closes in', 'Three crates wait on the court between lanterns, with moonlight on the sea', 'Kane fires into the Pack at the edge of the court', 'The two men face the Great Breakhorn as the sky starts to pale', 'Sunrise over the court as Kane stands in the Great Breakhorn’s gold ring'],
+    es: ['Kane y Varn, con abrigos rojos y armadura oscura, sobre un mar iluminado por la luna, con una bestia marina con astas detrás', 'Kane y Varn disparan a ambos lados en un patio en ruinas de noche mientras la Jauría se acerca', 'Tres cajas esperan en el patio entre faroles, con la luna sobre el mar', 'Kane dispara a la Jauría al borde del patio', 'Los dos se enfrentan al Gran Breakhorn mientras el cielo empieza a aclarar', 'Amanece sobre el patio con Kane dentro del anillo dorado del Gran Breakhorn'],
+    'pt-BR': ['Kane e Varn, de casacos vermelhos e armadura escura, sobre um mar iluminado pela lua, com uma fera marinha de galhada atrás', 'Kane e Varn atiram para os dois lados num pátio em ruínas à noite enquanto a Matilha se aproxima', 'Três caixas esperam no pátio entre lampiões, com o luar no mar', 'Kane atira na Matilha na beira do pátio', 'Os dois encaram o Grande Breakhorn enquanto o céu começa a clarear', 'O sol nasce sobre o pátio com Kane dentro do anel dourado do Grande Breakhorn'],
+    id: ['Kane dan Varn bermantel merah dan berbaju zirah gelap di atas laut bercahaya bulan, dengan monster laut bertanduk di belakang mereka', 'Kane dan Varn menembak ke dua arah di pelataran tua pada malam hari saat Kawanan mendekat', 'Tiga peti menunggu di pelataran di antara lentera, dengan cahaya bulan di laut', 'Kane menembak Kawanan di tepi pelataran', 'Keduanya menghadapi Great Breakhorn saat langit mulai terang', 'Matahari terbit di atas pelataran saat Kane berdiri di dalam cincin emas Great Breakhorn'],
+    fil: ['Sina Kane at Varn na naka-pulang amerikana at maitim na baluti sa ibabaw ng dagat na naliliwanagan ng buwan, may sungayang halimaw-dagat sa likod nila', 'Sina Kane at Varn na bumabaril sa magkabilang panig ng guhong patyo sa gabi habang papalapit ang Pack', 'Tatlong kahon ang naghihintay sa patyo sa pagitan ng mga parol, may liwanag ng buwan sa dagat', 'Pinapaputukan ni Kane ang Pack sa gilid ng patyo', 'Hinaharap ng dalawa ang Great Breakhorn habang nagsisimulang magliwanag ang langit', 'Sumisikat ang araw sa patyo habang nakatayo si Kane sa loob ng gintong singsing ng Great Breakhorn']
+  },
   'cyber-dolls': {
-    en: ['Close-up of Anya: short silver hair, one blue eye and one amber eye'],
-    es: ['Primer plano de Anya: pelo plateado corto, un ojo azul y otro ámbar'],
-    'pt-BR': ['Close de Anya: cabelo prateado curto, um olho azul e outro âmbar'],
-    id: ['Anya dari dekat: rambut perak pendek, satu mata biru dan satu kuning'],
-    fil: ['Malapitang kuha kay Anya: maikling pilak na buhok, isang matang asul at isang amber']
+    en: ['Close-up of Anya: short silver hair, one blue eye and one amber eye', "A takeaway cup with Anya written on the sleeve", "Anya in armour beneath a blue-lit arch", "Three bell signals. The last one is marked in pink."],
+    es: ['Primer plano de Anya: pelo plateado corto, un ojo azul y otro ámbar', "Un vaso de café con el nombre de Anya", "Anya con armadura bajo un arco de luz azul", "Tres campanadas. La última está marcada en rosa."],
+    'pt-BR': ['Close de Anya: cabelo prateado curto, um olho azul e outro âmbar', "Um copo de café com o nome de Anya", "Anya de armadura sob um arco de luz azul", "Três sinais de campainha. O último está marcado em rosa."],
+    id: ['Anya dari dekat: rambut perak pendek, satu mata biru dan satu kuning', "Gelas kopi bertuliskan nama Anya", "Anya berbaju zirah di bawah lengkung cahaya biru", "Tiga sinyal bel. Yang terakhir ditandai warna merah muda."],
+    fil: ['Malapitang kuha kay Anya: maikling pilak na buhok, isang matang asul at isang amber', "Basong may sulat-kamay na pangalang Anya", "Si Anya na nakasuot ng baluti sa ilalim ng arkong asul ang ilaw", "Tatlong tunog ng kampana. Kulay rosas ang huling senyas."]
   },
   'cinderwrought': {
-    en: ['A dieselpunk palace of smokestacks and spires under an orange sky, with an airship overhead'],
-    es: ['Un palacio dieselpunk de chimeneas y agujas bajo un cielo naranja, con un dirigible en lo alto'],
-    'pt-BR': ['Um palácio dieselpunk de chaminés e torres sob um céu laranja, com um dirigível no alto'],
-    id: ['Istana dieselpunk dengan cerobong dan menara di bawah langit jingga, dengan kapal udara di atas'],
-    fil: ['Palasyong dieselpunk na may mga tsimenea at tore sa ilalim ng kahel na langit, may airship sa itaas']
+    en: ['A dieselpunk palace of smokestacks and spires under an orange sky, with an airship overhead', "An airship above the smokestacks of Gallowsmere", "The needle of a brass pressure gauge points into the red", "A dockside crane tilts over a tram on the bridge"],
+    es: ['Un palacio dieselpunk de chimeneas y agujas bajo un cielo naranja, con un dirigible en lo alto', "Un dirigible sobre las chimeneas de Gallowsmere", "La aguja de un manómetro de latón está en la zona roja", "Una grúa del muelle se inclina sobre un tranvía en el puente"],
+    'pt-BR': ['Um palácio dieselpunk de chaminés e torres sob um céu laranja, com um dirigível no alto', "Um dirigível sobre as chaminés de Gallowsmere", "O ponteiro de um manômetro de latão está na faixa vermelha", "Um guindaste do cais se inclina sobre um bonde na ponte"],
+    id: ['Istana dieselpunk dengan cerobong dan menara di bawah langit jingga, dengan kapal udara di atas', "Kapal udara di atas cerobong asap Gallowsmere", "Jarum pengukur tekanan kuningan menunjuk ke zona merah", "Derek di dermaga miring di atas trem di jembatan"],
+    fil: ['Palasyong dieselpunk na may mga tsimenea at tore sa ilalim ng kahel na langit, may airship sa itaas', "Isang sasakyang panghimpapawid sa ibabaw ng mga tsimenea ng Gallowsmere", "Nasa pula ang karayom ng tansong panukat ng presyon", "Nakatagilid ang kreyn sa pantalan sa ibabaw ng isang tram sa tulay"]
   }
 };
 window.ETS_ALT = function (g, n) {

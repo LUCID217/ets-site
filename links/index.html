@@ -52,6 +52,8 @@
   @font-face { font-family: "Spuds"; src: url("/assets/fonts/barlow-condensed-bold-italic.woff2") format("woff2"); font-display: swap; }
   .lk-game.sts { --w: 206px; }
   .lk-game.sts i { font: 700 17px/1 "Spuds", "Arial Narrow", var(--sans); padding: 13px 15px; border-radius: 10px; color: #251932; background: #ffc438; border: 3px solid #251932; box-shadow: 0 0 0 2px #fffadc, 0 5px 0 2px #251932; }
+  .lk-game.ed { --w: 212px; }
+  .lk-game.ed i { font: 400 15px/1 "Fraunces", var(--serif); padding: 13px 15px; border-radius: 6px; color: #3a1206; background: linear-gradient(180deg, #ffe7b0, #f7b24e 55%, #e8743a); border: 2px solid #2a0f1c; box-shadow: 0 0 0 1.5px #f3cf88, 0 4px 0 1.5px #5a1f14; }
   .lk-more:empty { display: none; }
   /* small phones: the logo gets the full width, the button sits below it */
   @media (max-width: 380px) {
@@ -79,7 +81,8 @@
   <div class="lk-col">
     <a class="lk-head" href="/"><img class="mark" src="/assets/img/logo-96.webp" width="34" height="34" alt=""><h1>EBON TIDE STUDIOS</h1></a>
     <div class="lk-list">
-      <!-- Written out here (not built by script) so all four show at once; the script below adds the visitor's language. -->
+      <!-- Written out here (not built by script) so all five show at once; the script below adds the visitor's language. -->
+      <a class="lk-game ed" data-links-game="ebon-dawn" href="/play/ebon-dawn/"><img src="/assets/img/covers/ebon-dawn-wide.webp" width="880" height="440" alt="" fetchpriority="high"><span class="bar"><span><img class="name" src="/assets/img/logos/ebon-dawn-line.webp" width="700" height="117" alt=""><b>Ebon Dawn</b><small data-genre>Survival shooter</small></span><i data-i18n="links.free">Play free</i></span></a>
       <a class="lk-game sts" data-links-game="stop-the-spuds" href="/play/stop-the-spuds/"><img src="/assets/img/covers/stop-the-spuds-wide.webp" width="880" height="440" alt="" fetchpriority="high"><span class="bar"><span><img class="name" src="/assets/img/logos/stop-the-spuds-line.webp" width="700" height="155" alt=""><b>Stop the Spuds</b><small data-genre>Tower defence</small></span><i data-i18n="links.free">Play free</i></span></a>
       <a class="lk-game mft" data-links-game="monster-fusion-tycoon" href="/play/monster-fusion-tycoon/"><img src="/assets/img/covers/monster-fusion-wide.webp" width="880" height="440" alt="" fetchpriority="high"><span class="bar"><span><img class="name" src="/assets/img/logos/monster-fusion-tycoon-line.webp" width="700" height="80" alt=""><b>Monster Fusion Tycoon</b><small data-genre>Monster collecting</small></span><i data-i18n="links.free">Play free</i></span></a>
       <a class="lk-game or" data-links-game="orbit-rush" href="/play/orbit-rush/"><img src="/assets/img/covers/orbit-rush-wide.webp" width="880" height="440" alt=""><span class="bar"><span><img class="name" src="/assets/img/logos/orbit-rush-line.webp" width="700" height="124" alt=""><b>Orbit Rush</b><small data-genre>Arcade</small></span><i data-i18n="links.free">Play free</i></span></a>
