@@ -65,6 +65,8 @@ img { max-width: 100%; display: block; }
 .nav a { text-decoration: none; font: 600 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--mist); padding: 10px 12px; transition: color .3s; }
 .nav a:hover { color: var(--brass-hi); }
 @media (max-width: 640px) { .nav a.hide-sm { display: none; } }
+/* A phone has room for one link beside the logo and the language. Contact is in the footer of the same pages. */
+@media (max-width: 520px) { .nav a[href="/#contact"] { display: none; } }
 
 .lang { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; margin-left: 8px; border: 1px solid var(--line);
   font: 600 11px/1 var(--sans); letter-spacing: .14em; color: var(--brass-hi); cursor: pointer; border-radius: 2px; }
@@ -264,6 +266,8 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
 .lk-crew .field .s-btn { flex: 1 1 100%; }
 
 @media (max-width: 420px) { .nav a { padding: 10px 7px; letter-spacing: .14em; } .logo { gap: 9px; } .logo .wm b { font-size: 15px; letter-spacing: .18em; } .lang { margin-left: 2px; padding: 7px 9px; } }
+/* The narrowest phones (320 wide): a few pixels less round the one link, so the page never slides sideways. */
+@media (max-width: 340px) { .nav a { padding: 10px 4px; } }
 
 /* ================= GAMES (each wears its own theme) =================
  * Theme variables come from the game's `theme` in games.js:
