@@ -1406,6 +1406,12 @@ function installPacks(engine) {
     addEventListener('online', () => enqueue(Array.from(failed), true));
     const note = $('delivery');
     let messageTimer;
+    // The next two maps come while this one is played, never all 21. Whatever is
+    // already waiting keeps its place, as the map being opened may share it.
+    function ahead(map) {
+        const keys = [map + 1, map + 2].flatMap(n => routes['map' + n] || []);
+        enqueue(new Set(keys.filter(key => !queue.includes(key))), false);
+    }
     window.stsPacks = {
         first() {
             try { return localStorage.getItem('sts.played') !== '1'; }
@@ -1415,13 +1421,19 @@ function installPacks(engine) {
             if (started) return;
             started = true;
             try { localStorage.setItem('sts.played','1'); } catch {}
-            const order = ['index', 'map2', 'map3', 'album', ...Object.keys(routes)];
-            enqueue(new Set(order.flatMap(route => routes[route])), false);
+            let map = 1; // Or the last one this player opened.
+            try { map = +localStorage.getItem('sts.map') || 1; } catch {}
+            enqueue(new Set(['index', 'map' + map].flatMap(route => routes[route] || [])), false);
+            ahead(map);
         },
         need(route) {
             wanted = routes[route].filter(key => !mounted.has(key));
             expires = performance.now() + 30000;
             enqueue(wanted.slice().reverse(), true);
+            const map = +(/^map(\d+)$/.exec(route) || [])[1];
+            if (!map) return;
+            try { localStorage.setItem('sts.map', map); } catch {}
+            ahead(map);
         },
         next() {
             if (!wanted.length) {
