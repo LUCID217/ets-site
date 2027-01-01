@@ -374,7 +374,7 @@ body.ss-load-failed { touch-action: auto; }
 			</section>
 		</div>
 
-		<script src="build/ss-0c73439879.js" defer></script>
+		<script src="build/ss-bb52d40a3d.js" defer></script>
 		<script>
 // The cover shows one story panel per actual load. Once Godot signals ready,
 // Continue can dismiss it immediately and the cover soon closes on its own.
@@ -470,6 +470,10 @@ window.ssSplit = (function () {
 			if (m.at > from.at) out.push(line(m.name, from, m));
 			from = m;
 		}
+		// Asked for, first byte, last byte (seconds from the start of the visit)
+		const page = performance.getEntriesByType('navigation')[0];
+		const short = (n) => (/programs/.test(n) ? 'list' : /\.wasm/.test(n) ? 'engine' : /\.pck/.test(n) ? 'pack' : 'script');
+		if (page) out.push('files: page ' + s(page.responseStart) + '-' + s(page.responseEnd) + files.filter((r) => !/audio/.test(r.name)).map((r) => ' · ' + short(r.name) + ' ' + s(r.startTime) + '-' + s(r.responseStart) + '-' + s(r.responseEnd)).join(''));
 		const read = marks.find((m) => m.name === 'run read');
 		if (looks.length) out.push('drawn in ' + looks.length + ' looks: ' + looks.map((t, i) => s(t - (i ? looks[i - 1] : read ? read.at : t))).join(', '));
 		const p = (window.ssPrograms && window.ssPrograms.stats) || {};
@@ -1231,15 +1235,18 @@ window.ssPrograms = (function () {
 		// programs are built. on(share built) is called on the way.
 		api.hold = (on) => {
 			const all = wanted.length, from = performance.now();
-			// Without that extension the only way to know is to stand and wait: one a time
-			const built = (e) => e.program && (gl.isContextLost() || real.getProgramParameter(e.program, together ? COMPLETE : gl.LINK_STATUS) !== false);
+			// Without that extension (a Galaxy S24 in Chrome) the only way to know is to stand
+			// and wait. Each is quick then, so as many as fit in a slice of the page's time.
+			// Any answer means it is done, also that the card refused it: Godot builds that one itself.
+			const built = (e) => e.program && (gl.isContextLost() || real.getProgramParameter(e.program, together ? COMPLETE : gl.LINK_STATUS) !== false || !together);
 			const look = () => {
-				let asked = 0;
-				wanted = wanted.filter((e) => (!together && asked++) || !built(e));
+				const until = performance.now() + 2 * SLICE_MS;
+				if (together) wanted = wanted.filter((e) => !built(e));
+				else while (wanted.length && performance.now() < until && built(wanted[0])) wanted.shift();
 				if (wanted.length && performance.now() - from < WAIT_MS) {
 					held = held || [];
 					on(1 - wanted.length / all);
-					setTimeout(look, 30);
+					setTimeout(look, together ? 15 : 0);
 					return;
 				}
 				const go = held || [];
@@ -1608,11 +1615,11 @@ function installChambers(engine) {
     };
 }
 
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-0c73439879","experimentalVK":false,"fileSizes":{"build/ss-0c73439879.pck":5379452,"build/ss-0c73439879.wasm":21966551},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"build/ss-bb52d40a3d","experimentalVK":false,"fileSizes":{"build/ss-bb52d40a3d.pck":5379452,"build/ss-bb52d40a3d.wasm":21968013},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 // Filled in by tools/start/build.py. null: the engine comes whole, and Godot
 // builds its graphics programs itself.
-const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-7b747ec115a6ef08.wasm", 7905989], ["build/engine-5d55d875f297ace2.wasm", 7940298], ["build/engine-24fff4dc7f6cc43f.wasm", 4762492]]};
+const ENGINE_PARTS = {"gate": 86552, "parts": [["build/engine-06f65266dbdff650.wasm", 7905904], ["build/engine-7fc1598712a19ae4.wasm", 7939526], ["build/engine-76951ce15c5b77f8.wasm", 4761596]]};
 const PROGRAMS = "build/programs-f6581a210f8eb1f9.json";
 
 // The engine and the first pack (sizes: file -> bytes) download through this.
