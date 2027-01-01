@@ -100,7 +100,7 @@ test('?notrack=1 on the site or on a game turns it off', () => {
 
 // The two functions, with a drawer in place of Netlify's store.
 async function load(file, stores) {
-  globalThis.__store = ({ name }) => { const m = stores[name] ||= {}; return { get: async k => m[k] && structuredClone(m[k]), setJSON: async (k, v) => { m[k] = v; }, list: async () => ({ blobs: Object.keys(m).map(key => ({ key })) }) }; };
+  globalThis.__store = ({ name }) => { const m = stores[name] ||= {}; return { get: async k => m[k] && structuredClone(m[k]), getWithMetadata: async k => m[k] ? { data: structuredClone(m[k]), etag: JSON.stringify(m[k]) } : null, setJSON: async (k, v, o = {}) => { const modified = o.onlyIfNew ? !m[k] : o.onlyIfMatch === JSON.stringify(m[k]); if (modified) m[k] = v; return { modified }; }, list: async () => ({ blobs: Object.keys(m).map(key => ({ key })) }) }; };
   const src = read(`netlify/functions/${file}.mjs`).replace("import { getStore } from '@netlify/blobs';", 'const getStore = globalThis.__store;').replace("'./shared.mjs'", `'${new URL('netlify/functions/shared.mjs', root)}'`);
   return (await import('data:text/javascript,' + encodeURIComponent(src) + `//${Math.random()}`)).default;
 }

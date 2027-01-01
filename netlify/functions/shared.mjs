@@ -29,6 +29,32 @@ export function cleanGame(g) {
   return String(g || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32);
 }
 export function today() { return new Date().toISOString().slice(0, 10); }
+
+// Adds one to each key in a day's totals and loses nobody when players arrive together. A write only lands if nobody else
+// wrote since it was read (Blobs' onlyIfMatch). If somebody did, it tries one of that day's spare drawers, d/<day>.<n>, so a
+// busy minute spreads out by itself and a quiet day stays one drawer. If even that keeps clashing, the hit gets a drawer of
+// its own. /api/stats adds the drawers up (dayOf, addUp).
+export const MAX_KEYS = 3000;
+const DRAWERS = 32, TRIES = 8;
+export async function addOne(store, day, keys, random = Math.random) {
+  let at = 'd/' + day;
+  for (let i = 0; i < TRIES; i++) {
+    const was = await store.getWithMetadata(at, { type: 'json' });
+    const counts = (was && was.data) || {};
+    for (const k of keys) if (counts[k] != null || Object.keys(counts).length < MAX_KEYS) counts[k] = (counts[k] || 0) + 1;
+    const { modified } = await store.setJSON(at, counts, was ? { onlyIfMatch: was.etag } : { onlyIfNew: true });
+    if (modified) return at;
+    at = 'd/' + day + '.' + Math.floor(random() * DRAWERS);
+  }
+  at = 'd/' + day + '.x' + crypto.randomUUID();
+  await store.setJSON(at, Object.fromEntries(keys.map(k => [k, 1])), { onlyIfNew: true });
+  return at;
+}
+export const dayOf = key => key.slice(2, 12);
+export function addUp(total, more) {
+  for (const k in more) total[k] = (total[k] || 0) + more[k];
+  return total;
+}
 // The games live on their own Netlify sites (ets-*.netlify.app) and report here too.
 export function cors(req) {
   const o = (req && req.headers.get('origin')) || '';
