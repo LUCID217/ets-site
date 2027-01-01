@@ -35,14 +35,15 @@ export class Counter extends DurableObject {
   }
 }
 const FORMS_A_DAY = 300;
-const counter = env => env.COUNTER.get(env.COUNTER.idFromName('site'));
+// A test copy (workers.dev) counts into a store of its own, so a test never lands in the real totals.
+const counter = (env, url) => env.COUNTER.get(env.COUNTER.idFromName(url.hostname.endsWith('.workers.dev') ? 'test' : 'site'));
 const reply = (body, status, more) => new Response(body, { status, headers: { ...SAFETY, 'cache-control': 'no-store', 'x-robots-tag': 'noindex', ...more } });
 const json = (data, more) => reply(JSON.stringify(data), 200, { 'content-type': 'application/json', ...more });
 const ipOf = req => req.headers.get('cf-connecting-ip') || '';
 // The address is only used as the limit's name, which Cloudflare forgets within a minute or two. Never stored.
 const allowed = async (limit, req) => !limit || (await limit.limit({ key: ipOf(req) || 'none' })).success;
 
-async function hit(req, env) {
+async function hit(req, env, url) {
   if (req.method === 'OPTIONS') return reply(null, 204, { ...cors(req), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' });
   if (req.method !== 'POST') return reply('POST only', 405);
   if (isBotHit(req.headers.get('user-agent'), ipOf(req))) return reply(null, 204, cors(req));
@@ -52,14 +53,14 @@ async function hit(req, env) {
   try { body = JSON.parse(await req.text() || '{}'); } catch (e) { return reply('bad json', 400); }
   const keys = eventKeys(body, cleanCountry(req.cf && req.cf.country));
   if (keys.error) return reply(keys.error, 400);
-  await counter(env).add(keys.player ? playDay(body.day) : today(), keys.names);
+  await counter(env, url).add(keys.player ? playDay(body.day) : today(), keys.names);
   return reply(null, 204, cors(req));
 }
 
 async function stats(url, env) {
   const n = Math.min(Math.max(parseInt(url.searchParams.get('days') || '30', 10) || 30, 1), 400);
   const since = new Date(Date.now() - (n - 1) * 864e5).toISOString().slice(0, 10);
-  const days = await counter(env).since(since);
+  const days = await counter(env, url).since(since);
   for (const d in old.days) if (d >= since) addUp(days[d] ||= {}, old.days[d]);
   return json({ since, days: Object.fromEntries(Object.entries(days).sort(([a], [b]) => a < b ? -1 : 1)) });
 }
@@ -78,7 +79,7 @@ async function form(req, env, url) {
   if (!mail) return reply(sorry, 400, html);
   try {
     if (!env.FORM_TO) throw new Error('FORM_TO is not set');
-    if (!await counter(env).form(today(), FORMS_A_DAY)) return reply(sorry, 429, html);
+    if (!await counter(env, url).form(today(), FORMS_A_DAY)) return reply(sorry, 429, html);
     await env.EMAIL.send({ to: env.FORM_TO, from: { email: 'website@ebontidestudios.com', name: 'Ebon Tide website' }, replyTo: mail.email, subject: mail.subject, text: mail.text });
   } catch (e) {
     console.error('form not sent', e && (e.code || e.message));   // never the message itself
@@ -140,7 +141,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     switch (url.pathname) {
-      case '/api/hit': return hit(req, env);
+      case '/api/hit': return hit(req, env, url);
       case '/api/stats': return stats(url, env);
       case '/api/geo': { const c = cleanCountry(req.cf && req.cf.country); return json({ country: c === 'XX' ? '' : c }, cors(req)); }
       case '/api/form': return form(req, env, url);

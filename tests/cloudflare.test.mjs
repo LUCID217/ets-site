@@ -83,3 +83,10 @@ test('a phone asking for part of a film gets that part', () => {
   assert.deepEqual(rangeOf('bytes=-10', 100), [90, 99]); assert.deepEqual(rangeOf('bytes=5-900', 100), [5, 99]);
   assert.equal(rangeOf('bytes=100-', 100), 'none'); for (const h of ['', 'bytes=-', 'bytes=5-2', 'bytes=0-1,4-5', 'x']) assert.equal(rangeOf(h, 100), null);
 });
+
+test('the privacy pages name the right host in all five languages', () => {
+  const was = read('assets/i18n.js'), now = fs.readFileSync(path.join(out, 'assets/i18n.js'), 'utf8');
+  assert.equal(now.match(/inbox|nuestro correo nuestro|nosso e-mail pela|email kami oleh|email namin ng/g).length, 5);
+  assert.equal(now.split('\n').length, was.split('\n').length);
+  for (const f of ['assets/i18n.js', 'privacy/index.html', 'privacy/monster-fusion-tycoon.html', 'privacy/orbit-rush.html']) assert.doesNotMatch(fs.readFileSync(path.join(out, f), 'utf8'), /Netlify/, f);
+});

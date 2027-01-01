@@ -48,6 +48,18 @@ const POSTS = [[/\baction="\/thanks\.html"/g, 'action="/api/form"'], ["fetch('/'
   ['fetch(CONFIG.CREW_SITE+"/",{method:"POST"', 'fetch(CONFIG.CREW_SITE+"/api/form",{method:"POST"']];
 export const forms = text => POSTS.reduce((t, [a, b]) => t.replaceAll(a, b), text);
 
+// The privacy pages name who serves the site and where a form goes. On Cloudflare that is Cloudflare, and the studio's own inbox.
+const HOST = [
+  ['stored by our website host, Netlify, Inc., which may process', 'sent to our inbox by our website host, Cloudflare, Inc., and kept there by our email provider, Google. Both may process'],
+  ['los guarda nuestro proveedor de hosting, Netlify, Inc., que puede procesar', 'los envía a nuestro correo nuestro proveedor de hosting, Cloudflare, Inc., y los guarda allí Google, nuestro proveedor de correo. Ambos pueden procesar'],
+  ['são armazenados pela nossa hospedagem, Netlify, Inc., que pode processar', 'são enviados ao nosso e-mail pela nossa hospedagem, Cloudflare, Inc., e guardados lá pelo Google, nosso provedor de e-mail. Ambos podem processar'],
+  ['disimpan oleh penyedia hosting kami, Netlify, Inc., yang mungkin memproses', 'dikirim ke email kami oleh penyedia hosting kami, Cloudflare, Inc., dan disimpan di sana oleh Google, penyedia email kami. Keduanya mungkin memproses'],
+  ['itinatago ng aming website host, ang Netlify, Inc., na maaaring magproseso', 'ipinapadala sa email namin ng aming website host, ang Cloudflare, Inc., at itinatago roon ng Google, ang aming email provider. Maaaring magproseso ang dalawa'],
+  ['Netlify', 'Cloudflare']
+];
+const named = /^(privacy\/.*\.html|assets\/i18n\.js)$/;
+export const host = (rel, text) => named.test(rel) ? HOST.reduce((t, [a, b]) => t.replaceAll(a, b), text) : text;
+
 export function build(root = ROOT, out = OUT) {
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const hide = privateRules(read('_redirects'));
@@ -59,7 +71,7 @@ export function build(root = ROOT, out = OUT) {
     if (s.isDirectory()) { for (const f of fs.readdirSync(from)) copy(rel + '/' + f); return; }
     if (s.size > MAX_FILE) throw new Error(rel + ' is ' + s.size + ' bytes; Cloudflare takes files up to ' + MAX_FILE);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    const text = /\.(html|js)$/.test(rel) && !/\/build\//.test(rel) ? fs.readFileSync(from, 'utf8') : null, changed = text && forms(text);
+    const text = /\.(html|js)$/.test(rel) && !/\/build\//.test(rel) ? fs.readFileSync(from, 'utf8') : null, changed = text && host(rel, forms(text));
     if (text !== changed) { posts.push(rel); fs.writeFileSync(to, changed); } else fs.copyFileSync(from, to);
     if (/\.(mp4|m4a|mp3)$/.test(rel)) sizes['/' + rel] = s.size;
     count++; bytes += s.size;
