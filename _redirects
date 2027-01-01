@@ -37,6 +37,8 @@
 # Working notes and tools that live in this repo but aren't part of the site: "page not found" for everyone.
 # The ! matters: without it Netlify serves the real file first. tests/private-files.test.mjs keeps this list complete.
 /_briefs/*        /404.html  404!
+/cloudflare/*     /404.html  404!
+/wrangler.jsonc   /404.html  404!
 /README.md        /404.html  404!
 /WEEKLY.md        /404.html  404!
 /media/README.txt /404.html  404!

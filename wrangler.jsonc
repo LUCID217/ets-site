@@ -1,0 +1,37 @@
+// The Cloudflare copy of the site (cloudflare/README.md). Netlify never reads this file.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "ebon-tide-site",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node cloudflare/build.mjs" },
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./.cloudflare-site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Files are sent without running any code, which is free and has no daily limit. Code runs only for these.
+    "run_worker_first": [
+      "/api/*",
+      "/play/solar-surfer/build/ss-*",
+      "/play/solar-surfer/build/engine-*",
+      "/play/stop-the-spuds/build/sts-*",
+      "/media/*.mp4",
+      "/media/*.m4a",
+      "/play/*.mp3"
+    ]
+  },
+  // The visit counter: one small store that adds one at a time, so nobody is lost when players arrive together.
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }],
+  // The same ceiling as on Netlify for hits. Forms are far rarer, so theirs is far lower.
+  "ratelimits": [
+    { "name": "HIT_LIMIT", "namespace_id": "4101", "simple": { "limit": 300, "period": 60 } },
+    { "name": "FORM_LIMIT", "namespace_id": "4102", "simple": { "limit": 5, "period": 60 } }
+  ],
+  // Form messages go to the studio's inbox. The inbox address is the secret FORM_TO, set in Cloudflare, never here.
+  "send_email": [{ "name": "EMAIL" }],
+  "observability": { "enabled": true }
+}
