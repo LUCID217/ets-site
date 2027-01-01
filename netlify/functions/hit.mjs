@@ -1,12 +1,11 @@
 // POST /api/hit  {e: 'visit'|'play'|'signup'|'ask'|'join'|'skip', ref, lang, game}
 // game is the game id for plays, or where an email signup came from (orbit-rush, site, links).
-// {e: 'new'|'back', game, day, all?: 'new'|'back'}  one player's first five seconds in a game that day; all is there when
-// it is their first game of the day, so a player of three games is still one player.
+// {e: 'new'|'back', game, day, by: 'play', all?: 'new'|'back'}  one player starting to play a game that day; all is there
+// when it is their first game of the day, so a player of three games is still one player. Without by: 'play' it comes from
+// the first version, which counted five seconds on the page; the two are kept apart (the second part of the key).
 // Adds one to today's totals. Stores nothing about the visitor.
 import { getStore } from '@netlify/blobs';
-import { EVENTS, PLAYERS, storeName, playDay, cleanRef, cleanCountry, cleanGame, today, isBotHit, cors } from './shared.mjs';
-
-const MAX_KEYS_PER_DAY = 3000;
+import { EVENTS, PLAYERS, storeName, playDay, cleanRef, cleanCountry, cleanGame, today, addOne, isBotHit, cors } from './shared.mjs';
 
 export default async (req, context) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(req), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
@@ -26,19 +25,15 @@ export default async (req, context) => {
   const game = cleanGame(body.game);
   const lang = String(body.lang || '').replace(/[^a-zA-Z-]/g, '').slice(0, 6) || '-';
   if (players && !game) return new Response('no game', { status: 400 });
-  // Players are kept without source, country or language: only the game.
-  const keys = players ? [[e, game]].concat(PLAYERS.includes(body.all) ? [[body.all, 'all']] : []).map(([k, g]) => [k, '-', '-', '-', g].join('|'))
+  // Players are kept without source, country or language: only the game, and how they were counted.
+  const keys = players ? [[e, game]].concat(PLAYERS.includes(body.all) ? [[body.all, 'all']] : []).map(([k, g]) => [k, body.by === 'play' ? 'play' : '-', '-', '-', g].join('|'))
     : [[e, ref, country, lang, game || '-'].join('|')];
 
   const store = getStore({ name: storeName(req.url), consistency: 'strong' });
-  const day = 'd/' + (players ? playDay(body.day) : today());
-  const counts = (await store.get(day, { type: 'json' })) || {};
-  for (const key of keys) {
-    if (counts[key] == null && Object.keys(counts).length >= MAX_KEYS_PER_DAY) return new Response(null, { status: 204 });
-    counts[key] = (counts[key] || 0) + 1;
-  }
-  await store.setJSON(day, counts);
+  await addOne(store, players ? playDay(body.day) : today(), keys);
   return new Response(null, { status: 204, headers: { 'cache-control': 'no-store', ...cors(req) } });
 };
 
-export const config = { path: '/api/hit' };
+// Netlify turns away an address that sends more than this in a minute. An opening sends 2 or 3 hits, and a whole phone
+// network can share one address, so it sits well above what a busy clip brings.
+export const config = { path: '/api/hit', rateLimit: { windowLimit: 300, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

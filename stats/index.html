@@ -42,7 +42,8 @@
   </div>
   <div class="tiles" id="tiles"></div>
   <h2>Players per day</h2>
-  <p class="note"><b>Returning</b> is someone who had played on an earlier day, <b>new</b> is someone's first day. Each counts once a day, five seconds after the game’s page has loaded, however they got there. <b>All games</b> counts a person once even if they play three. A second device, a private window or cleared browser data looks like someone new. iPhones clear it by themselves after about a week away, so the real returning number is a little higher.</p>
+  <p class="note"><b>Returning</b> is someone who had played on an earlier day, <b>new</b> is someone's first day. Each counts once a day, when they start to play, however they got there. Opening the page isn’t enough. <b>All games</b> counts a person once even if they play three. A second device, a private window or cleared browser data looks like someone new. iPhones clear it by themselves after about a week away, so the real returning number is a little higher.</p>
+  <p class="note" id="changed" hidden></p>
   <div class="tiles" id="players"></div>
   <div class="scroll"><table id="byPlayers"></table></div>
   <h2>Email list</h2>
@@ -71,12 +72,12 @@
   function add(map, k, e, n) { (map[k] = map[k] || blank())[e] += n; }
 
   function render(data) {
-    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, tot = blank();
+    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, how = { play: [], page: [] }, tot = blank();
     Object.keys(data.days).forEach(function (d) {
       var c = data.days[d];
       Object.keys(c).forEach(function (k) {
         var p = k.split('|'), e = p[0], ref = p[1], cc = p[2], n = c[k];
-        if (e === 'new' || e === 'back') { var g = p[4], row = who[d] = who[d] || {}; (row[g] = row[g] || { back: 0, 'new': 0 })[e] += n; return; }
+        if (e === 'new' || e === 'back') { how[ref === 'play' ? 'play' : 'page'].push(d); var g = p[4], row = who[d] = who[d] || {}; (row[g] = row[g] || { back: 0, 'new': 0 })[e] += n; return; }
         if (!(e in tot)) return;
         if (e === 'ask' || e === 'join' || e === 'skip') { tot[e] += n; add(crew, p[4] || '-', e, n); add(day, d, e, n); return; }
         tot[e] += n; add(src, ref, e, n); add(ctry, cc, e, n); add(day, d, e, n);
@@ -88,6 +89,7 @@
     document.getElementById('tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
 
     players(who);
+    changed(how);
     var WHERE = { 'orbit-rush': 'Orbit Rush (in game)', site: 'Site footer', links: '/links page' };
     var ws = Object.keys(crew).sort(function (a, b) { return crew[b].join - crew[a].join; });
     table('byCrew', ['Joined from', 'Shown', 'Joined', 'Closed', 'Join rate'], ws.map(function (w) {
@@ -111,6 +113,12 @@
   }
   var GAMES = [['orbit-rush', 'Orbit Rush'], ['monster-fusion-tycoon', 'Monster Fusion'], ['solar-surfer', 'Solar Surfer'], ['stop-the-spuds', 'Stop the Spuds'], ['ebon-dawn', 'Ebon Dawn']];
   function ymd(back) { var t = new Date(); t.setDate(t.getDate() - back); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+  // Until the week of 8 January 2027 someone counted after five seconds on the page, playing or not. Say where the two meet.
+  function changed(how) {
+    var el = document.getElementById('changed'), from = how.play.sort()[0];
+    el.hidden = !how.page.length || !from;
+    el.innerHTML = el.hidden ? '' : 'The count changed on <b>' + esc(from) + '</b>. Before that day it took five seconds on the page, playing or not, so those numbers run higher. Don’t compare the two.';
+  }
   function players(who) {
     var ds = Object.keys(who).sort().reverse(), none = { back: 0, 'new': 0 };
     function all(d) { return (who[d] || {}).all || none; }
