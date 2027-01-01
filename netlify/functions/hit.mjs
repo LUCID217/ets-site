@@ -1,7 +1,8 @@
 // POST /api/hit  {e: 'visit'|'play'|'signup'|'ask'|'join'|'skip', ref, lang, game}
 // game is the game id for plays, or where an email signup came from (orbit-rush, site, links).
-// {e: 'new'|'back', game, day, all?: 'new'|'back'}  one player's first five seconds in a game that day; all is there when
-// it is their first game of the day, so a player of three games is still one player.
+// {e: 'new'|'back', game, day, by: 'play', all?: 'new'|'back'}  one player starting to play a game that day; all is there
+// when it is their first game of the day, so a player of three games is still one player. Without by: 'play' it comes from
+// the first version, which counted five seconds on the page; the two are kept apart (the second part of the key).
 // Adds one to today's totals. Stores nothing about the visitor.
 import { getStore } from '@netlify/blobs';
 import { EVENTS, PLAYERS, storeName, playDay, cleanRef, cleanCountry, cleanGame, today, addOne, isBotHit, cors } from './shared.mjs';
@@ -24,8 +25,8 @@ export default async (req, context) => {
   const game = cleanGame(body.game);
   const lang = String(body.lang || '').replace(/[^a-zA-Z-]/g, '').slice(0, 6) || '-';
   if (players && !game) return new Response('no game', { status: 400 });
-  // Players are kept without source, country or language: only the game.
-  const keys = players ? [[e, game]].concat(PLAYERS.includes(body.all) ? [[body.all, 'all']] : []).map(([k, g]) => [k, '-', '-', '-', g].join('|'))
+  // Players are kept without source, country or language: only the game, and how they were counted.
+  const keys = players ? [[e, game]].concat(PLAYERS.includes(body.all) ? [[body.all, 'all']] : []).map(([k, g]) => [k, body.by === 'play' ? 'play' : '-', '-', '-', g].join('|'))
     : [[e, ref, country, lang, game || '-'].join('|')];
 
   const store = getStore({ name: storeName(req.url), consistency: 'strong' });
