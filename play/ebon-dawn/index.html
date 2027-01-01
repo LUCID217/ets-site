@@ -4482,8 +4482,12 @@ function openBoard(r,result,sequence,stamp,cue,strike,reduced,announce,classify)
 }
 
 // Operator service numbers. Keep the issued pair with the record.
-const serviceNumbers=['D-0511','D-0407']
-function serviceId(r,i){return r.ids?.[i]||serviceNumbers[i]}
+const serviceNumbers=['D-0511','D-2206']
+function serviceId(r,i){
+ // Show Varn's corrected number on earlier reports without rewriting the archive.
+ const saved=r.ids?.[i]
+ return i===1&&saved==='D-0407'?serviceNumbers[1]:saved||serviceNumbers[i]
+}
 function official(r,text){
  text=text.replace(/William Kane/g,'Kane').replace(/Edward (Varn|Byrne)/g,'Varn')
  const id=i=>serviceId(r,i)
