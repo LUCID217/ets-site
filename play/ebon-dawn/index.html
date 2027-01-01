@@ -4185,7 +4185,8 @@ function briefing(){fieldGuide()}
 function watchSwipe(node,onMove,onRelease){
  let drag=null,block=false
  node.onpointerdown=e=>{
-  if(drag||e.button!==0||!e.isPrimary)return
+  // A new first finger means the last one has gone, heard or not.
+  if(e.button!==0||!e.isPrimary)return
   block=false
   drag={x:e.clientX,y:e.clientY,id:e.pointerId,from:e.target}
  }
@@ -5099,7 +5100,7 @@ function armIssues(){
   gate=null
  })
 }
-window.addEventListener('pointerdown',e=>contacts.add(e.pointerId),true)
+window.addEventListener('pointerdown',e=>{if(e.isPrimary)contacts.clear();contacts.add(e.pointerId)},true)
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
  contacts.delete(e.pointerId);armIssues()
 },true)
@@ -5139,11 +5140,13 @@ function pos(e){
  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
 }
 function beginDrag(e){
- if(mode!=='play'||pointer||e.button!==0)return
+ // A first finger cannot land while another is still down. If the stick is
+ // still held when one does, its release never reached us, so this one leads.
+ if(mode!=='play'||pointer&&!e.isPrimary||e.button!==0)return
  e.preventDefault()
  c.setPointerCapture(e.pointerId)
  let a=pos(e)
- pointer={...a,id:e.pointerId,a:a.x,b:a.y}
+ pointer={...a,id:e.pointerId,touch:e.pointerType==='touch',a:a.x,b:a.y}
 }
 c.onpointerdown=beginDrag
 beltButtons.forEach((b,i)=>{
@@ -5157,6 +5160,11 @@ beltButtons.forEach((b,i)=>{
 })
 c.onpointermove=e=>{if(pointer?.id!==e.pointerId)return;let a=pos(e),dx=a.x-pointer.a,dy=a.y-pointer.b,d=len(dx,dy);if(d>51){pointer.a=a.x-dx/d*51;pointer.b=a.y-dy/d*51}Object.assign(pointer,a)}
 c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{if(e.pointerId===pointer?.id)pointer=null}
+// Let go even when the court itself never hears it: the finger lifted over
+// something else, the browser took the touch, or the button came up elsewhere.
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{if(e.pointerId===pointer?.id)pointer=null},true)
+for(const type of ['touchend','touchcancel'])window.addEventListener(type,e=>{if(pointer?.touch&&!e.touches.length)pointer=null},{capture:true,passive:true})
+window.addEventListener('pointermove',e=>{if(e.pointerId===pointer?.id&&e.buttons===0)pointer=null},true)
 window.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if((k==='escape'||k==='p')&&!e.repeat){if(mode==='confirm')$('cancelLeave').click();else if(mode==='pause')resume();else if(['archive','equip'].includes(mode))menu();else pause()}
