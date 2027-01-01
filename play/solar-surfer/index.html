@@ -1506,12 +1506,6 @@ function installChambers(engine) {
             for (const key of new Set(['menu', 'crew_' + rider, 'vessel_' + board,
                 'crew_korr', 'title', 'market', 'coin', 'mark', ...Object.keys(packs)])) request(key);
             window.ssLoad.prepareStory();
-            const tracks = JSON.parse(trackList);
-            for (let i = 1; i < tracks.length; ++i) {
-                const url = 'music/' + tracks[(trackIndex + i) % tracks.length];
-                jobs.set(url, [url]);
-                request(url);
-            }
         },
         need(key, label) {
             message(label);
@@ -1577,6 +1571,13 @@ function installChambers(engine) {
         if (document.hidden) decks.forEach(d => d.pause());
         else resume();
     });
+    // The song plays while it downloads, and most players never skip it. Someone who
+    // does gets one song ahead, never all six: they are 30 MB together.
+    function readyNext() {
+        const tracks = JSON.parse(trackList), url = 'music/' + tracks[(trackIndex + 1) % tracks.length];
+        jobs.set(url, [url]);
+        request(url);
+    }
     window.ssMusic = {
         init(list, index) { trackList = list; trackIndex = index; },
         volume(value) { volume = Math.max(0, Math.min(1, value)); decks.forEach(d => gain(d, d.level)); },
@@ -1602,13 +1603,18 @@ function installChambers(engine) {
             if (current) gain(current, 1);
             gain(d, 0);
             d.file = file;
+            const skipped = !!current;
             d.onplaying = () => {
                 if (pending !== d || !wanted) return;
                 pending = null;
                 current = d;
                 fade(d, seconds);
+                if (skipped) readyNext();
             };
-            if (current && !songs.has(file)) message('Music');
+            // The old song plays on until the new one starts. Say so only if that takes a moment.
+            if (skipped && !songs.has(file)) setTimeout(() => { if (pending === d && wanted) message('Music'); }, 800);
+            const waiting = queue.indexOf(file);
+            if (waiting >= 0) queue.splice(waiting, 1);  // it streams now, so don't fetch it twice
             d.src = songs.get(file) || file;
             resume();
         }
