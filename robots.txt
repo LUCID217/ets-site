@@ -1,3 +1,13 @@
 User-agent: *
 Disallow: /stats/
 Disallow: /api/
+
+# The games' engine, art and music: tens of megabytes that no search result shows. The game pages themselves stay open.
+Disallow: /play/solar-surfer/build/
+Disallow: /play/solar-surfer/music/
+Disallow: /play/solar-surfer/story/
+Disallow: /play/stop-the-spuds/build/
+Disallow: /play/ebon-dawn/build/
+Allow: /play/monster-fusion-tycoon/assets/app/
+Disallow: /play/monster-fusion-tycoon/assets/
+Disallow: /play/orbit-rush/assets/
