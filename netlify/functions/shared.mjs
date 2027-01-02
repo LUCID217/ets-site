@@ -5,6 +5,9 @@
 export const EVENTS = ['visit', 'play', 'signup', 'ask', 'join', 'skip'];
 // new / back are players per day (tools/players.js): the first day someone opened a game, or a later one.
 export const PLAYERS = ['new', 'back'];
+// open is a game's page being opened, played or not (tools/players.js). It is never a player. Its link is the one this
+// visit came by, and who says whether that browser had played before.
+export const OPEN = 'open';
 // Which link first brought a player, and how long ago they first played: [ref, days]. Days are kept whole for the first
 // week, then in spans, so a day's totals stay small and nobody stands out. -1 is a save from before players were counted.
 export const AGES = ['d0', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8-14', 'd15-30', 'd31+', 'before'];

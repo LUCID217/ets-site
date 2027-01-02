@@ -15,21 +15,23 @@ const METHODS = { getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; }
 const drawer = (o = {}) => Object.assign(Object.create(METHODS), o);
 // One page opening. go(ms) lets time pass; load() is the page finishing its load.
 // begin() is the game being played, the way each game's own page shows it.
-function open(store, { game = 'orbit-rush', at = '2027-01-10T20:00:00', search = '', beacon = () => true, online = true, seen = 'visible', referrer = '' } = {}) {
-  const body = new Set(), start = new Set(), hud = { hidden: true };
-  let now = 0, today = new Date(at).getTime(); const hits = [], timers = [], on = {};
+function open(store, { game = 'orbit-rush', at = '2027-01-10T20:00:00', search = '', beacon = () => true, online = true, seen = 'visible', referrer = '', visit = drawer() } = {}) {
+  // Openings are kept apart from players; visit is the browser tab's own storage.
+  const body = new Set(), start = new Set(), hud = { hidden: true }, turn = { style: { display: 'none' } };
+  let now = 0, today = new Date(at).getTime(); const hits = [], opens = [], timers = [], on = {};
   class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [today + now])); } static now() { return today + now; } }
   const add = (t, f) => { (on[t] ||= []).push(f); };
-  const document = { referrer, visibilityState: seen, readyState: 'loading', addEventListener: add, body: { classList: { contains: c => body.has(c) } }, getElementById: id => ({ hud, start: { classList: { contains: c => start.has(c) } } })[id] || null };
-  const window = { location: { pathname: `/play/${game}/`, search, hostname: 'ebontidestudios.com' }, document, addEventListener: add, setTimeout: (f, ms) => timers.push([now + ms, f]),
-    navigator: { onLine: online, sendBeacon: (u, b) => { assert.equal(u, '/api/hit'); const ok = beacon(); if (ok) hits.push(JSON.parse(b)); return ok; } } };
+  const document = { referrer, visibilityState: seen, readyState: 'loading', addEventListener: add, body: { classList: { contains: c => body.has(c) } }, getElementById: id => ({ hud, turn, start: { classList: { contains: c => start.has(c) } } })[id] || null };
+  const window = { location: { pathname: `/play/${game}/`, search, hostname: 'ebontidestudios.com' }, document, sessionStorage: visit, addEventListener: add, setTimeout: (f, ms) => timers.push([now + ms, f]),
+    navigator: { onLine: online, sendBeacon: (u, b) => { assert.equal(u, '/api/hit'); const ok = beacon(), h = JSON.parse(b); if (ok) (h.e === 'open' ? opens : hits).push(h); return ok; } } };
   if (typeof store === 'function') Object.defineProperty(window, 'localStorage', { get: store }); else window.localStorage = store;
   vm.runInNewContext(code, { window, document, Date: FakeDate, URLSearchParams, URL });
   const go = ms => { const end = now + ms; for (;;) { timers.sort((a, b) => a[0] - b[0]); if (!timers.length || timers[0][0] > end) break; const t = timers.shift(); now = t[0]; t[1](); } now = end; };
-  const touch = () => (on.pointerdown || []).forEach(f => f());
+  const touch = (ev = {}) => (on.pointerdown || []).forEach(f => f(ev)), key = ev => (on.keydown || []).forEach(f => f(ev));
+  const leave = () => { document.visibilityState = 'hidden'; (on.visibilitychange || []).forEach(f => f()); (on.pagehide || []).forEach(f => f()); };
   const ready = () => { start.add('gone'); window.stsLoadMs = 900; window.ssLoad = { gone: () => true }; };   // the game is up, nobody has done anything yet
-  const begin = () => { ready(); touch(); body.add('inrun'); hud.hidden = false; window.ssRuns = 1; };
-  return { hits, go, timers, document, window, touch, ready, begin, body, load() { document.readyState = 'complete'; (on.load || []).forEach(f => f()); }, wake(day) { today = new Date(day).getTime() - now; (on.visibilitychange || []).forEach(f => f()); }, on };
+  const begin = () => { ready(); window.ssRuns = 1; touch(); body.add('inrun'); hud.hidden = false; };
+  return { hits, opens, turn, key, leave, go, timers, document, window, touch, ready, begin, body, load() { document.readyState = 'complete'; (on.load || []).forEach(f => f()); }, wake(day) { today = new Date(day).getTime() - now; (on.visibilitychange || []).forEach(f => f()); }, on };
 }
 const play = (store, o) => { const p = open(store, o); p.load(); p.begin(); p.go(5000); return p.hits; };
 // The link story travels with a hit but has tests of its own, so the older tests read a hit without it.
@@ -95,9 +97,61 @@ test('opening a game is not playing it: each game counts when play begins', () =
   assert.doesNotMatch(code, /createElement|\.src\s*=|await |XMLHttpRequest|fetch\(/, 'no file to load, nothing to wait for');
 });
 
+test('the tap that clears a title screen is not play; the next one is', () => {
+  const s = drawer(), q = { game: 'monster-fusion-tycoon', search: '?ref=mft_jay' };
+  const title = open(s, q); title.load(); title.go(5000);
+  title.touch(); title.ready(); title.key({ key: 'Enter', repeat: true }); title.go(60000);
+  assert.deepEqual([title.opens.length, title.hits.length], [1, 0], 'title only, then gone');
+  const p = open(s, q); p.load(); p.touch(); p.ready(); p.go(3000); assert.equal(p.hits.length, 0);
+  p.touch(); p.go(1000); assert.deepEqual(stories(p.hits), [{ e: 'new', game: q.game, day: '2027-01-10', by: 'play', from: ['mft_jay', 0], all: 'new', allFrom: ['mft_jay', 0] }], 'the first monster');
+  p.touch(); p.go(60000); assert.equal(p.hits.length, 1, 'the second');
+  assert.deepEqual(stories(play(s, { game: q.game, at: '2027-01-11T20:00:00' })).map(h => [h.e, h.from]), [['back', ['mft_jay', 1]]], 'next day, no tag');
+  const spuds = open(drawer(), { game: 'stop-the-spuds' }); spuds.turn.style.display = 'flex'; spuds.load(); spuds.ready(); spuds.touch(); spuds.turn.style.display = 'none'; spuds.go(60000);
+  assert.equal(spuds.hits.length, 0, 'a tap on "turn your phone sideways, or tap here"'); spuds.touch(); spuds.go(1000); assert.equal(spuds.hits.length, 1);
+  const surf = open(drawer(), { game: 'solar-surfer' }); surf.load(); surf.window.ssRuns = 1; surf.window.ssLoad = { gone: () => false }; surf.touch(); surf.ready(); surf.go(60000);
+  assert.equal(surf.hits.length, 0, 'a first run that started by itself, with one tap on the loading picture'); surf.touch(); surf.go(1000); assert.equal(surf.hits.length, 1, 'the first move');
+  for (const game of ['monster-fusion-tycoon', 'stop-the-spuds']) {
+    const auto = open(drawer(), { game }); auto.ready(); auto.load(); auto.go(60000); assert.equal(auto.hits.length, 0, game + ': sound allowed, no title, nobody there');
+    for (const ev of [{ key: 'r', ctrlKey: true }, { key: 'Tab' }, { key: 'F5' }]) auto.key(ev);
+    auto.go(2000); assert.equal(auto.hits.length, 0, game + ': a key for the browser');
+    auto.key({ key: 'Enter' }); auto.go(1000); assert.equal(auto.hits.length, 1, game + ': a key for the game');
+    const early = open(drawer(), { game }); early.touch(); early.load(); early.ready(); early.go(60000); assert.equal(early.hits.length, 0, game + ': a touch while it loads');
+  }
+});
+
+test('an opening is counted once a visit, by the link of that visit, and never makes a player', () => {
+  for (const game of GAMES) {
+    const s = drawer(), visit = drawer(), o = { game, visit, search: '?ref=orb_daily' }, p = open(s, o);
+    assert.equal(p.opens.length, 0, 'nothing is sent while the game loads'); p.load(); p.ready(); p.go(60000);
+    assert.deepEqual(stories(p.opens), [{ e: 'open', game, day: '2027-01-10', ref: 'orb_daily', who: 'new', all: 'new' }]); assert.equal(p.hits.length, 0, game);
+    const again = open(s, o); again.load(); again.leave(); assert.equal(again.opens.length, 0, 'a reload is the same visit');
+    const other = GAMES.find(g => g !== game), second = open(s, { ...o, game: other }); second.load();
+    assert.deepEqual(stories(second.opens), [{ e: 'open', game: other, day: '2027-01-10', ref: 'orb_daily', who: 'new' }], 'a second game is not a second person');
+    play(s, { game }); const back = open(s, { game, at: '2027-01-12T10:00:00', visit, search: '?ref=orb_indie' }); back.load();
+    assert.deepEqual(stories(back.opens), [{ e: 'open', game, day: '2027-01-12', ref: 'orb_indie', who: 'back', all: 'back' }], 'a player coming back is told apart');
+  }
+});
+
+test('leaving before the game has loaded is an opening; a tab nobody looked at is not', () => {
+  const gone = open(drawer(), { search: '?ref=orb_indie' }); gone.leave(); assert.equal(gone.opens.length, 1); gone.load(); gone.leave(); assert.equal(gone.opens.length, 1);
+  const tab = open(drawer(), { seen: 'hidden' }); tab.load(); tab.go(60000); tab.leave(); assert.equal(tab.opens.length, 0);
+  tab.document.visibilityState = 'visible'; tab.wake('2027-01-10T21:00:00'); assert.equal(tab.opens.length, 1, 'looked at later');
+  const off = open(drawer({ 'ets.notrack': '1' })); off.load(); off.leave(); assert.equal(off.opens.length, 0);
+  const s = drawer(); const nt = open(s, { search: '?ref=orb_indie&notrack=1' }); nt.load(); assert.deepEqual([nt.opens.length, s['ets.ref']], [0, undefined]);
+  const line = open(drawer(), { online: false }); line.load(); line.leave(); assert.equal(line.opens.length, 0);
+  const noTab = open(drawer(), { visit: null }); noTab.load(); noTab.begin(); noTab.go(1000); assert.deepEqual([noTab.opens.length, noTab.hits.length], [1, 1], 'a browser without tab storage');
+});
+
+test('someone who only looks today and plays tomorrow without the tag still counts for the link', () => {
+  const s = drawer(); const p = open(s, { search: '?ref=orb_thring' }); p.load(); p.leave();
+  assert.deepEqual(stories(play(s, { at: '2027-01-11T09:00:00' }))[0].from, ['orb_thring', 0]);
+  const site = drawer({ 'ets.ref': JSON.stringify({ r: 'tiktok', t: Date.parse('2027-01-09T00:00:00') }) }); open(site, { search: '?ref=direct' });
+  assert.equal(JSON.parse(site['ets.ref']).r, 'tiktok', "the site's own ref=direct doesn't wipe a link");
+});
+
 test('the sign of play that each game gives is really in its page', () => {
   const signs = { 'orbit-rush': /classList\.toggle\("inrun",/, 'ebon-dawn': /<section id="hud" hidden>[\s\S]*\$\('hud'\)\.hidden=c\.hidden=false/, 'solar-surfer': /window\.ssRuns = \(window\.ssRuns \|\| 0\) \+ 1;[\s\S]*gone\(\) \{ return hidden; \}/,
-    'stop-the-spuds': /window\.stsLoadMs = /, 'monster-fusion-tycoon': /id="start"/ };
+    'stop-the-spuds': /\$\('turn'\)\.style\.display = show \? 'flex' : 'none';[\s\S]*window\.stsLoadMs = /, 'monster-fusion-tycoon': /id="start"/ };
   for (const g of GAMES) assert.match(read(`play/${g}/index.html`).replace(block(), ''), signs[g], `${g} changed how it shows that play has begun: see PLAYING in tools/players.js`);
 });
 
@@ -168,6 +222,33 @@ test('the server keeps link and days as a total of their own, and drops nonsense
     'from|bx|d31+|-|ebon-dawn': 1, 'new|play|-|-|orbit-rush': 8, 'visit|direct|XX|-|orbit-rush': 1 });
   assert.deepEqual([-1, 0, 1, 7, 8, 14, 15, 30, 31, 900].map(cleanAge), ['before', 'd0', 'd1', 'd7', 'd8-14', 'd8-14', 'd15-30', 'd15-30', 'd31+', 'd31+']);
   assert.ok([-1, 0, 5, 9, 20, 99].every(n => AGES.includes(cleanAge(n))));
+});
+
+test('the server keeps openings as totals of their own and adds no player', async () => {
+  const stores = {}, hit = await load('hit', stores);
+  const send = body => hit(new Request('https://ebontidestudios.com/api/hit', { method: 'POST', body: JSON.stringify({ e: 'open', day: today, ...body }), headers: { 'user-agent': 'Mozilla/5.0' } }), { geo: { country: { code: 'AU' } }, ip: '203.0.113.9' });
+  await send({ game: 'orbit-rush', ref: 'orb_daily', who: 'new', all: 'new', lang: 'en', by: 'play', from: ['x', 1], allFrom: ['x', 1] });
+  await send({ game: 'orbit-rush', ref: '<Orb_Daily>', who: 'back' });
+  assert.deepEqual(stores['ets-stats']['d/' + today], { 'open|orb_daily|new|-|orbit-rush': 1, 'open|orb_daily|new|-|all': 1, 'open|orb_daily|back|-|orbit-rush': 1 });
+  assert.equal((await send({ ref: 'x', who: 'new' })).status, 400); assert.equal((await send({ game: 'orbit-rush', who: 'nobody' })).status, 400);
+});
+
+// The stats page itself, with the numbers it would get from /api/stats.
+async function table(days, now) {
+  const el = {}, make = () => ({ innerHTML: '', insertAdjacentHTML() {}, addEventListener() {} });
+  class At extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const code = read('stats/index.html').match(/<script>([\s\S]*)<\/script>/)[1];
+  vm.runInNewContext(code, { document: { getElementById: id => el[id] ||= make(), querySelectorAll: () => [] }, Date: At, fetch: async () => ({ ok: true, json: async () => ({ days }) }) });
+  await new Promise(r => setTimeout(r, 5));
+  return [...el.byLink.innerHTML.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m => m[1].split('</td>').slice(0, 4).map(c => c.replace(/<[^>]*>/g, '')));
+}
+test('stats: openings beside new players, and the next day as a true rate', async () => {
+  const day = (k, n) => [k, n], all = o => Object.fromEntries(Object.entries(o).map(([k, n]) => day(k + '|-|all', n)));
+  const days = { '2027-01-10': all({ 'open|orb_daily|new': 160, 'open|orb_daily|back': 9, 'from|orb_daily|d0': 20, 'open|orb_indie|new': 7 }),
+    '2027-01-11': all({ 'from|orb_daily|d1': 3, 'from|orb_daily|d0': 10, 'from|unknown|before': 4 }), '2027-01-12': all({ 'from|orb_daily|d1': 2, 'from|orb_daily|d0': 50, 'from|orb_daily|d2': 1 }) };
+  // 12 January isn't over everywhere, so only the 20 of the 10th have had their next day.
+  assert.deepEqual(await table(days, Date.parse('2027-01-13T11:00:00Z')), [['All links', '167', '80 · 48%', '15% · 3 of 20'], ['orb_daily', '160', '80 · 50%', '15% · 3 of 20'], ['unknown', '–', '0', '–'], ['orb_indie', '7', '0', '–']]);
+  assert.deepEqual((await table(days, Date.parse('2027-01-13T12:00:00Z')))[1], ['orb_daily', '160', '80 · 50%', '17% · 5 of 30']);
 });
 
 test('the privacy pages say so, in every language', () => {

@@ -52,3 +52,8 @@ test('the policy is linked from the footers, the website policy and the MFT game
   }
   assert.match(read('assets/games.js'), /privacy: '\/privacy\/monster-fusion-tycoon\.html'/);
 });
+
+test('both policies carry one date, the day the release goes live, in every language', () => {
+  const days = LANGS.map(loadI18n).flatMap(r => ['pv.updated', 'mft.pv.updated'].map(k => r.t(k).match(/\b\d{1,2}\b/)[0]));
+  assert.equal(new Set(days).size, 1, days.join());
+});
