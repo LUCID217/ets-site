@@ -29,3 +29,7 @@ The game's source stays in its own repo. Merging there publishes nothing and cos
 - All games share one address now, so they share the browser's storage. Each keeps to its own names (`mft_`, `orbitRush.`, Godot's own folder, `ebon-dawn`); never clear storage as a whole.
 - The two old addresses, `monsterfusion.ebontidestudios.com` and `ets-orbit-rush.netlify.app`, only forward here with the player's save. Leave those Netlify sites up.
 - Monster Fusion's sign-in and shop are off. Their server is PR 23.
+
+## Today
+
+The home page's Today list (`assets/today.js`) and the button at the end of a run (`tools/today.js`, put in by `tools/players.mjs`) point at daily play the games already have: Orbit Rush's Daily Orbit, Monster Fusion's three goals, Solar Surfer's free spin. They read the saves and never write one. Someone who has played here before sees the list above the games, a first visit below them. Left out on purpose: Ebon Dawn's report, which stays in its own world, and the end screens of Solar Surfer and Stop the Spuds, which are drawn inside the engine. If a game changes its daily play, `tests/today.test.mjs` and `tests/today-browser.cjs` say so.

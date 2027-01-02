@@ -639,6 +639,55 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
     d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'visible' && d.readyState === 'complete') { touched = false; wait(); } });
   } catch (e) {}
 })(window, document);</script>
+<script id="ets-today-js">(function (w, d) {
+  var id = function (x) { return d.getElementById(x); };
+  var GAME = (w.location.pathname.match(/^\/play\/([a-z0-9-]+)\//) || [])[1];
+  var TODAY = { en: 'Today', es: 'Hoy', pt: 'Hoje', id: 'Hari ini', fil: 'Ngayon' };   // the site's heading for the list
+  var GAMES = {
+    'orbit-rush': function () {
+      var over = id('over'), row = over.querySelector('.orow'), b = d.createElement('button'), open;
+      b.className = 'ghostbtn'; b.id = 'ets-today'; b.type = 'button'; b.hidden = true; b.style.whiteSpace = 'nowrap'; row.appendChild(b);
+      b.onclick = function () {
+        if (!open) { w.location.href = '/#today'; return; }
+        id('btn-home').click(); id('btn-daily').click();
+      };
+      new MutationObserver(function () {
+        if (over.classList.contains('hidden')) return;
+        var daily = !id('o-tag').classList.contains('hidden');
+        open = !daily && Daily.open();
+        b.hidden = !open && !daily;
+        b.textContent = open ? id('sh-daily-h').textContent : TODAY[d.documentElement.lang] || TODAY.en;
+      }).observe(over, { attributes: true, attributeFilter: ['class'] });
+    },
+    'monster-fusion-tycoon': function () {
+      var panel = id('tab-objectives'), a = d.createElement('a');
+      a.id = 'ets-today'; a.className = 'section'; a.href = '/#today'; a.hidden = true;
+      a.style.cssText = 'color:inherit;text-decoration:none;font-weight:700';
+      a.textContent = 'All done. See what else is new today';
+      panel.parentNode.insertBefore(a, panel);
+      var look = function () {
+        var today = panel.querySelector('.section'), goals = today ? today.querySelectorAll('.objective') : [], left = 0;
+        for (var i = 0; i < goals.length; i++) if (!goals[i].querySelector('.good')) left++;
+        a.hidden = !panel.classList.contains('active') || !goals.length || left > 0;
+        a.style.display = a.hidden ? 'none' : 'block';
+      };
+      look();
+      d.addEventListener('click', function () { w.setTimeout(look, 0); });
+      if (/[?&]today=1(&|$)/.test(w.location.search)) {
+        var tries = 0, go = function () {
+          var s = id('start');
+          if (s && !s.classList.contains('gone')) { if (tries++ < 600) w.setTimeout(go, 500); return; }
+          id('tabs').querySelector('[data-tab="objectives"]').click();
+        };
+        var save = JSON.parse(w.localStorage.getItem('mft_save'));
+        if (save && save.tutorial && save.tutorial.done) go();   // nobody is pulled out of Cinder's tour
+      }
+    }
+  };
+  if (!GAMES[GAME]) return;
+  var begin = function () { try { GAMES[GAME](); } catch (e) {} };
+  if (d.readyState === 'complete') begin(); else w.addEventListener('load', begin);
+})(window, document);</script>
 <script>
 /* The worn world's painting is asked for before the game's script is read, so the sky is there when the first run starts. */
 (function(){ var w="deep_blue_amber"; try{ var s=JSON.parse(localStorage.getItem("orbitRush.save.v1")||"null"); if(s) w=s.looks?s.looks.world:""; }catch(e){}

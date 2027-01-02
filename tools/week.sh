@@ -50,7 +50,7 @@ add)
     cp -R "$from/." "$dest/"
     [ -f "$from/GAME_COMMIT" ] || git -C "$from" rev-parse HEAD > "$dest/GAME_COMMIT" 2>/dev/null || true ;;
   esac
-  node tools/players.mjs "$dest"   # new and returning players per day (/stats/)
+  node tools/players.mjs "$dest"   # new and returning players per day (/stats/), and Today at the end of a run
   tests; git add -A "$dest"
   if git diff --cached --quiet; then say "$game is already up to date."; else
     git commit -qm "$game: build $(cut -c1-7 "$dest/GAME_COMMIT" 2>/dev/null || date +%F)"; say "In: $(git log -1 --format=%s). Next: bash tools/week.sh send"; fi ;;
