@@ -1,5 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><body style="margin:0;background:#888"><script>
-const q=new URLSearchParams(location.search),w=+q.get('w')||3440,h=+q.get('h')||1440,u=q.get('u')||'/ai/',y=+q.get('y')||0,s=Math.min(innerWidth/w,1);
-const f=document.createElement('iframe');f.src=u;f.style.cssText=`border:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:scale(${s})`;document.body.append(f);
-f.onload=()=>setTimeout(()=>{const d=f.contentWindow;d.scrollTo(0,y<0?1e6:y);document.title=`sw ${d.document.documentElement.scrollWidth} iw ${d.innerWidth} h ${d.document.documentElement.scrollHeight}`},700);
-</script>

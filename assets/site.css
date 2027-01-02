@@ -222,6 +222,7 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
 .ai-page table { width: 100%; border-collapse: collapse; margin: 22px 0 0; font-size: 15px; }
 .ai-page th, .ai-page td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line-soft); color: var(--mist); font-weight: 400; vertical-align: top; }
 .ai-page thead th { font: 600 11px/1.4 var(--sans); letter-spacing: .08em; color: var(--brass); }
+.ai-page td { white-space: nowrap; }
 .ai-page tbody th { color: var(--parch); font-weight: 600; }
 .ai-page a.s-btn { color: #17110a; margin-top: 8px; }
 .ai-page .signed { margin-top: 34px; font-size: 14px; }
