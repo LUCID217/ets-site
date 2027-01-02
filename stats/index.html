@@ -42,10 +42,14 @@
   </div>
   <div class="tiles" id="tiles"></div>
   <h2>Players per day</h2>
-  <p class="note"><b>Returning</b> is someone who had played on an earlier day, <b>new</b> is someone's first day. Each counts once a day, when they start to play, however they got there. Opening the page isn’t enough. <b>All games</b> counts a person once even if they play three. A second device, a private window or cleared browser data looks like someone new. iPhones clear it by themselves after about a week away, so the real returning number is a little higher.</p>
+  <p class="note"><b>Returning</b> is someone who had played on an earlier day, <b>new</b> is someone's first day. Each counts once a day, when they start to play, however they got there. Opening the page isn’t enough. Until the release of 10 January 2027 a tap on a title screen counted too, and so did Solar Surfer’s first run, which starts by itself, so earlier days run high. <b>All games</b> counts a person once even if they play three. A second device, a private window or cleared browser data looks like someone new. iPhones clear it by themselves after about a week away, so the real returning number is a little higher.</p>
   <p class="note" id="changed" hidden></p>
   <div class="tiles" id="players"></div>
   <div class="scroll"><table id="byPlayers"></table></div>
+  <h2>Links that bring players back</h2>
+  <p class="note">The link that <b>first</b> brought each player, and how many came back. <b>Opened</b> is openings by people who hadn’t played yet, by the link they came in on: one per visit, played or not. <b>New players</b> started to play, and the percentage is how many openings that is. <b>Back next day</b> is people, not visits: of the players whose first day was some day, how many played again the day after, counting only first days whose next day is over. The later columns count a player once for each day they return. <b>unknown</b> is anyone who first played before links were kept, <b>direct</b> came without a link, and <b>web</b> came from another site without a tag. Openings are counted from the week of 10 January 2027.</p>
+  <div class="bar" id="pick"></div>
+  <div class="scroll"><table id="byLink"></table></div>
   <h2>Email list</h2>
   <div class="scroll"><table id="byCrew"></table></div>
   <h2>By source</h2>
@@ -72,12 +76,15 @@
   function add(map, k, e, n) { (map[k] = map[k] || blank())[e] += n; }
 
   function render(data) {
-    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, how = { play: [], page: [] }, tot = blank();
+    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, back = {}, firsts = {}, how = { play: [], page: [] }, tot = blank();
     Object.keys(data.days).forEach(function (d) {
       var c = data.days[d];
       Object.keys(c).forEach(function (k) {
         var p = k.split('|'), e = p[0], ref = p[1], cc = p[2], n = c[k];
         if (e === 'new' || e === 'back') { how[ref === 'play' ? 'play' : 'page'].push(d); var g = p[4], row = who[d] = who[d] || {}; (row[g] = row[g] || { back: 0, 'new': 0 })[e] += n; return; }
+        if (e === 'open') { if (p[2] === 'new') { var o = back[p[4]] = back[p[4]] || {}; o = o[ref] = o[ref] || {}; o.open = (o.open || 0) + n; } return; }
+        if (e === 'from' && (p[2] === 'd0' || p[2] === 'd1')) { var f = firsts[p[4]] = firsts[p[4]] || {}; f = f[ref] = f[ref] || {}; f[p[2] + d] = (f[p[2] + d] || 0) + n; }
+        if (e === 'from') { var b = back[p[4]] = back[p[4]] || {}; b = b[ref] = b[ref] || {}; b[p[2]] = (b[p[2]] || 0) + n; return; }
         if (!(e in tot)) return;
         if (e === 'ask' || e === 'join' || e === 'skip') { tot[e] += n; add(crew, p[4] || '-', e, n); add(day, d, e, n); return; }
         tot[e] += n; add(src, ref, e, n); add(ctry, cc, e, n); add(day, d, e, n);
@@ -90,6 +97,7 @@
 
     players(who);
     changed(how);
+    LINKS = back; FIRSTS = firsts; links();
     var WHERE = { 'orbit-rush': 'Orbit Rush (in game)', site: 'Site footer', links: '/links page' };
     var ws = Object.keys(crew).sort(function (a, b) { return crew[b].join - crew[a].join; });
     table('byCrew', ['Joined from', 'Shown', 'Joined', 'Closed', 'Join rate'], ws.map(function (w) {
@@ -112,6 +120,30 @@
     table('byDay', ['Day', 'Visits', 'Plays', 'Signups', 'Email joins'], ds.map(function (d) { var s = day[d]; return [d, s.visit, s.play, s.signup, s.join]; }));
   }
   var GAMES = [['orbit-rush', 'Orbit Rush'], ['monster-fusion-tycoon', 'Monster Fusion'], ['solar-surfer', 'Solar Surfer'], ['stop-the-spuds', 'Stop the Spuds'], ['ebon-dawn', 'Ebon Dawn']];
+  // Players by the link that first brought them (hit.mjs: from|link|days). d0 is a first day, everything else a return.
+  var LINKS = {}, FIRSTS = {}, PICK = 'all', SPANS = [['Days 2–6', ['d2', 'd3', 'd4', 'd5', 'd6']], ['Days 7–14', ['d7', 'd8-14']], ['Days 15–30', ['d15-30']], ['Later', ['d31+', 'before']]];
+  function after(day, n) { return new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10); }
+  // Day D's new players against who of them played on D+1. A next day is over once it has ended in the last time zone.
+  function nextDay(of) {
+    var got = 0, out = 0;
+    for (var k in of || {}) if (k.slice(0, 2) === 'd0' && Date.parse(after(k.slice(2), 2)) + 12 * 36e5 <= Date.now()) { out += of[k]; got += of['d1' + after(k.slice(2), 1)] || 0; }
+    return [got, out];
+  }
+  function links() {
+    document.getElementById('pick').innerHTML = [['all', 'All games']].concat(GAMES).map(function (g) { return '<button data-g="' + g[0] + '" aria-pressed="' + (g[0] === PICK) + '">' + g[1] + '</button>'; }).join('');
+    var of = LINKS[PICK] || {}, days = FIRSTS[PICK] || {}, sum = function (x, ks) { return ks.reduce(function (n, k) { return n + (x[k] || 0); }, 0); };
+    var every = function (x) { return (x.d1 || 0) + SPANS.reduce(function (n, s) { return n + sum(x, s[1]); }, 0); };
+    var total = {}, next = [0, 0], names = Object.keys(of);
+    names.forEach(function (r) { for (var k in of[r]) total[k] = (total[k] || 0) + of[r][k]; var n = nextDay(days[r]); next[0] += n[0]; next[1] += n[1]; });
+    var row = function (name, x, n) {
+      var fresh = x.d0 || 0;
+      return [name, x.open || '–', '<b>' + fresh + '</b>' + (fresh && fresh <= x.open ? ' · ' + pct(fresh, x.open) : ''), n[1] ? '<b>' + pct(n[0], n[1]) + '</b> · ' + n[0] + ' of ' + n[1] : '–']
+        .concat(SPANS.map(function (s) { return sum(x, s[1]) || '–'; }), [every(x), fresh ? (every(x) / fresh).toFixed(2) : '–']);
+    };
+    table('byLink', ['First link', 'Opened', 'New players', 'Back next day'].concat(SPANS.map(function (s) { return s[0]; }), ['All returns', 'Returns per new player']),
+      (names.length > 1 ? [row('All links', total, next)] : []).concat(names.sort(function (a, b) { return every(of[b]) - every(of[a]) || (of[b].d0 || 0) - (of[a].d0 || 0) || (of[b].open || 0) - (of[a].open || 0); })
+        .map(function (r) { return row(esc(r), of[r], nextDay(days[r])); })), 'No players counted by link yet.');
+  }
   function ymd(back) { var t = new Date(); t.setDate(t.getDate() - back); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   // Until the week of 8 January 2027 someone counted after five seconds on the page, playing or not. Say where the two meet.
   function changed(how) {
@@ -145,6 +177,7 @@
       .then(render).catch(function (e) { document.getElementById('tiles').innerHTML = '<p class="note">Could not load the numbers (' + esc(e.message) + ').</p>'; });
   }
   document.getElementById('range').addEventListener('click', function (e) { var d = e.target.getAttribute('data-d'); if (d) load(d); });
+  document.getElementById('pick').addEventListener('click', function (e) { var g = e.target.getAttribute('data-g'); if (g) { PICK = g; links(); } });
   load(30);
 })();
 </script>

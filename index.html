@@ -22,6 +22,7 @@
 <script defer src="/assets/home.js"></script>
 <script defer src="/assets/solar-wind.js"></script>
 <script defer src="/assets/track.js"></script>
+<script defer src="/assets/today.js"></script>
 </head>
 <body id="top" class="harbour">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -77,6 +78,14 @@
  </div>
  <div id="cards" aria-live="polite"></div>
 </section>
+<section class="wrap today" id="today" aria-labelledby="todayTitle" hidden>
+ <div class="todayHead"><h2 id="todayTitle">Today</h2><p class="note">New every day, free in your browser.</p></div>
+ <div id="todayCards"></div>
+</section>
+<script>
+// Someone who has played here before gets Today ahead of the games. Done here, before the page is drawn, so nothing jumps.
+try{['ets.days','mft_save','orbitRush.save.v1','ss.played','sts.played','ets.ebondawn.field.01'].some(k=>localStorage.getItem(k))&&(today.hidden=false,games.before(today))}catch{}
+</script>
 <section id="world">
  <div class="voyage wrap">
   <div class="sloop">
