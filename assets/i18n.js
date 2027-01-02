@@ -184,6 +184,7 @@
     'topic.other': ['Something else', 'Otra cosa', 'Outro assunto', 'Lainnya', 'Iba pa'],
 
     'footer.privacy':    ['Privacy', 'Privacidad', 'Privacidade', 'Privasi', 'Privacy'],
+    'footer.ai':         ['How we use AI', 'Cómo usamos la IA', 'Como usamos a IA', 'Cara kami memakai AI', 'Paano kami gumagamit ng AI'],
     'footer.appPrivacy': ['Orbit Rush app privacy', 'Privacidad de la app Orbit Rush', 'Privacidade do app Orbit Rush', 'Privasi aplikasi Orbit Rush', 'Privacy ng Orbit Rush app'],
     'footer.mftPrivacy': ['Monster Fusion Tycoon privacy', 'Privacidad de Monster Fusion Tycoon', 'Privacidade do Monster Fusion Tycoon', 'Privasi Monster Fusion Tycoon', 'Privacy ng Monster Fusion Tycoon'],
     'game.privacy':      ['Privacy policy', 'Política de privacidad', 'Política de privacidade', 'Kebijakan privasi', 'Privacy policy'],
