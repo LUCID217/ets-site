@@ -46,6 +46,10 @@
   <p class="note" id="changed" hidden></p>
   <div class="tiles" id="players"></div>
   <div class="scroll"><table id="byPlayers"></table></div>
+  <h2>Links that bring players back</h2>
+  <p class="note">The link that <b>first</b> brought each player, and when they came back after their first day. Each number is players counted on a day, so someone who returns on three days is counted three times. <b>Returns per new player</b> is the number to compare: a link with few visits and many returns beats the other way round. <b>unknown</b> is anyone who first played before links were kept.</p>
+  <div class="bar" id="pick"></div>
+  <div class="scroll"><table id="byLink"></table></div>
   <h2>Email list</h2>
   <div class="scroll"><table id="byCrew"></table></div>
   <h2>By source</h2>
@@ -72,12 +76,13 @@
   function add(map, k, e, n) { (map[k] = map[k] || blank())[e] += n; }
 
   function render(data) {
-    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, how = { play: [], page: [] }, tot = blank();
+    var src = {}, reg = {}, ctry = {}, day = {}, crew = {}, who = {}, back = {}, how = { play: [], page: [] }, tot = blank();
     Object.keys(data.days).forEach(function (d) {
       var c = data.days[d];
       Object.keys(c).forEach(function (k) {
         var p = k.split('|'), e = p[0], ref = p[1], cc = p[2], n = c[k];
         if (e === 'new' || e === 'back') { how[ref === 'play' ? 'play' : 'page'].push(d); var g = p[4], row = who[d] = who[d] || {}; (row[g] = row[g] || { back: 0, 'new': 0 })[e] += n; return; }
+        if (e === 'from') { var b = back[p[4]] = back[p[4]] || {}; b = b[ref] = b[ref] || {}; b[p[2]] = (b[p[2]] || 0) + n; return; }
         if (!(e in tot)) return;
         if (e === 'ask' || e === 'join' || e === 'skip') { tot[e] += n; add(crew, p[4] || '-', e, n); add(day, d, e, n); return; }
         tot[e] += n; add(src, ref, e, n); add(ctry, cc, e, n); add(day, d, e, n);
@@ -90,6 +95,7 @@
 
     players(who);
     changed(how);
+    LINKS = back; links();
     var WHERE = { 'orbit-rush': 'Orbit Rush (in game)', site: 'Site footer', links: '/links page' };
     var ws = Object.keys(crew).sort(function (a, b) { return crew[b].join - crew[a].join; });
     table('byCrew', ['Joined from', 'Shown', 'Joined', 'Closed', 'Join rate'], ws.map(function (w) {
@@ -112,6 +118,18 @@
     table('byDay', ['Day', 'Visits', 'Plays', 'Signups', 'Email joins'], ds.map(function (d) { var s = day[d]; return [d, s.visit, s.play, s.signup, s.join]; }));
   }
   var GAMES = [['orbit-rush', 'Orbit Rush'], ['monster-fusion-tycoon', 'Monster Fusion'], ['solar-surfer', 'Solar Surfer'], ['stop-the-spuds', 'Stop the Spuds'], ['ebon-dawn', 'Ebon Dawn']];
+  // Players by the link that first brought them (hit.mjs: from|link|days). d0 is a first day, everything else a return.
+  var LINKS = {}, PICK = 'all', SPANS = [['Next day', ['d1']], ['Days 2–6', ['d2', 'd3', 'd4', 'd5', 'd6']], ['Days 7–14', ['d7', 'd8-14']], ['Days 15–30', ['d15-30']], ['Later', ['d31+', 'before']]];
+  function links() {
+    document.getElementById('pick').innerHTML = [['all', 'All games']].concat(GAMES).map(function (g) { return '<button data-g="' + g[0] + '" aria-pressed="' + (g[0] === PICK) + '">' + g[1] + '</button>'; }).join('');
+    var of = LINKS[PICK] || {}, sum = function (r, ks) { return ks.reduce(function (n, k) { return n + (of[r][k] || 0); }, 0); };
+    var every = function (r) { return SPANS.reduce(function (n, s) { return n + sum(r, s[1]); }, 0); };
+    table('byLink', ['First link', 'New players'].concat(SPANS.map(function (s) { return s[0]; }), ['All returns', 'Returns per new player']),
+      Object.keys(of).sort(function (a, b) { return every(b) - every(a) || (of[b].d0 || 0) - (of[a].d0 || 0); }).map(function (r) {
+        var fresh = of[r].d0 || 0, all = every(r);
+        return [esc(r), fresh].concat(SPANS.map(function (s) { return sum(r, s[1]) || '–'; }), ['<b>' + all + '</b>', fresh ? (all / fresh).toFixed(2) : '–']);
+      }), 'No players counted by link yet.');
+  }
   function ymd(back) { var t = new Date(); t.setDate(t.getDate() - back); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   // Until the week of 8 January 2027 someone counted after five seconds on the page, playing or not. Say where the two meet.
   function changed(how) {
@@ -145,6 +163,7 @@
       .then(render).catch(function (e) { document.getElementById('tiles').innerHTML = '<p class="note">Could not load the numbers (' + esc(e.message) + ').</p>'; });
   }
   document.getElementById('range').addEventListener('click', function (e) { var d = e.target.getAttribute('data-d'); if (d) load(d); });
+  document.getElementById('pick').addEventListener('click', function (e) { var g = e.target.getAttribute('data-g'); if (g) { PICK = g; links(); } });
   load(30);
 })();
 </script>

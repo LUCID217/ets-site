@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { block, putIn } from '../tools/players.mjs';
-import { storeName, playDay } from '../netlify/functions/shared.mjs';
+import { storeName, playDay, cleanAge, AGES } from '../netlify/functions/shared.mjs';
 const root = new URL('..', import.meta.url), read = p => fs.readFileSync(new URL(p, root), 'utf8');
 const GAMES = ['monster-fusion-tycoon', 'orbit-rush', 'stop-the-spuds', 'solar-surfer', 'ebon-dawn'];
 const code = block().replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '');
@@ -15,16 +15,16 @@ const METHODS = { getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; }
 const drawer = (o = {}) => Object.assign(Object.create(METHODS), o);
 // One page opening. go(ms) lets time pass; load() is the page finishing its load.
 // begin() is the game being played, the way each game's own page shows it.
-function open(store, { game = 'orbit-rush', at = '2027-01-10T20:00:00', search = '', beacon = () => true, online = true, seen = 'visible' } = {}) {
+function open(store, { game = 'orbit-rush', at = '2027-01-10T20:00:00', search = '', beacon = () => true, online = true, seen = 'visible', referrer = '' } = {}) {
   const body = new Set(), start = new Set(), hud = { hidden: true };
   let now = 0, today = new Date(at).getTime(); const hits = [], timers = [], on = {};
-  class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [today + now])); } }
+  class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [today + now])); } static now() { return today + now; } }
   const add = (t, f) => { (on[t] ||= []).push(f); };
-  const document = { visibilityState: seen, readyState: 'loading', addEventListener: add, body: { classList: { contains: c => body.has(c) } }, getElementById: id => ({ hud, start: { classList: { contains: c => start.has(c) } } })[id] || null };
-  const window = { location: { pathname: `/play/${game}/`, search }, document, addEventListener: add, setTimeout: (f, ms) => timers.push([now + ms, f]),
+  const document = { referrer, visibilityState: seen, readyState: 'loading', addEventListener: add, body: { classList: { contains: c => body.has(c) } }, getElementById: id => ({ hud, start: { classList: { contains: c => start.has(c) } } })[id] || null };
+  const window = { location: { pathname: `/play/${game}/`, search, hostname: 'ebontidestudios.com' }, document, addEventListener: add, setTimeout: (f, ms) => timers.push([now + ms, f]),
     navigator: { onLine: online, sendBeacon: (u, b) => { assert.equal(u, '/api/hit'); const ok = beacon(); if (ok) hits.push(JSON.parse(b)); return ok; } } };
   if (typeof store === 'function') Object.defineProperty(window, 'localStorage', { get: store }); else window.localStorage = store;
-  vm.runInNewContext(code, { window, document, Date: FakeDate });
+  vm.runInNewContext(code, { window, document, Date: FakeDate, URLSearchParams, URL });
   const go = ms => { const end = now + ms; for (;;) { timers.sort((a, b) => a[0] - b[0]); if (!timers.length || timers[0][0] > end) break; const t = timers.shift(); now = t[0]; t[1](); } now = end; };
   const touch = () => (on.pointerdown || []).forEach(f => f());
   const ready = () => { start.add('gone'); window.stsLoadMs = 900; window.ssLoad = { gone: () => true }; };   // the game is up, nobody has done anything yet
@@ -32,7 +32,9 @@ function open(store, { game = 'orbit-rush', at = '2027-01-10T20:00:00', search =
   return { hits, go, timers, document, window, touch, ready, begin, body, load() { document.readyState = 'complete'; (on.load || []).forEach(f => f()); }, wake(day) { today = new Date(day).getTime() - now; (on.visibilitychange || []).forEach(f => f()); }, on };
 }
 const play = (store, o) => { const p = open(store, o); p.load(); p.begin(); p.go(5000); return p.hits; };
-const plain = x => JSON.parse(JSON.stringify(x));
+// The link story travels with a hit but has tests of its own, so the older tests read a hit without it.
+const stories = x => JSON.parse(JSON.stringify(x));
+const plain = x => stories(x).map(({ from, allFrom, ...h }) => h);
 
 test('each game page carries this exact count once, before the first script of the game', () => {
   for (const g of GAMES) {
@@ -129,6 +131,49 @@ async function load(file, stores) {
   return (await import('data:text/javascript,' + encodeURIComponent(src) + `//${Math.random()}`)).default;
 }
 const today = new Date().toISOString().slice(0, 10);
+
+test('the first link stays with a player, and each return says how many days it has been', () => {
+  const s = drawer(), story = o => stories(play(s, o)).map(h => [h.e, h.from, h.allFrom]);
+  assert.deepEqual(story({ game: 'ebon-dawn', search: '?ref=TikTok_Case1!' }), [['new', ['tiktok_case1', 0], ['tiktok_case1', 0]]]);
+  assert.deepEqual(story({ game: 'ebon-dawn', at: '2027-01-17T23:59:00', search: '?ref=reddit' }), [['back', ['tiktok_case1', 7], ['tiktok_case1', 7]]], 'a later link never replaces the first');
+  assert.deepEqual(story({ game: 'orbit-rush', at: '2027-01-17T23:59:00', search: '?ref=reddit' }), [['new', ['reddit', 0], undefined]], 'a second game can have a link of its own');
+  assert.deepEqual(story({ game: 'orbit-rush', at: '2027-04-05T01:00:00' }), [['back', ['reddit', 78], ['tiktok_case1', 85]]], 'over the clock change');
+});
+
+test('where a link is looked for: the address, what the site kept for 30 days, another site, nothing', () => {
+  const t = Date.parse('2027-01-10T20:00:00'), first = (store, o) => stories(play(drawer(store), o))[0].from[0];
+  const kept = age => ({ 'ets.ref': JSON.stringify({ r: 'youtube', t: t - age * 864e5 }) });
+  assert.equal(first(kept(2), { search: '?utm_source=newsletter' }), 'newsletter');
+  assert.equal(first(kept(29)), 'youtube');
+  assert.equal(first(kept(31)), 'direct');
+  assert.equal(first({}, { referrer: 'https://www.reddit.com/r/games' }), 'web');
+  assert.equal(first({}, { referrer: 'https://ebontidestudios.com/games/' }), 'direct');
+  for (const bad of ['{', 'null', '7', '{"r":{}}']) assert.ok(first({ 'ets.ref': bad }), bad);
+});
+
+test('whoever played before links were kept is unknown, not credited to today\'s link', () => {
+  const was = { 'ets.days': JSON.stringify({ first: { 'orbit-rush': '2027-01-02', all: '2027-01-02' }, last: { 'orbit-rush': '2027-01-02', all: '2027-01-02' } }) };
+  assert.deepEqual(stories(play(drawer(was), { search: '?ref=tiktok' }))[0].from, ['unknown', 8]);
+  assert.deepEqual(stories(play(drawer({ 'orbitRush.save.v1': '{}' }), { search: '?ref=tiktok' }))[0].from, ['unknown', -1]);
+});
+
+test('the server keeps link and days as a total of their own, and drops nonsense', async () => {
+  const stores = {}, hit = await load('hit', stores);
+  const send = body => hit(new Request('https://ebontidestudios.com/api/hit', { method: 'POST', body: JSON.stringify({ day: today, by: 'play', ...body }), headers: { 'user-agent': 'Mozilla/5.0' } }), { geo: {}, ip: '203.0.113.9' });
+  await send({ e: 'back', game: 'ebon-dawn', all: 'back', from: ['tiktok', 7], allFrom: ['tiktok', 12] });
+  await send({ e: 'back', game: 'ebon-dawn', from: ['<b>|x', 400], allFrom: ['tiktok', 12] });
+  for (const from of ['x', [], ['x'], ['x', 'y'], ['x', 1.5], ['x', 1e9], null, { 0: 'x', 1: 2 }]) await send({ e: 'new', game: 'orbit-rush', from });
+  await send({ e: 'visit', game: 'orbit-rush', from: ['x', 1] });
+  assert.deepEqual(stores['ets-stats']['d/' + today], { 'back|play|-|-|ebon-dawn': 2, 'back|play|-|-|all': 1, 'from|tiktok|d7|-|ebon-dawn': 1, 'from|tiktok|d8-14|-|all': 1,
+    'from|bx|d31+|-|ebon-dawn': 1, 'new|play|-|-|orbit-rush': 8, 'visit|direct|XX|-|orbit-rush': 1 });
+  assert.deepEqual([-1, 0, 1, 7, 8, 14, 15, 30, 31, 900].map(cleanAge), ['before', 'd0', 'd1', 'd7', 'd8-14', 'd8-14', 'd15-30', 'd15-30', 'd31+', 'd31+']);
+  assert.ok([-1, 0, 5, 9, 20, 99].every(n => AGES.includes(cleanAge(n))));
+});
+
+test('the privacy pages say so, in every language', () => {
+  const src = read('assets/i18n.js');
+  for (const words of ['which link first brought you', 'qué enlace te trajo la primera vez', 'qual link trouxe você pela primeira vez', 'tautan mana yang pertama kali membawamu', 'aling link ang unang nagdala']) assert.equal(src.split(words).length, 3, words);
+});
 
 test('the server adds one for the game and one for all games, and keeps nothing else', async () => {
   const stores = {}, hit = await load('hit', stores), stats = await load('stats', stores);

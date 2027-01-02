@@ -3,9 +3,10 @@
 // {e: 'new'|'back', game, day, by: 'play', all?: 'new'|'back'}  one player starting to play a game that day; all is there
 // when it is their first game of the day, so a player of three games is still one player. Without by: 'play' it comes from
 // the first version, which counted five seconds on the page; the two are kept apart (the second part of the key).
+// from / allFrom: [link, days] for the same player, kept apart as 'from|<link>|<days>|-|<game>' (cleanAge in shared.mjs).
 // Adds one to today's totals. Stores nothing about the visitor.
 import { getStore } from '@netlify/blobs';
-import { EVENTS, PLAYERS, storeName, playDay, cleanRef, cleanCountry, cleanGame, today, addOne, isBotHit, cors } from './shared.mjs';
+import { EVENTS, PLAYERS, storeName, playDay, cleanRef, cleanCountry, cleanGame, cleanAge, today, addOne, isBotHit, cors } from './shared.mjs';
 
 export default async (req, context) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(req), 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
@@ -25,9 +26,14 @@ export default async (req, context) => {
   const game = cleanGame(body.game);
   const lang = String(body.lang || '').replace(/[^a-zA-Z-]/g, '').slice(0, 6) || '-';
   if (players && !game) return new Response('no game', { status: 400 });
-  // Players are kept without source, country or language: only the game, and how they were counted.
+  // Players are kept without country or language: only the game, and how they were counted. The link that first brought
+  // them and how long ago is a second total beside it, never joined to the first.
   const keys = players ? [[e, game]].concat(PLAYERS.includes(body.all) ? [[body.all, 'all']] : []).map(([k, g]) => [k, body.by === 'play' ? 'play' : '-', '-', '-', g].join('|'))
     : [[e, ref, country, lang, game || '-'].join('|')];
+  if (players && body.by === 'play') for (const [story, g] of [[body.from, game], [PLAYERS.includes(body.all) && body.allFrom, 'all']]) {
+    const age = Array.isArray(story) && cleanAge(story[1]);
+    if (age) keys.push(['from', cleanRef(story[0]), age, '-', g].join('|'));
+  }
 
   const store = getStore({ name: storeName(req.url), consistency: 'strong' });
   await addOne(store, players ? playDay(body.day) : today(), keys);
