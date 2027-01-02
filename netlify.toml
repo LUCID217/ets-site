@@ -1,5 +1,17 @@
 [build]
   publish = "."
+  # Puts the file host's address into the three biggest games. Does nothing while FILES_HOST is empty (docs: tools/files-host.md).
+  command = "node tools/files-host.mjs"
+
+[build.environment]
+  FILES_HOST = ""
+
+# Access-Control-Allow-Origin below lets our pages take these public game files from the file host.
+# Songs keep their names between releases, so a day at most.
+[[headers]]
+  for = "/play/solar-surfer/music/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
 
 # Solar Surfer v1.1: a browser must never run an old build. The page is the
 # only fixed name and is always revalidated; the engine files carry the build's
@@ -24,6 +36,8 @@
   for = "/play/solar-surfer/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Expose-Headers = "Content-Encoding"
 
 # Stop the Spuds: the same rule. The page is always checked; every file in
 # build/ has a hash in its name. netlify/edge-functions/stop-the-spuds-br.mjs
@@ -42,6 +56,8 @@
   for = "/play/stop-the-spuds/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Expose-Headers = "Content-Encoding"
 
 # Ebon Dawn: the page is always checked; its pictures sit in build/<hash>/, so a new set is a new address.
 [[headers]]
@@ -58,6 +74,7 @@
   for = "/play/ebon-dawn/build/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"
 
 # Monster Fusion Tycoon: its page, its offline worker and its pictures are always checked for a newer copy; the worker's
 # own store keeps repeat visits fast (its repo's ADR 0011). Orbit Rush needs no rule: Netlify's default does the same.
