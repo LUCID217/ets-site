@@ -1,6 +1,6 @@
 // Sends the three biggest games' downloads through a cheaper file host (Bunny), and keeps our own site as the spare.
 // Netlify runs this before it publishes. It does nothing while FILES_HOST in netlify.toml is empty: that is the way back.
-//   FILES_HOST=https://ets-files.b-cdn.net node tools/files-host.mjs        (add a folder to work on a copy)
+//   FILES_HOST=https://etsfiles.b-cdn.net node tools/files-host.mjs        (add a folder to work on a copy)
 // The pages, saves, forms and counter stay on our own address. The host copies each file from us the first time it is asked.
 import fs from 'node:fs';
 import path from 'node:path';

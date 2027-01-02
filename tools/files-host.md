@@ -12,7 +12,7 @@ Solar Surfer, Stop the Spuds and Ebon Dawn download 4 to 20 MB each. Netlify cha
 ## Bunny's settings
 | Setting | Value |
 |---|---|
-| Pull zone | `ets-files`, Standard network, every region |
+| Pull zone | `etsfiles`, Standard network, every region. `FILES_HOST` is then `https://etsfiles.b-cdn.net` |
 | Origin address | `https://ebontidestudios.com` |
 | Origin Shield | on, so Netlify is asked once per file and not once per city |
 | Edge rule 1: block | any address that doesn't match `*/play/*/build/*` or `*/play/solar-surfer/music/*`. Our pages must never open there: a save made there would be lost |
