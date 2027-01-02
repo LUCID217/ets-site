@@ -19,7 +19,8 @@ const GAMES = {
   'orbit-rush': { link: 'orb_daily', up: p => p.waitForFunction(() => document.readyState === 'complete'), play: p => p.click('#btn-play', { timeout: 15000 }) },
   'ebon-dawn': { link: 'orb_indie', up: p => p.waitForFunction(() => document.readyState === 'complete'), title: async p => { await p.click('#deploy', { timeout: 60000 }); await wait(500); }, play: p => p.click('#overlay button:has-text("Deploy")', { timeout: 15000 }) },
   'solar-surfer': { link: 'orb_fbring', up: async p => { await side(p); await p.waitForFunction(() => window.ssLoad && window.ssLoad.gone(), null, { timeout: 240000 }); }, play: async p => { const run = () => p.evaluate(() => !!window.ssRuns && window.ssLoad.gone());
-      for (let i = 0; i < 40 && !await run(); i++) { await middle(p); await wait(1500); } await middle(p); } },
+      // Set Sail, then the first move.
+      for (let i = 0; i < 40 && !await run(); i++) { await p.mouse.click(178, 149); await wait(1500); } await wait(1000); await middle(p); } },
   'stop-the-spuds': { link: 'orb_thring', up: p => p.waitForFunction(() => !!window.stsLoadMs, null, { timeout: 240000 }), title: async p => { await p.waitForFunction(() => document.getElementById('turn').style.display === 'flex'); await middle(p); await wait(1500); await side(p); await p.waitForFunction(() => document.getElementById('turn').style.display !== 'flex'); await wait(500); }, play: p => middle(p) }
 };
 const tagOf = G => '?ref=' + G.link;
