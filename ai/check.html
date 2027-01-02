@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><style>body{margin:0;background:#888;display:flex;gap:8px;flex-wrap:wrap}iframe{border:0;background:#000}p{width:100%;margin:0;font:16px sans-serif}</style><p id=o></p><script>
-const q=new URLSearchParams(location.search),w=+q.get('w')||360,h=+q.get('h')||1600,y=+q.get('y')||0;const o=document.getElementById('o');
-(async()=>{for(const l of (q.get('l')||'es,pt-BR,id,fil').split(',')){const f=document.createElement('iframe');f.src='/ai/?notrack=1&lang='+l;f.style.width=w+'px';f.style.height=h+'px';document.body.append(f);
-await new Promise(r=>f.onload=()=>setTimeout(r,500));const d=f.contentWindow;d.scrollTo(0,y);const e=d.document.documentElement;
-const cut=[...d.document.querySelectorAll('main *')].filter(n=>n.getBoundingClientRect().right>w+.5).length;
-o.textContent+=`${l}: html lang ${e.lang}, page ${e.scrollWidth} of ${d.innerWidth}, past edge ${cut}, height ${e.scrollHeight}. `}})()
-</script>
