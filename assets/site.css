@@ -214,6 +214,18 @@ footer small { color: var(--faint); font-size: 12px; letter-spacing: .06em; }
 .prose h2 { font: 600 13px/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; margin: 40px 0 10px; color: var(--brass-hi); }
 .prose p { color: var(--mist); }
 .prose a { color: var(--brass-hi); }
+/* /ai/, How we use AI */
+.ai-page .lead { font: 500 clamp(20px, 2.6vw, 24px)/1.5 var(--serif); color: var(--parch); margin: 22px 0 0; }
+.ai-page ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.ai-page li { padding: 14px 0; border-bottom: 1px solid var(--line-soft); color: var(--mist); }
+.ai-page li b { color: var(--parch); font-weight: 600; }
+.ai-page table { width: 100%; border-collapse: collapse; margin: 22px 0 0; font-size: 15px; }
+.ai-page th, .ai-page td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line-soft); color: var(--mist); font-weight: 400; vertical-align: top; }
+.ai-page thead th { font: 600 11px/1.4 var(--sans); letter-spacing: .08em; color: var(--brass); }
+.ai-page td { white-space: nowrap; }
+.ai-page tbody th { color: var(--parch); font-weight: 600; }
+.ai-page a.s-btn { color: #17110a; margin-top: 8px; }
+.ai-page .signed { margin-top: 34px; font-size: 14px; }
 
 /* ---------- the World page (/world/) ---------- */
 .w-hero { position: relative; isolation: isolate; overflow: hidden; min-height: min(100vh, 980px); display: flex; align-items: flex-end; padding: 120px 0 90px; text-align: center; }
